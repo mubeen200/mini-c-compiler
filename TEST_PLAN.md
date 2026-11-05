@@ -2,9 +2,9 @@
 
 ## Purpose and completion policy
 
-Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The foundation suite now exists with 29 passing tests under unittest; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite has 73 passing tests under unittest: 29 foundation, 34 lexer unit, and 10 CLI integration tests. M1 is complete; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
 
-Selected runner: `pytest` (not available locally yet). Foundation tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
+Selected runner: `pytest` (not available locally yet). Current tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
 
 The README documents actual setup and fallback commands. Commands requiring pytest installation include `python -m pytest`, `python -m pytest tests/unit`, and `python -m pytest tests/e2e`. Mark simulator-dependent tests separately and document their prerequisites; a skipped simulator run is an outstanding gate, not a pass.
 
@@ -103,7 +103,8 @@ For each completed milestone, record date, implementation revision (or file snap
 | --- | --- | --- |
 | Foundation | 29 passed via unittest | 2026-11-06; Python 3.12.3; source and installed-wheel runs; 0 failed/skipped |
 | pytest runner | Unavailable | Package installation failed; pytest run not performed |
-| Phases 1–6; UI; acceptance | Not implemented | No phase tests executed |
+| M1 lexer and CLI | 44 passed via unittest | 2026-11-06; 34 lexer unit + 10 process-level CLI tests; no failures/skips |
+| Phases 2–6; UI; acceptance | Not implemented | No later-phase tests executed |
 
 ## Revision 1 contract regression checklist
 
@@ -116,3 +117,20 @@ Implement these expectations in the corresponding phases. Primitive conversion/w
 - Reject array parameters/initializers, comma declarations, strings, oversized arrays/local storage, and invalid constant indices. Check dynamic bounds in both engines.
 - Check line-based signed-int input, whitespace, integer limits, fractional/malformed/overlong input and EOF. Compare boolean/character output exactly and floats numerically across simulators.
 - Check directive lines preserve positions without macro expansion or conditional preprocessing.
+
+### M1 validation record — 2026-11-06
+
+Environment: Python 3.12.3; current uncommitted lexer/CLI snapshot.
+`PYTHONPATH=src python3 -m unittest discover -s tests -v` passed all 73 tests,
+with 0 failed and 0 skipped. The 44 new tests exercise source tokenization and
+CLI stdout/stderr/exit status, including saved expectations independent of the
+scanner. Seeded stress loops are subcases, not additional reported test counts.
+No pytest or simulator result is implied. M1's required lexical scenarios and
+artifact checks pass through the dependency-free runner.
+
+The M1 wheel built successfully using the no-download build command in
+`plan.md` (wheel directory `/tmp/mini-c-m1-wheels`). Reinstalled it into `.venv`
+with `--no-index --no-deps --force-reinstall`; the installed `mini-c lex`
+matched the saved valid JSON fixture and invalid diagnostic fixture, including
+exit codes and empty stdout on error. An installed-package lexer import also
+passed. `git diff --check` passed. Package version remains 0.1.0 during development.

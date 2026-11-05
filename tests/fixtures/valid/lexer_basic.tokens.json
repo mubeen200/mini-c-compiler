@@ -1,0 +1,12 @@
+[
+  {"token_type": "INT", "lexeme": "int", "literal_value": null, "line": 1, "column": 1},
+  {"token_type": "IDENTIFIER", "lexeme": "main", "literal_value": null, "line": 1, "column": 5},
+  {"token_type": "LEFT_PAREN", "lexeme": "(", "literal_value": null, "line": 1, "column": 9},
+  {"token_type": "RIGHT_PAREN", "lexeme": ")", "literal_value": null, "line": 1, "column": 10},
+  {"token_type": "LEFT_BRACE", "lexeme": "{", "literal_value": null, "line": 1, "column": 11},
+  {"token_type": "RETURN", "lexeme": "return", "literal_value": null, "line": 1, "column": 12},
+  {"token_type": "INT_LITERAL", "lexeme": "0", "literal_value": 0, "line": 1, "column": 19},
+  {"token_type": "SEMICOLON", "lexeme": ";", "literal_value": null, "line": 1, "column": 20},
+  {"token_type": "RIGHT_BRACE", "lexeme": "}", "literal_value": null, "line": 1, "column": 21},
+  {"token_type": "EOF", "lexeme": "", "literal_value": null, "line": 2, "column": 1}
+]

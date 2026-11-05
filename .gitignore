@@ -11,3 +11,6 @@ output/
 .agents/
 .codex/
 .aws/
+
+# Personal project context
+/mubeen.md

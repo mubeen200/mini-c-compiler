@@ -12,16 +12,17 @@ Build **Mini C Compiler with Complete Compilation Phases** for the Compiler Cons
 - [x] Create implementation and phase-by-phase testing plans.
 - [x] Create `mubeen.md` context and draft `docs/language_rules.md` and finalize revision 1 under Mubeen's delegation.
 - [ ] M0: Resolve contracts and language decisions; establish project skeleton.
-- [ ] M1–M3: Complete front-end phases.
+- [x] M1: Complete lexical analysis and its test gate.
+- [ ] M2–M3: Complete syntax and semantic analysis.
 - [ ] M4–M6: Complete back-end phases and execution.
 - [ ] M7: Integrate dashboard and demonstration workflow.
 - [ ] M8: Complete acceptance testing and handover.
 
-The M0 core foundation and 29 executable tests now exist. No compilation phase is implemented yet; phase modules are descriptive placeholders. Foundation tests pass via unittest; pytest installation and simulator environment checks remain outstanding. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
+The M0 core foundation and M1 lexer are implemented, with 73 passing tests (29 foundation, 34 lexer unit, 10 CLI integration). Later phase modules remain descriptive placeholders. The available suite passes via unittest; pytest installation and simulator environment checks remain outstanding. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
 
 ## Responsibilities and proposed organization
 
-The specification's Developer 1 owns front-end modules; Developer 2 owns back-end and UI modules. Assignment of these roles to the owner and Ashar remains open. Codex implements either workstream on request; the split establishes review ownership and module boundaries, not a requirement for manual coding or autonomous parallel agents.
+The specification groups Developer 1 with front-end modules and Developer 2 with back-end/UI modules for documentation only. Mubeen and Ashar may work on any module as time permits. These groups define module boundaries, not exclusive ownership or required review assignments. Codex may implement either workstream; the split does not require manual coding or autonomous parallel agents.
 
 ```text
 src/mini_c/
@@ -69,10 +70,10 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## M1 — Lexical analysis
 
-- [ ] Implement keywords, identifiers, literals, punctuation, and longest-match operators.
-- [ ] Handle whitespace, comments, ignored directives, and exact line/column tracking.
-- [ ] Reject malformed numbers, identifiers, literals, and unterminated comments with structured lexical diagnostics.
-- [ ] Export the specified token table and pass the lexical test gate.
+- [x] Implement keywords, identifiers, literals, punctuation, and longest-match operators.
+- [x] Handle whitespace, comments, ignored directives, and exact line/column tracking.
+- [x] Reject malformed numbers, identifiers, literals, and unterminated comments with structured lexical diagnostics.
+- [x] Export the specified token table and pass the lexical test gate.
 
 ## M2 — Syntax analysis
 
@@ -132,7 +133,7 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## Next action and work log
 
-**Next:** implement and test the M1 lexer. M0 core deliverables are ready; pytest installation and simulator version/settings verification remain open environment tasks, independently of lexer development. Mubeen delegated the missing choices; no further approval round is needed for revision 1. The specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
+**Next:** implement M2 recursive-descent parsing, AST exports, and syntax diagnostics using the tested token stream. M0 core deliverables are ready; pytest installation and simulator version/settings verification remain open environment tasks, independently of lexer development. Mubeen delegated the missing choices; no further approval round is needed for revision 1. The specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
 
 | Work item | Status | Evidence / next step |
 | --- | --- | --- |
@@ -140,6 +141,7 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 | Local context and language-rule draft | Complete | `mubeen.md`, `docs/language_rules.md`, specification section 6; finalized under user delegation |
 | M0 core | Implemented and tested | Grammar, package, shared contracts, architecture, test map; 29/29 unittest tests pass |
 | M0 environment | Pending | pytest install could not obtain package; MARS/QtSPIM versions/settings not verified |
+| M1 lexer | Complete | 34 lexer unit + 10 CLI integration tests pass, plus all 29 foundation tests |
 
 ### Foundation evidence — 2026-11-06
 
@@ -150,3 +152,12 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 - Source and installed CLI `--help`/`--version` passed; reports version 0.1.0 and does not claim compilation support.
 - pytest 8.3.5 installation failed with no matching distribution available from the configured installer; no pytest result is claimed. Java exists, `spim` was not found on PATH, and neither simulator was run. See `README.md` for the dependency-free test command.
 - `git diff --check` passed. M0 stays unchecked until outstanding tooling checks are resolved; these do not prevent independent lexer work.
+
+### M1 evidence — 2026-11-06
+
+- Snapshot: working tree for lexer/CLI, source fixtures, expected JSON/diagnostic files, and updated docs; not yet committed. Python 3.12.3.
+- `PYTHONPATH=src python3 -m unittest tests.unit.test_lexer -v`: 34 passed.
+- `PYTHONPATH=src python3 -m unittest discover -s tests -v`: 73 passed, 0 failures, 0 skipped (29 foundation, 34 lexer, 10 process-level integration tests).
+- Includes every supported keyword/operator/literal category, exact positions, newline styles, numeric boundaries, long malformed inputs, saved expected artifacts, and seeded stress cases (50 comment/whitespace variants and 300 arbitrary-input cases).
+- Built the updated wheel offline with system setuptools; installed CLI verification is recorded in `TEST_PLAN.md`.
+- pytest and simulators remain unverified; no results are claimed for them. These environment tasks do not block M1's unittest gate or M2 development.

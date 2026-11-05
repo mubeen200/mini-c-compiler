@@ -1,29 +1,34 @@
 # Test Map and Current Evidence
 
-## Executable foundation suite
+## Executable foundation and lexer suites
 
 Run `PYTHONPATH=src python3 -m unittest discover -s tests -v` from the root.
 The same `unittest.TestCase` tests are compatible with `python -m pytest` once
 the development dependency is installed. No separate reduced fallback suite
-is used. Current suite: 29 tests, including subtests for conversion matrices,
-invalid declarations, integer sign combinations, and operand errors.
+is used. Current suite: 73 tests (29 foundation, 34 lexer unit, 10 CLI integration),
+including conversion matrices, invalid declarations, numeric sign combinations,
+operand errors, scanner boundary cases, and process-level diagnostic checks.
 
 `unit/test_foundation.py` covers source spans, error formatting, token table
 contracts, phase-result state, type conversion rules, numeric boundaries, AST
 JSON/tree export, nested scope resolution, storage accounting, and typed TAC
-shapes. It does not test scanning, parsing, semantic AST traversal, execution,
-or UI behavior; those modules remain unimplemented.
+shapes. `unit/test_lexer.py` covers tokenization, numeric/character values,
+longest match, malformed input, exact spans, newline/comment/directive handling,
+and exports. Seeded stress cases exercise termination and whitespace/comment
+invariance. `integration/test_lexer_cli.py` checks saved independent token and
+error fixtures, stdout/stderr, exit codes, file/stdin input, and input failures.
+Parsing, semantic AST traversal, execution, and UI behavior remain pending.
 
 ## Feature-to-suite map
 
-These planned test names are coverage obligations, not existing test files.
+Later-phase suite names below are coverage obligations, not existing test files.
 Detailed scenarios and acceptance gates live in `TEST_PLAN.md`.
 
 | Requirement | Planned suites | Current status |
 | --- | --- | --- |
-| Types, literals, escapes, numeric limits | lexer, semantic, VM, MIPS | Numeric/type primitives tested; phases pending |
-| Identifiers, comments, directives, positions | lexer | Source contracts tested; scanning pending |
-| All operators and longest match | lexer, parser | Token kinds defined; scanning pending |
+| Types, literals, escapes, numeric limits | lexer, semantic, VM, MIPS | Numeric/type primitives and lexical literals tested; semantic/runtime checks pending |
+| Identifiers, comments, directives, positions | lexer | Scanner and source-position tests pass |
+| All operators and longest match | lexer, parser | All operator scanning and maximal-munch tests pass; parser pending |
 | Precedence, associativity, nearest else | parser | Grammar documented; parser pending |
 | Globals, scalars, fixed 1D arrays | semantic, TAC, VM, MIPS | Symbol/storage primitives tested; phases pending |
 | Scopes, shadowing, duplicates, reserved names | semantic | Symbol-table behavior tested; traversal pending |
@@ -36,7 +41,7 @@ Detailed scenarios and acceptance gates live in `TEST_PLAN.md`.
 | Folding, propagation, algebra, dead code | optimizer, integration | Pending |
 | Frame layout, register pressure, float operations | MIPS, simulator | Pending |
 | All artifact tables, AST, logs, assembly | phase exports, integration, UI | Foundation exports tested; full artifacts pending |
-| Excluded syntax and invalid source diagnostics | lexer, parser, semantic | Diagnostic contract tested; rejection fixtures pending |
+| Excluded syntax and invalid source diagnostics | lexer, parser, semantic | Lexical rejection fixtures pass; syntax/semantic rejection pending |
 | Runtime safety and execution limits | VM, MIPS, UI | Pending |
 | Phase transitions and original/optimized equivalence | integration, end-to-end | Pending |
 | Dashboard loading, views, exports, stale state | UI | Pending |

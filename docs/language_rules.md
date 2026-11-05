@@ -104,4 +104,4 @@ Select Python, pytest, Streamlit, and MARS as the primary simulator; retain QtSP
 
 These decisions were made under Mubeen's explicit delegation, not inferred from silence. No further approval is needed for revision 1. Unrelated future scope expansion or removal of original required features remains outside that delegation.
 
-Next: derive `docs/grammar.md`, build shared contracts and the project skeleton, then implement and test the lexer. No implementation or tests are completed by accepting this contract.
+Implementation progress and test evidence are tracked in `plan.md` and `TEST_PLAN.md`; accepting this contract alone does not establish implementation or validation.

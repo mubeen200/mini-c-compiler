@@ -12,7 +12,7 @@ Planned pipeline: source → lexer → parser → semantic analysis → TAC lowe
 optimization → MIPS. Original and optimized TAC both feed the VM for equivalence
 testing. The pipeline retains completed upstream artifacts and stops downstream
 work after any failure. Runtime is an execution stage, not a seventh compilation
-phase. Phase modules currently contain only descriptive placeholders.
+phase. The lexer is implemented; later phase modules remain descriptive placeholders. The CLI invokes the lexer directly until the full orchestration layer is implemented.
 
 AST source spans are start-inclusive/end-exclusive and one-based. Characters
 are represented by ASCII integer codes with `DataType.CHAR`, never Python
@@ -80,3 +80,22 @@ unittest also runs the foundation suite when package installation is unavailable
 Streamlit is deferred until UI integration. MARS and QtSPIM are not yet verified;
 versions, delay-slot settings, invocation, and target integration tests remain
 required before target acceptance. No simulator or UI success is claimed here.
+
+## Lexer API and CLI
+
+`tokenize(source)` creates a fresh scanner, returning a complete token list with
+one EOF token, or raising `CompilerError` at the first lexical failure. It does
+not mutate source text or merge tokens across comments. `token_rows(tokens)`
+exports dashboard-ready dictionaries; `format_token_table(tokens)` escapes
+lexemes to keep control characters from breaking table rows. The CLI catches
+expected source and file errors and never emits partial success output.
+
+The scanner keeps a physical-line whitespace flag for ignored directives;
+comments are not treated as leading whitespace for `#` recognition. It consumes
+CRLF as one newline, treats a bare CR as a newline, and counts tabs as one column.
+Malformed numeric runs are validated as a unit. Integer magnitude 2147483648 is
+preserved solely for later semantic validation of the minimum signed integer.
+All larger magnitudes fail lexically. Float literal overflow fails lexically;
+finite underflow rounds to zero. Strings are rejected lexically with distinct
+terminated/unterminated diagnostics. Excluded language constructs made from
+otherwise valid tokens remain the parser/semantic analyzer's responsibility.
