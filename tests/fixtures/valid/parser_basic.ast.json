@@ -1,0 +1,32 @@
+{
+  "node": "Program",
+  "span": {"start": {"line": 1, "column": 1}, "end": {"line": 2, "column": 1}},
+  "declarations": [
+    {
+      "node": "FunctionDeclaration",
+      "span": {"start": {"line": 1, "column": 1}, "end": {"line": 1, "column": 22}},
+      "name": "main",
+      "return_type": "int",
+      "parameters": [],
+      "body": {
+        "node": "Block",
+        "span": {"start": {"line": 1, "column": 11}, "end": {"line": 1, "column": 22}},
+        "statements": [
+          {
+            "node": "Return",
+            "span": {"start": {"line": 1, "column": 12}, "end": {"line": 1, "column": 21}},
+            "value": {
+              "node": "Literal",
+              "span": {"start": {"line": 1, "column": 19}, "end": {"line": 1, "column": 20}},
+              "inferred_type": null,
+              "value": 0,
+              "data_type": "int"
+            }
+          }
+        ],
+        "scope_id": null
+      },
+      "symbol_id": null
+    }
+  ]
+}

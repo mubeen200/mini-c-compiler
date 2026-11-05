@@ -111,3 +111,16 @@ Semantic analysis additionally enforces array/resource limits, signatures,
 scope, conversions, returns, `main`, and built-in arity. The parser emits
 `[Syntax Error at Line X, Col Y]: Expected ... but found ...` on syntax failures.
 Never lower a semantically invalid AST into TAC.
+
+## Implemented parser boundaries
+
+The parser reserves unsupported C keywords (including `break`, `continue`,
+`switch`, `goto`, `struct`, and excluded type modifiers); they cannot be used as
+identifiers to bypass excluded-syntax checks. Scanner output still labels these
+identifier-shaped words as identifiers. Diagnostics for unsupported characters
+remain lexical; diagnostics for these syntactic words are syntax errors.
+
+See `docs/architecture.md` for the parser's 40-construct recursion and 128-node
+AST-depth resource guards. Parentheses retain their original source coverage
+on the grouped node without adding a grouping-only AST node. Semantic limits
+and valid assignment destinations remain M3 responsibilities.

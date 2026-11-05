@@ -1,4 +1,4 @@
-"""Local token inspection with graceful source/file diagnostics."""
+"""Local token/AST inspection with graceful source/file diagnostics."""
 
 import argparse
 import json
@@ -6,19 +6,25 @@ from pathlib import Path
 import sys
 
 from mini_c import __version__
+from mini_c.ast_nodes import format_tree
 from mini_c.compiler_types import CompilerError
 from mini_c.lexer import format_token_table, token_rows, tokenize
+from mini_c.parser import parse_tokens
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Mini-C token inspection; later compilation phases are not yet available."
+        description="Mini-C token and AST inspection; semantic analysis and execution are not yet available."
     )
     parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command")
-    lex_parser = subparsers.add_parser("lex", help="Inspect a Mini-C source token stream")
-    lex_parser.add_argument("source", help="UTF-8 source file, or - to read stdin")
-    lex_parser.add_argument("--format", choices=("table", "json"), default="table")
+    for command, description, formats in (
+        ("lex", "Inspect a Mini-C source token stream", ("table", "json")),
+        ("parse", "Inspect a Mini-C abstract syntax tree", ("tree", "json")),
+    ):
+        command_parser = subparsers.add_parser(command, help=description)
+        command_parser.add_argument("source", help="UTF-8 source file, or - to read stdin")
+        command_parser.add_argument("--format", choices=formats, default=formats[0])
     arguments = parser.parse_args(argv)
     if arguments.command is None:
         parser.print_help()
@@ -32,16 +38,20 @@ def main(argv: list[str] | None = None) -> int:
             with Path(arguments.source).open(encoding="utf-8", newline="") as stream:
                 source = stream.read()
         tokens = tokenize(source)
+        if arguments.command == "lex":
+            output = (json.dumps(token_rows(tokens), indent=2, allow_nan=False)
+                      if arguments.format == "json" else format_token_table(tokens))
+        else:
+            program = parse_tokens(tokens)
+            output = (json.dumps(program.to_dict(), indent=2, allow_nan=False)
+                      if arguments.format == "json" else format_tree(program))
     except CompilerError as error:
         print(error, file=sys.stderr)
         return 1
     except (OSError, UnicodeError) as error:
         print(f"[Input Error]: {error}", file=sys.stderr)
         return 2
-    if arguments.format == "json":
-        print(json.dumps(token_rows(tokens), indent=2, allow_nan=False))
-    else:
-        print(format_token_table(tokens))
+    print(output)
     return 0
 
 

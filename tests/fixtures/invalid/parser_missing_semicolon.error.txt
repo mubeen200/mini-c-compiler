@@ -1,0 +1,1 @@
+[Syntax Error at Line 3, Col 1]: Expected ';' but found '}'

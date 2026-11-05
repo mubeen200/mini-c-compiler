@@ -1,0 +1,5 @@
+Program
+  FunctionDeclaration name='main' return_type=int
+    Block
+      Return
+        Literal value=0

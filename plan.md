@@ -13,12 +13,13 @@ Build **Mini C Compiler with Complete Compilation Phases** for the Compiler Cons
 - [x] Create `mubeen.md` context and draft `docs/language_rules.md` and finalize revision 1 under Mubeen's delegation.
 - [ ] M0: Resolve contracts and language decisions; establish project skeleton.
 - [x] M1: Complete lexical analysis and its test gate.
-- [ ] M2–M3: Complete syntax and semantic analysis.
+- [x] M2: Complete syntax analysis and its test gate.
+- [ ] M3: Complete semantic analysis and front-end integration.
 - [ ] M4–M6: Complete back-end phases and execution.
 - [ ] M7: Integrate dashboard and demonstration workflow.
 - [ ] M8: Complete acceptance testing and handover.
 
-The M0 core foundation and M1 lexer are implemented, with 73 passing tests (29 foundation, 34 lexer unit, 10 CLI integration). Later phase modules remain descriptive placeholders. The available suite passes via unittest; pytest installation and simulator environment checks remain outstanding. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
+The M0 core foundation, M1 lexer, and M2 parser are implemented, with 125 passing tests (29 foundation, 34 lexer unit, 10 lexer CLI, 39 parser unit, 13 parser CLI). Later phase modules remain descriptive placeholders. The available suite passes via unittest; pytest installation and simulator environment checks remain outstanding. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
 
 ## Responsibilities and proposed organization
 
@@ -77,10 +78,10 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## M2 — Syntax analysis
 
-- [ ] Implement the approved grammar using recursive descent with explicit expression precedence.
-- [ ] Parse declarations, arrays, functions, blocks, all required control flow, returns, calls, assignments, and pre/post increment/decrement.
-- [ ] Produce AST JSON and an indented tree or DOT representation.
-- [ ] Provide expected/found syntax diagnostics and pass the parser gate.
+- [x] Implement the approved grammar using recursive descent with explicit expression precedence.
+- [x] Parse declarations, arrays, functions, blocks, all required control flow, returns, calls, assignments, and pre/post increment/decrement.
+- [x] Produce AST JSON and an indented tree or DOT representation.
+- [x] Provide expected/found syntax diagnostics and pass the parser gate.
 
 ## M3 — Semantic analysis
 
@@ -133,7 +134,7 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## Next action and work log
 
-**Next:** implement M2 recursive-descent parsing, AST exports, and syntax diagnostics using the tested token stream. M0 core deliverables are ready; pytest installation and simulator version/settings verification remain open environment tasks, independently of lexer development. Mubeen delegated the missing choices; no further approval round is needed for revision 1. The specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
+**Next:** implement M3 semantic analysis: scoped resolution, annotations, type/l-value/array/call/return checks, entry-point validation, and symbol-table exports. M0 core deliverables are ready; pytest installation and simulator version/settings verification remain open environment tasks, independently of front-end development. Mubeen delegated the missing choices; no further approval round is needed for revision 1. The specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
 
 | Work item | Status | Evidence / next step |
 | --- | --- | --- |
@@ -142,6 +143,7 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 | M0 core | Implemented and tested | Grammar, package, shared contracts, architecture, test map; 29/29 unittest tests pass |
 | M0 environment | Pending | pytest install could not obtain package; MARS/QtSPIM versions/settings not verified |
 | M1 lexer | Complete | 34 lexer unit + 10 CLI integration tests pass, plus all 29 foundation tests |
+| M2 parser | Complete | 39 parser unit + 13 parser CLI tests pass; full suite 125/125 |
 
 ### Foundation evidence — 2026-11-06
 
@@ -161,3 +163,13 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 - Includes every supported keyword/operator/literal category, exact positions, newline styles, numeric boundaries, long malformed inputs, saved expected artifacts, and seeded stress cases (50 comment/whitespace variants and 300 arbitrary-input cases).
 - Built the updated wheel offline with system setuptools; installed CLI verification is recorded in `TEST_PLAN.md`.
 - pytest and simulators remain unverified; no results are claimed for them. These environment tasks do not block M1's unittest gate or M2 development.
+
+### M2 evidence — 2026-11-06
+
+- Snapshot: current parser/AST rendering/CLI worktree and independent AST/tree/error fixtures; not yet committed. Python 3.12.3.
+- `PYTHONPATH=src python3 -m unittest tests.unit.test_parser -v`: 39 passed.
+- `PYTHONPATH=src python3 -m unittest discover -s tests -q`: 125 passed, 0 failed/skipped; includes 13 new parser integration tests and all 73 earlier tests.
+- Tests assert exact AST structure for precedence/associativity, prefix/postfix operators, every grammar category, optional for-loop clauses, nearest else through loops, exact spans, EOF errors, excluded syntax, and semantic deferral.
+- Independent saved AST JSON/tree and syntax-error fixtures pass. Seeded malformed token sequences and bounded/deep source test controlled failure and export behavior; no Python tracebacks on tested invalid source.
+- Build/install verification uses the updated wheel under `/tmp/mini-c-m2-wheels`; final installed-package results are recorded in `TEST_PLAN.md`.
+- M0 environment tasks remain open; no pytest or MIPS simulator result is claimed. Specifications are unchanged in M2.

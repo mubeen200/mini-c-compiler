@@ -12,7 +12,7 @@ Planned pipeline: source → lexer → parser → semantic analysis → TAC lowe
 optimization → MIPS. Original and optimized TAC both feed the VM for equivalence
 testing. The pipeline retains completed upstream artifacts and stops downstream
 work after any failure. Runtime is an execution stage, not a seventh compilation
-phase. The lexer is implemented; later phase modules remain descriptive placeholders. The CLI invokes the lexer directly until the full orchestration layer is implemented.
+phase. The lexer and parser are implemented; later phase modules remain descriptive placeholders. The CLI invokes these directly until full orchestration is implemented.
 
 AST source spans are start-inclusive/end-exclusive and one-based. Characters
 are represented by ASCII integer codes with `DataType.CHAR`, never Python
@@ -99,3 +99,33 @@ All larger magnitudes fail lexically. Float literal overflow fails lexically;
 finite underflow rounds to zero. Strings are rejected lexically with distinct
 terminated/unterminated diagnostics. Excluded language constructs made from
 otherwise valid tokens remain the parser/semantic analyzer's responsibility.
+
+## Parser API, artifacts, and resource limits
+
+`parse(source)` scans then parses. `parse_tokens(tokens)` accepts an unmodified
+scanner stream ending in exactly one EOF token; malformed API inputs raise
+`ValueError` as programming errors. Both APIs return a `Program` or raise a
+source-positioned `CompilerError`. Lexical errors keep their original phase.
+The parser stops on the first syntax failure and never returns a partial AST
+as success. `mini-c parse` exports tree text (default) or nested JSON.
+
+The recursive-descent methods correspond to the grammar's declarations,
+statements, and precedence levels. Binary chains fold left; assignment and
+prefix chains fold right using iteration to avoid consuming the Python stack.
+Postfix suffixes bind before prefix operators. Each `parse_if` consumes its own
+optional else, including if statements nested inside loops. Grouping parentheses
+extend the grouped node's span without introducing a redundant AST node.
+
+A shared counter bounds recursive statement/expression constructs to 40; an
+iterative post-parse check bounds AST depth to 128 before JSON/tree export or
+later visitors. Violations use `SYNTAX_NESTING_LIMIT`; a final recursion guard
+prevents host stack exhaustion from leaking tracebacks. These are implementation
+resource limits, not new language constructs. Flat programs remain unrestricted
+by these depth bounds. JSON and the visual tree are tested near the depth limit.
+
+Unsupported C keywords remain identifier-shaped scanner tokens but are rejected
+as declaration names and primary expressions by the parser. Type/l-value/scope
+checks remain exclusively semantic; for example, `5++` parses and must later be
+rejected. Character and boolean literal types are retained independently from
+Python value representation. Symbol IDs, scope IDs, and inferred types remain
+unset until M3; declaration/literal source types already appear in M2 artifacts.

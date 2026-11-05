@@ -145,6 +145,14 @@ def format_tree(node: ASTNode, depth: int = 0) -> str:
         value = getattr(node, attribute, None)
         if value is not None and not isinstance(value, ASTNode):
             label += f" {attribute}={value!r}"
+    if isinstance(node, Unary):
+        label += f" postfix={node.postfix}"
+    if isinstance(node, (VariableDeclaration, Parameter)):
+        label += f" type={node.data_type.value}"
+    if isinstance(node, VariableDeclaration) and node.array_size is not None:
+        label += f" array_size={node.array_size}"
+    if isinstance(node, FunctionDeclaration):
+        label += f" return_type={node.return_type.value}"
     lines = ["  " * depth + label]
     lines.extend(format_tree(child, depth + 1) for child in child_nodes(node))
     return "\n".join(lines)

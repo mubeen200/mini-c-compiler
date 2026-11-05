@@ -2,7 +2,7 @@
 
 ## Purpose and completion policy
 
-Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite has 73 passing tests under unittest: 29 foundation, 34 lexer unit, and 10 CLI integration tests. M1 is complete; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite has 125 passing tests under unittest: 29 foundation, 34 lexer unit, 10 lexer CLI, 39 parser unit, and 13 parser CLI tests. M1 and M2 are complete; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
 
 Selected runner: `pytest` (not available locally yet). Current tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
 
@@ -104,7 +104,8 @@ For each completed milestone, record date, implementation revision (or file snap
 | Foundation | 29 passed via unittest | 2026-11-06; Python 3.12.3; source and installed-wheel runs; 0 failed/skipped |
 | pytest runner | Unavailable | Package installation failed; pytest run not performed |
 | M1 lexer and CLI | 44 passed via unittest | 2026-11-06; 34 lexer unit + 10 process-level CLI tests; no failures/skips |
-| Phases 2–6; UI; acceptance | Not implemented | No later-phase tests executed |
+| M2 parser and CLI | 52 passed via unittest | 2026-11-06; 39 parser unit + 13 CLI tests; no failures/skips |
+| Phases 3–6; UI; acceptance | Not implemented | No later-phase tests executed |
 
 ## Revision 1 contract regression checklist
 
@@ -134,3 +135,22 @@ with `--no-index --no-deps --force-reinstall`; the installed `mini-c lex`
 matched the saved valid JSON fixture and invalid diagnostic fixture, including
 exit codes and empty stdout on error. An installed-package lexer import also
 passed. `git diff --check` passed. Package version remains 0.1.0 during development.
+
+### M2 validation record — 2026-11-06
+
+Snapshot: uncommitted M2 parser, AST rendering, CLI, and fixture files.
+Python 3.12.3. `PYTHONPATH=src python3 -m unittest discover -s tests -q`:
+125 passed, 0 failed, 0 skipped. The 52 new tests cover the approved grammar,
+explicit precedence/associativity, source spans, semantic deferral, unsupported
+syntax, independent AST/tree/error artifacts, CLI exits, lexical-error phase
+preservation, and resource-limit diagnostics. The 300 seeded malformed token
+sequences and optional-clause combinations are subcases, not extra test counts.
+Pytest and simulator checks remain unavailable/unperformed and are not counted.
+
+Packaging also passed: built the M2 wheel without downloads using system
+setuptools and reinstalled it into `.venv` with `--no-index --no-deps
+--force-reinstall`. `.venv/bin/python -m unittest discover -s tests -q` passed
+125/125; unit tests imported the installed package while integration subprocesses
+explicitly exercised the source tree. Separately, the installed `mini-c parse`
+matched the hand-authored JSON/tree fixtures and exact syntax diagnostic/exit
+status. Confirmed imports came from `.venv`. `git diff --check` passed.
