@@ -92,3 +92,22 @@ Structure the codebase cleanly so two developers can work in parallel without me
 
 ### First Step Action:
 Acknowledge this specification, generate the exact directory structure, define the formal Context-Free Grammar (CFG) for this Mini-C subset (explicitly showing precedence for `+=` and pre/post `++`/`--`), and implement the shared data structures (`Token`, `ASTNode` hierarchy, and `SymbolTable`) before we build Phase 1.
+
+---
+
+## 6. Language Contract and Practical Boundaries (Revision 1)
+
+Mubeen authorized Codex to resolve missing details according to difficulty and end-to-end feasibility. These decisions clarify the original scope; all six phases, listed scalar types, 1D arrays, recursion, dashboard artifacts, MIPS generation, and TAC execution remain required.
+
+The detailed normative contract is [Mini-C Language Rules](docs/language_rules.md), revision 1, sections R1–R7 and its precedence table. Keep future changes synchronized with this specification and relevant tests.
+
+- **Program and scope:** exactly one `int main()`; reaching its closing brace returns zero. Other non-void functions must conservatively return on all paths. Collect function signatures before body analysis to support forward calls and recursion without prototypes. Scalar parameters are passed by value; arrays cannot be parameters or return values. Use global, function, and block scopes, with same-scope duplicate rejection and inner-variable shadowing.
+- **Values/storage:** signed wrapping int32, binary32 float, ASCII char, bool, and function-only void. Stored scalars and array elements use four-byte aligned slots. Allow exact-type assignment and widening `char -> int/float`, `int -> float`; exclude narrowing, implicit boolean assignment conversions, and explicit casts.
+- **Operators:** numeric or boolean conditions, short-circuit logic, and left-to-right captured operand/argument values. Resolve assignment destinations once before the RHS. Compound assignment loads the destination after RHS evaluation, matching phase-4 lowering. Increment/decrement accepts int/float modifiable destinations, not char/bool. Integer division truncates toward zero; divide by zero is a runtime diagnostic. Exact boundary and float rules are specified in R3.
+- **Declarations/arrays:** one declarator per declaration, optional scalar initializers, fixed literal-size 1D arrays. No comma declarations, array initializer lists, or variable-length arrays. Limit arrays to 1,024 elements and declared local storage to 64 KiB per function; validate final backend frame/spill sizes separately. Zero-initialize omitted global/local values. Global initializers contain only constant literal/operator expressions. Reject invalid constant indices semantically and check dynamic bounds in both engines.
+- **I/O:** `input()` returns one signed decimal integer read from a line. Invalid input, out-of-range values, and EOF are runtime errors. `print(expr)` accepts one scalar, returns void, and appends a newline. Print bool as true/false, char as a character, and numbers numerically. Fractional/character input and string values are excluded. Float text may differ across simulators; tests compare parsed values within documented numeric tolerances.
+- **Syntax:** support unary signs, empty statements, and omitted for-loop clauses; no comma operator. Ignore directive lines without macro expansion or conditional preprocessing and preserve source positions. R1–R7 define exact literal, escape, scope, precedence, and diagnostic rules.
+- **Execution:** provide configurable VM instruction/depth limits and cancellation. Simulator timeouts belong to the test harness. Target acceptance requires actual MIPS simulator runs; VM success alone is insufficient.
+- **Tools:** Python, pytest, Streamlit, MARS as primary simulator, plus QtSPIM compatibility checks. Record dependency versions and simulator settings during setup.
+
+These are accepted requirements; implementation and validation remain tracked separately in `plan.md` and `TEST_PLAN.md`.

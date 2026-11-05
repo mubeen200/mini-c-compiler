@@ -1,0 +1,48 @@
+# Test Map and Current Evidence
+
+## Executable foundation suite
+
+Run `PYTHONPATH=src python3 -m unittest discover -s tests -v` from the root.
+The same `unittest.TestCase` tests are compatible with `python -m pytest` once
+the development dependency is installed. No separate reduced fallback suite
+is used. Current suite: 29 tests, including subtests for conversion matrices,
+invalid declarations, integer sign combinations, and operand errors.
+
+`unit/test_foundation.py` covers source spans, error formatting, token table
+contracts, phase-result state, type conversion rules, numeric boundaries, AST
+JSON/tree export, nested scope resolution, storage accounting, and typed TAC
+shapes. It does not test scanning, parsing, semantic AST traversal, execution,
+or UI behavior; those modules remain unimplemented.
+
+## Feature-to-suite map
+
+These planned test names are coverage obligations, not existing test files.
+Detailed scenarios and acceptance gates live in `TEST_PLAN.md`.
+
+| Requirement | Planned suites | Current status |
+| --- | --- | --- |
+| Types, literals, escapes, numeric limits | lexer, semantic, VM, MIPS | Numeric/type primitives tested; phases pending |
+| Identifiers, comments, directives, positions | lexer | Source contracts tested; scanning pending |
+| All operators and longest match | lexer, parser | Token kinds defined; scanning pending |
+| Precedence, associativity, nearest else | parser | Grammar documented; parser pending |
+| Globals, scalars, fixed 1D arrays | semantic, TAC, VM, MIPS | Symbol/storage primitives tested; phases pending |
+| Scopes, shadowing, duplicates, reserved names | semantic | Symbol-table behavior tested; traversal pending |
+| Assignment, compound assignment, pre/post effects | semantic, TAC, VM, optimizer, MIPS | Contracts defined; execution tests pending |
+| If/else-if/else, while, for, return | parser, semantic, TAC, VM, MIPS | Node export tested; phases pending |
+| Signatures, forward calls, recursion, main | semantic, VM, MIPS | Symbol signatures tested; phase behavior pending |
+| Widening, l-values, return-path checks | semantic | Conversion matrix tested; AST checks pending |
+| Input/output, invalid input, EOF | VM, MIPS, end-to-end | Pending |
+| Zero initialization and bounds checks | semantic, TAC, VM, MIPS | Limits tested; initialization/bounds execution pending |
+| Folding, propagation, algebra, dead code | optimizer, integration | Pending |
+| Frame layout, register pressure, float operations | MIPS, simulator | Pending |
+| All artifact tables, AST, logs, assembly | phase exports, integration, UI | Foundation exports tested; full artifacts pending |
+| Excluded syntax and invalid source diagnostics | lexer, parser, semantic | Diagnostic contract tested; rejection fixtures pending |
+| Runtime safety and execution limits | VM, MIPS, UI | Pending |
+| Phase transitions and original/optimized equivalence | integration, end-to-end | Pending |
+| Dashboard loading, views, exports, stale state | UI | Pending |
+
+Keep valid/invalid fixtures minimal and name them after the behavior they prove.
+Add expected results independent of the compiler implementation. Simulator
+fixtures must record input, expected output, simulator version/settings, and
+whether float comparison uses numeric tolerance. Do not classify a skipped
+simulator or unavailable dependency as a passing check.

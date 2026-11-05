@@ -4,19 +4,20 @@
 
 Build **Mini C Compiler with Complete Compilation Phases** for the Compiler Construction Lab semester project. The team consists of the project owner and Ashar; Codex performs implementation and testing, while the team reviews decisions, demonstrations, and viva explanations.
 
-`SPECIFICATIONS.md` defines the approved scope. Do not modify it or add/remove features without the project owner's permission. This plan orders that scope into deliverable milestones. Its directory layout and tooling choices are proposals until established in milestone M0. The specification's implementation instructions begin when implementation is requested; this task only creates planning documents.
+`SPECIFICATIONS.md` defines the approved scope. Do not modify it or add/remove features without the project owner's permission. This plan orders that scope into deliverable milestones. Its directory layout and tooling choices are proposals until established in milestone M0. Mubeen delegated missing language choices to Codex; accepted contract revision 1 is recorded in specification section 6 and `docs/language_rules.md`. Original required features remain mandatory.
 
 ## Current status and tracking rules
 
 - [x] Read the specification and repository guidelines.
 - [x] Create implementation and phase-by-phase testing plans.
+- [x] Create `mubeen.md` context and draft `docs/language_rules.md` and finalize revision 1 under Mubeen's delegation.
 - [ ] M0: Resolve contracts and language decisions; establish project skeleton.
 - [ ] M1–M3: Complete front-end phases.
 - [ ] M4–M6: Complete back-end phases and execution.
 - [ ] M7: Integrate dashboard and demonstration workflow.
 - [ ] M8: Complete acceptance testing and handover.
 
-No compiler implementation or tests currently exist. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
+The M0 core foundation and 29 executable tests now exist. No compilation phase is implemented yet; phase modules are descriptive placeholders. Foundation tests pass via unittest; pytest installation and simulator environment checks remain outstanding. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
 
 ## Responsibilities and proposed organization
 
@@ -50,19 +51,19 @@ docs/
 examples/
 ```
 
-Use one definition for each shared type; avoid duplicate AST or symbol classes and circular imports. Keep generated artifacts in an ignored output directory. Proposed tooling: Python, `pytest`, and an installable package with documented CLI commands; choose the dashboard library during M0.
+Use one definition for each shared type; avoid duplicate AST or symbol classes and circular imports. Keep generated artifacts in an ignored output directory. Selected tooling: Python, `pytest`, Streamlit, an installable package, MARS as primary simulator, and QtSPIM compatibility checks. Python 3.12.3 is available via `python3`; dependency and simulator setup remain pending.
 
 ## M0 — Decisions, grammar, and shared foundation
 
 - [ ] Confirm Python version, dependency management, UI library, and supported MIPS simulator/version. Clarify whether compatibility must be demonstrated on both MARS and QtSPIM.
-- [ ] Record language rules with owner approval wherever they settle material ambiguity: numeric widths and overflow; float representation and conversions; character escapes; boolean literals and conditions; integer division/remainder; evaluation order and logical short-circuiting.
-- [ ] Decide array sizes, initialization, bounds behavior, array parameters, global initializers, and uninitialized-variable behavior. Do not silently introduce array features beyond the specification.
-- [ ] Define function visibility/forward calls, allowed `main` signature, return-path rules, and exact `print(expr)`/`input()` typing and behavior. Strings are mentioned in lexical diagnostics but not as a supported type: clarify accepted literals without adding a string type implicitly.
-- [ ] Define how preprocessor lines are ignored while retaining source locations. Confirm handling of omitted `for` clauses and unary `+`/`-` in the grammar.
-- [ ] Write the explicit CFG and precedence/associativity table, including assignment, compound assignment, prefix/postfix operators, calls, and indexing.
-- [ ] Create the directory skeleton, package setup, README commands, and test harness.
-- [ ] Implement shared tokens, source locations, diagnostics, AST hierarchy, scoped symbols, and phase-result contracts. Define typed TAC operations, calls, arrays, conversions, and serialization before back-end implementation.
-- [ ] Document target sizes/alignment and the distinction between semantic storage metadata and final stack layout. Validate contracts and exports with foundation tests.
+- [x] Record language rules with owner approval wherever they settle material ambiguity: numeric widths and overflow; float representation and conversions; character escapes; boolean literals and conditions; integer division/remainder; evaluation order and logical short-circuiting.
+- [x] Decide array sizes, initialization, bounds behavior, array parameters, global initializers, and uninitialized-variable behavior. Do not silently introduce array features beyond the specification.
+- [x] Define function visibility/forward calls, allowed `main` signature, return-path rules, and exact `print(expr)`/`input()` typing and behavior. Strings are mentioned in lexical diagnostics but not as a supported type: clarify accepted literals without adding a string type implicitly.
+- [x] Define how preprocessor lines are ignored while retaining source locations. Confirm handling of omitted `for` clauses and unary `+`/`-` in the grammar.
+- [x] Write the explicit CFG and precedence/associativity table, including assignment, compound assignment, prefix/postfix operators, calls, and indexing.
+- [x] Create the directory skeleton, package setup, README commands, and test harness.
+- [x] Implement shared tokens, source locations, diagnostics, AST hierarchy, scoped symbols, and phase-result contracts. Define typed TAC operations, calls, arrays, conversions, and serialization before back-end implementation.
+- [x] Document target sizes/alignment and the distinction between semantic storage metadata and final stack layout. Validate contracts and exports with foundation tests.
 
 **Exit gate:** language decisions are recorded, contracts have tests, and the empty project can run its documented checks. Do not treat the examples in this plan as already installed commands.
 
@@ -131,9 +132,21 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## Next action and work log
 
-**Next:** start M0 by resolving language decisions, then implement the grammar, skeleton, and shared structures. No scope changes are proposed as approved changes here; the specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
+**Next:** implement and test the M1 lexer. M0 core deliverables are ready; pytest installation and simulator version/settings verification remain open environment tasks, independently of lexer development. Mubeen delegated the missing choices; no further approval round is needed for revision 1. The specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
 
 | Work item | Status | Evidence / next step |
 | --- | --- | --- |
-| Planning documents | Complete | `plan.md`, `TEST_PLAN.md`; implementation pending |
-| M0 | Pending | Resolve documented decisions with the owner |
+| Planning documents | Complete | `plan.md`, `TEST_PLAN.md`; current foundation evidence below |
+| Local context and language-rule draft | Complete | `mubeen.md`, `docs/language_rules.md`, specification section 6; finalized under user delegation |
+| M0 core | Implemented and tested | Grammar, package, shared contracts, architecture, test map; 29/29 unittest tests pass |
+| M0 environment | Pending | pytest install could not obtain package; MARS/QtSPIM versions/settings not verified |
+
+### Foundation evidence — 2026-11-06
+
+- Environment: Python 3.12.3, system setuptools 68.1.2; working tree snapshot described by the new foundation files (not yet committed).
+- `PYTHONPATH=src python3 -m unittest discover -s tests -v`: 29 passed, 0 failures, 0 skipped.
+- `python3 -m pip wheel --no-cache-dir --no-build-isolation --no-deps --wheel-dir /tmp/mini-c-foundation-wheels .`: built `mini_c_compiler-0.1.0-py3-none-any.whl`.
+- Installed that wheel into `.venv` with `--no-index --no-deps`; `.venv/bin/python -m unittest discover -s tests -v`: 29 passed, 0 failures, 0 skipped against installed code.
+- Source and installed CLI `--help`/`--version` passed; reports version 0.1.0 and does not claim compilation support.
+- pytest 8.3.5 installation failed with no matching distribution available from the configured installer; no pytest result is claimed. Java exists, `spim` was not found on PATH, and neither simulator was run. See `README.md` for the dependency-free test command.
+- `git diff --check` passed. M0 stays unchecked until outstanding tooling checks are resolved; these do not prevent independent lexer work.

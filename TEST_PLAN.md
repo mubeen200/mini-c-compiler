@@ -2,11 +2,11 @@
 
 ## Purpose and completion policy
 
-Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. This is a planned suite: no tests, runners, coverage measurements, or passing results exist yet.
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The foundation suite now exists with 29 passing tests under unittest; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
 
-Proposed runner: `pytest`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
+Selected runner: `pytest` (not available locally yet). Foundation tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
 
-M0 must establish actual commands. Intended commands include `python -m pytest`, `python -m pytest tests/unit`, and `python -m pytest tests/e2e`. Mark simulator-dependent tests separately and document their prerequisites; a skipped simulator run is an outstanding gate, not a pass.
+The README documents actual setup and fallback commands. Commands requiring pytest installation include `python -m pytest`, `python -m pytest tests/unit`, and `python -m pytest tests/e2e`. Mark simulator-dependent tests separately and document their prerequisites; a skipped simulator run is an outstanding gate, not a pass.
 
 Every phase needs positive, negative, boundary, and integration cases. There is no mandated percentage coverage target. Require every supported feature and diagnostic rule to map to tests; use branch coverage to identify missed paths once tooling exists. Every bug fix must include a regression test. Run affected tests during development and the full available suite at milestone integration and final acceptance.
 
@@ -101,4 +101,18 @@ For each completed milestone, record date, implementation revision (or file snap
 
 | Suite | Status | Evidence |
 | --- | --- | --- |
-| Foundation; phases 1–6; UI; acceptance | Not implemented | Planning only; no tests executed |
+| Foundation | 29 passed via unittest | 2026-11-06; Python 3.12.3; source and installed-wheel runs; 0 failed/skipped |
+| pytest runner | Unavailable | Package installation failed; pytest run not performed |
+| Phases 1–6; UI; acceptance | Not implemented | No phase tests executed |
+
+## Revision 1 contract regression checklist
+
+Implement these expectations in the corresponding phases. Primitive conversion/wrapping/division/rounding checks exist; whole-program expectations remain pending:
+
+- Widening succeeds; narrowing and boolean/numeric assignment fail. Int/float increment succeeds; char/bool increment fails.
+- Check int32 wrapping, `INT_MIN / -1`, signed remainder, binary32 rounding, signed zero, infinity/NaN behavior, and zero-division diagnostics.
+- Check left-to-right captured values, short-circuit effects, and `i = 1; i += i++;` ending at `3` under the RHS-before-load rule.
+- Check zero initialization on repeated block entry, scalar parameters, forward/mutual recursion, main fallthrough, and conservative return checks.
+- Reject array parameters/initializers, comma declarations, strings, oversized arrays/local storage, and invalid constant indices. Check dynamic bounds in both engines.
+- Check line-based signed-int input, whitespace, integer limits, fractional/malformed/overlong input and EOF. Compare boolean/character output exactly and floats numerically across simulators.
+- Check directive lines preserve positions without macro expansion or conditional preprocessing.
