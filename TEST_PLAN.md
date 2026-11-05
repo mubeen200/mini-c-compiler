@@ -1,0 +1,104 @@
+# Mini C Compiler Test Plan
+
+## Purpose and completion policy
+
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. This is a planned suite: no tests, runners, coverage measurements, or passing results exist yet.
+
+Proposed runner: `pytest`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
+
+M0 must establish actual commands. Intended commands include `python -m pytest`, `python -m pytest tests/unit`, and `python -m pytest tests/e2e`. Mark simulator-dependent tests separately and document their prerequisites; a skipped simulator run is an outstanding gate, not a pass.
+
+Every phase needs positive, negative, boundary, and integration cases. There is no mandated percentage coverage target. Require every supported feature and diagnostic rule to map to tests; use branch coverage to identify missed paths once tooling exists. Every bug fix must include a regression test. Run affected tests during development and the full available suite at milestone integration and final acceptance.
+
+## Foundation and contract tests — M0
+
+- Validate token values and source locations, AST node construction, nested scopes, stable symbol identities, and diagnostic formatting.
+- Check JSON serialization, required table columns, deterministic ordering, and separation between source names and generated temporaries/labels.
+- Test the chosen numeric model, conversions, and shared TAC operand/instruction schema.
+- Build a feature-to-test matrix from the approved grammar and language decisions. Mark ambiguous cases blocked until their expected behavior is decided.
+
+**Gate:** documented setup works from a clean environment; contracts and test discovery pass.
+
+## Phase 1: lexical analysis — M1
+
+- Cover every keyword, punctuation symbol, literal category, and supported operator; exercise adjacent operators and longest matches such as `i+++j`, `a+=1`, and `x<=y&&y!=0`.
+- Check identifiers containing underscores/digits, keyword prefixes, empty input, EOF, tabs, blank lines, LF/CRLF, and exact token positions.
+- Verify single/multiline comments, comments between tokens, and ignored directive lines preserve locations. Comment markers inside permitted literals must remain literal content.
+- Reject `@`, `$`, `123abc`, `12.34.56`, unterminated comments/literals, and invalid escapes according to approved rules.
+- Assert token table fields: type, lexeme, literal value, line, column; validate `[Lexical Error at Line X, Col Y]` and a useful message.
+
+**Gate:** complete token fixtures match and invalid input yields diagnostics without raw tracebacks.
+
+## Phase 2: syntax analysis — M2
+
+- Test each grammar production: scalar/array declarations, functions/parameters, blocks, calls, returns, `if`/`else if`/`else`, `while`, and `for` including declaration-based initialization.
+- Assert AST shape for `a + b * c`, parentheses, nested unary expressions, prefix/postfix binding, right-associative `a = b = c`, and compound assignment chains.
+- Verify nearest-`if` attachment of `else`, nested loops, indexing, and calls inside expressions.
+- Reject missing delimiters/semicolons/operands, unmatched braces, and malformed function declarations; cover EOF in each major construct.
+- Test excluded constructs such as pointers, multidimensional arrays, `switch`, `break`, ternary, and bitwise operators. Assert the designated rejection phase; ignored directives are the specified exception.
+- Compare AST JSON and visual-tree output for structural consistency. Assert exact expected/found syntax error format and position.
+
+**Gate:** grammar productions and precedence rules have tests; unsupported syntax cannot silently become valid programs.
+
+## Phase 3: semantic analysis — M3
+
+- Test globals, parameters, local variables, nested scopes, valid shadowing, and scope exit. Reject same-scope duplicates and undeclared names.
+- Cover each type/operator combination, conversion rule, condition rule, and invalid use of `void`. Check integer-only operations such as remainder under approved rules.
+- Accept assignment/increment to modifiable variables and indexed elements; reject `5++`, assignment to computed expressions, and invalid compound assignment targets.
+- Test array size/index rules, function argument counts/types, recursion, visibility of later functions, invalid returns, and entry-point requirements.
+- Check symbol table name, type, category, scope level, offset/size, and declaration line; verify consistent identifiers in annotated AST references.
+- Check that semantic failure prevents TAC generation and produces source-positioned diagnostics.
+
+**Gate:** positive programs annotate correctly; every semantic rule has rejection cases and the complete front-end pipeline passes.
+
+## Phase 4: TAC generation — M4, execution completed in M6
+
+- Inspect quadruples for unique definitions, resolvable labels, valid operands/types, argument order, calls, returns, arrays, and nested branch/loop control flow.
+- Verify `i = 3; x = i++;` ends with `x == 3`, `i == 4`; `i = 3; x = ++i;` ends with both equal to `4`. Add decrement equivalents and use inside larger expressions.
+- Test compound assignments on scalars and indexed elements. For `a[i++] += f()`, assert approved evaluation order and that the index and function execute only once.
+- Test logical operators with side effects and division-by-zero RHS expressions to verify approved short-circuit behavior.
+- Compare TAC text and quadruples for the same operations; check deterministic temporary/label numbering and source mapping.
+
+**Gate:** structural tests pass in M4; M6 additionally confirms execution results against independent expected values. Snapshots alone do not prove correct lowering.
+
+## Phase 5: optimizer — M5, equivalence completed in M6
+
+- Exercise each required rule with a case where it applies and a case where it must not apply. Verify optimization logs reference the actual transformation.
+- Test propagation after reassignment, across branch joins, around loops, across calls that modify globals, and after array writes.
+- Ensure unused call results do not remove calls, input consumption, printing, increments, or other observable effects.
+- Preserve potentially trapping operations such as division by zero. Check float-specific restrictions, rounding, signed zero, and non-finite values if admitted by the numeric model; do not assume every integer identity is valid for floats.
+- Verify unreachable-code removal preserves reachable labels and return behavior. Check dead temporary elimination against liveness across control flow.
+- Run original and optimized TAC on identical input through the VM; compare output, return value, input consumption, and runtime failures. Use bounded, seeded generated programs in addition to hand-authored examples.
+
+**Gate:** structural/log tests pass in M5; equivalence tests pass in M6. Shared VM execution does not replace independently calculated expected outputs.
+
+## Phase 6: VM and MIPS — M6
+
+- Execute arithmetic and comparison tests for each type, mixed conversions, negative integer division/remainder, float output, and numeric boundaries under approved rules.
+- Test globals, local arrays, nested calls, multiple parameters, recursion (factorial and recursive local-state cases), and return values of every permitted type.
+- Stress register pressure beyond ten live integer temporaries, nested calls with live values, frame restoration, and array storage/alignment. Inspect floating-point instructions and conversions where applicable.
+- Test `print`/`input` for supported types, multiple inputs, malformed input, EOF, and deterministic output formatting.
+- Test VM runtime diagnostics and limits with division by zero, invalid memory/index operations under approved rules, infinite loops, and excessive recursion. Ensure failures are controlled and do not freeze the application.
+- Assemble and execute generated `.asm` in the chosen MARS/QtSPIM setup. Compare VM and simulator output/return behavior for portable test cases, using stated float tolerances and removing only documented simulator banners.
+- Distinguish VM-only safety limits from target runtime guarantees; require target checks only where the language contract promises them.
+
+**Gate:** expected outputs, original/optimized VM equivalence, and actual simulator runs pass. Assembly text inspection alone is insufficient.
+
+## Dashboard and complete pipeline — M7–M8
+
+- Compile representative programs and verify all six phase views plus every specified export.
+- Run fixtures covering arrays with loops, recursive functions, typed I/O, nested conditionals, compound assignments, and pre/post operators.
+- Inject lexical, syntax, semantic, and runtime errors; verify understandable messages, retained successful upstream artifacts, and absence of misleading downstream output.
+- Edit source after success, compile after failure, and compile multiple programs in one session; check stale results and symbol/temporary state do not leak.
+- Exercise runtime input, empty source, repeated runs, execution cancellation/limits, and UI responsiveness. Automate pipeline tests and document any manual UI checks.
+- Follow the README setup and demo instructions in a clean environment; record dependency and simulator versions.
+
+**Gate:** all required functionality has evidence, failures display gracefully, and the owner/Ashar can reproduce the demonstration.
+
+## Evidence and regression record
+
+For each completed milestone, record date, implementation revision (or file snapshot if Git is unavailable), command, environment, counts of passed/failed/skipped tests, and outstanding limitations in the work log. Preserve minimal failing fixtures for regressions. Do not check a milestone complete while a required test is skipped or an unresolved failure remains.
+
+| Suite | Status | Evidence |
+| --- | --- | --- |
+| Foundation; phases 1–6; UI; acceptance | Not implemented | Planning only; no tests executed |
