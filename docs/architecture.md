@@ -133,6 +133,25 @@ rejected. Character and boolean literal types are retained independently from
 Python value representation. Symbol IDs, scope IDs, and inferred types remain
 unset until M3; declaration/literal source types already appear in M2 artifacts.
 
+### Contextual diagnostics
+
+The grammar still fails at the first error; it never repairs input. Incomplete
+expression statements distinguish a missing built-in call parenthesis and
+unmatched closing delimiters from the general missing-semicolon case. After a
+global declaration name, invalid function-shaped input reports function/variable
+delimiter alternatives. For-loop separators retain their explicit semicolon
+expectations.
+
+`diagnostic_hints.py` supplies deterministic, unique one-edit suggestions
+(insertion, deletion, substitution, adjacent transposition, and capitalization).
+Type positions constrain candidates to types; failed statements may suggest
+keywords and point at the suspect word. Semantics suggests keywords/built-ins
+only for unresolved identifiers, preferring callable built-ins in call context.
+Bare `input`/`print` values explain the required call parentheses. Declared
+lookalike identifiers remain valid; ambiguous/unrelated spellings have no hint,
+and parser nesting-limit diagnostics retain precedence. Suggestions describe
+possible edits, not inferred intent or automatic correction.
+
 ## Semantic API and back-end handoff
 
 `analyze(program)` annotates a parser-produced AST in place and returns

@@ -24,8 +24,8 @@ Build **Mini C Compiler with Complete Compilation Phases** for the Compiler Cons
 - [ ] M8: Complete acceptance testing and handover.
 
 The core foundation, all six compiler phases, and TAC VM are implemented. The
-491-test suite includes the 440-test MIPS checkpoint plus 27 dashboard state,
-four launcher, and twenty actual Streamlit interaction methods. MARS 4.5 validates original and optimized
+518-test suite includes the 491-test dashboard checkpoint plus 23 diagnostic
+unit regressions, two parser CLI, and two actual Streamlit interaction methods. MARS 4.5 validates original and optimized
 assembly against independent outputs and VM behavior. Actual QtSPIM compatibility remains open. Streamlit 1.51.0 and pytest 8.3.5
 are installed. Dashboard interaction tests pass; manual localhost/browser review
 remains pending because this execution sandbox prohibits network sockets. Check an item only after its deliverable and corresponding
@@ -146,14 +146,14 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## Next action and work log
 
-**Next:** M8 acceptance/viva handover: review the app in a normal browser, verify actual upload/download clicks, trace a sample through all six phases, and document outstanding QtSPIM compatibility. The sandbox prohibits network sockets, so actual HTTP/server/browser checks remain explicitly unverified despite passing AppTest interactions. No further language approval is needed for revision 1.
+**Next:** user rechecks diagnostic examples after restarting the dashboard; finish M8 upload/download acceptance, viva walkthrough, and actual QtSPIM compatibility. Mubeen confirmed the dashboard opens and its appearance is good; full owner/Ashar acceptance remains pending. No further language approval is needed for revision 1.
 
 | Work item | Status | Evidence / next step |
 | --- | --- | --- |
 | Planning documents | Complete | `plan.md`, `TEST_PLAN.md`; current foundation evidence below |
 | Local context and language-rule draft | Complete | `mubeen.md`, `docs/language_rules.md`, specification section 6; finalized under user delegation |
 | M0 core | Implemented and tested | Grammar, package, shared contracts, architecture, test map; 29/29 unittest tests pass |
-| M0 environment | Partial | MARS 4.5, Streamlit 1.51.0, and pytest 8.3.5 verified; full pytest 491/491 passes; actual QtSPIM remains pending |
+| M0 environment | Partial | MARS 4.5, Streamlit 1.51.0, and pytest 8.3.5 verified; full pytest 518/518 passes; actual QtSPIM remains pending |
 | M1 lexer | Complete | 34 lexer unit + 10 CLI integration tests pass, plus all 29 foundation tests |
 | M2 parser | Complete | 39 parser unit + 13 parser CLI tests pass; M2 suite 125/125 |
 | M3 semantics/front end | Complete | 49 semantic unit + 18 integration tests pass; M3 suite 192/192 |
@@ -162,7 +162,8 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 | M6 VM checkpoint | Passed | 31 unit + 40 end-to-end + 23 integration tests; full suite 392/392 |
 | M6 MARS checkpoint | Passed | MIPS backend, target runtime, six-phase exports, actual original/optimized MARS runs |
 | M6 QtSPIM compatibility | Pending | Simulator unavailable; no actual compatibility claim |
-| M7 dashboard | Automated gate passed | 27 state/worker + four launcher + twenty actual Streamlit interactions; full pytest 491/491 |
+| M7 dashboard | Automated gate passed | Original dashboard checkpoint 491/491; user confirmed browser appearance |
+| Post-review diagnostics | Passed | 27 new regression methods; full pytest 518/518, including 22 Streamlit interactions |
 
 ### Foundation evidence — 2026-11-06
 
@@ -283,3 +284,27 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 - M7 automated gate is complete; M8 browser/manual acceptance and actual QtSPIM
   compatibility remain open. The socket restriction prevents claiming HTTP or
   browser visual validation in this environment.
+
+### Browser-review follow-up: contextual diagnostics — 2026-11-06
+
+- Mubeen reported pushing M7, opening/reviewing the dashboard, and liking its
+  appearance. He found misleading expected-semicolon messages after removing
+  `(` or misspelling a keyword. This confirms user-side browser/appearance
+  review, not all upload/download or final acceptance checks.
+- Reproduced missing opening parentheses in main/built-in calls and misspelled
+  return/type/control keywords. Added context-sensitive delimiter messages and
+  deterministic conservative spelling hints, including unresolved built-ins and
+  boolean literals. No automatic correction, new reserved words, or grammar
+  acceptance changes. Existing genuine-semicolon/error fixtures are retained.
+- Added 23 unit, two CLI, and two actual Streamlit regression methods. Targeted
+  parser/semantic/diagnostic run: 111 passed. Diagnostic/CLI/UI run: 60 passed.
+  Full 518-method source run and updated wheel checks are in progress.
+- Specifications and AGENTS.md unchanged; M8/viva and actual QtSPIM follow-up
+  remain open. Normal browser review found this fix before final acceptance.
+
+- Final diagnostic follow-up: full pytest **518/518 passed**, no failures/skips,
+  in 124.57 seconds. Updated wheel installed and separate installed CLI/AppTest
+  checks pass exact improved messages, positions, failure guards, and normal
+  execution. Restart a running dashboard to load refreshed modules.
+- Whitespace/ignore/tracking checks pass; personal context remains ignored,
+  specifications/AGENTS unchanged, no commit/push performed by Codex.

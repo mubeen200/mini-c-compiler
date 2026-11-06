@@ -15,6 +15,7 @@ from mini_c.compiler_types import (
 from mini_c.constant_eval import (
     ConstantValue, convert_constant, evaluate_constant, is_constant_expression,
 )
+from mini_c.diagnostic_hints import BUILTIN_NAMES, KEYWORDS, spelling_hint
 from mini_c.symbol_table import ScopeKind, Symbol, SymbolCategory, SymbolTable
 
 
@@ -193,10 +194,20 @@ class _Analyzer:
             self.error(node, "Expected scalar value, found void expression")
         return kind
 
-    def resolve(self, node: Identifier) -> Symbol:
+    def resolve(self, node: Identifier, *, call_target: bool = False) -> Symbol:
         symbol = self.table.resolve(node.name)
         if symbol is None:
-            self.error(node, f"Undeclared identifier '{node.name}'")
+            if node.name in BUILTINS:
+                usage = "input()" if node.name == "input" else "print(expression)"
+                self.error(node, f"Built-in '{node.name}' must be called with parentheses: use {usage}")
+            # In a syntactically valid call, prefer callable built-ins. For
+            # example, 'inpt()' is near both 'input' and the noncallable 'int'.
+            suggestion = spelling_hint(node.name, BUILTIN_NAMES) if call_target else None
+            suggestion = suggestion or spelling_hint(node.name, KEYWORDS | BUILTIN_NAMES)
+            message = f"Undeclared identifier '{node.name}'"
+            if suggestion:
+                message += f"; did you mean '{suggestion}'?"
+            self.error(node, message)
         node.symbol_id = symbol.symbol_id
         node.inferred_type = symbol.data_type
         return symbol
@@ -303,7 +314,7 @@ class _Analyzer:
             node.symbol_id = node.callee.symbol_id = BUILTINS[name]["symbol_id"]
             node.callee.inferred_type = result_type
             return result_type
-        symbol = self.resolve(node.callee)
+        symbol = self.resolve(node.callee, call_target=True)
         if symbol.category is not SymbolCategory.FUNCTION:
             self.error(node.callee, f"'{name}' is not a function")
         if len(node.arguments) != len(symbol.parameter_types):

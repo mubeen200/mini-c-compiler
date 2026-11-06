@@ -141,6 +141,20 @@ class DashboardUITests(unittest.TestCase):
         self.assertIn("tokens.json", self.app.selectbox(key="artifact").options)
         self.assertNotIn("ast.json", self.app.selectbox(key="artifact").options)
 
+    def test_missing_call_parenthesis_reports_the_parenthesis_in_ui(self):
+        self.compile("int main(){print 1);}")
+        self.assertFalse(self.app.exception)
+        self.assertTrue(any("Expected '(' after 'print'" in error.value for error in self.app.error))
+        self.assertFalse(any("Expected ';'" in error.value for error in self.app.error))
+        self.assertTrue(self.app.button(key="run").disabled)
+
+    def test_keyword_typo_in_ui_points_to_the_keyword(self):
+        self.compile("int main(){\n    retrun 0;\n}")
+        self.assertFalse(self.app.exception)
+        self.assertTrue(any("Line 2, Col 5" in error.value and "keyword 'return'" in error.value
+                            for error in self.app.error))
+        self.assertFalse(any("Expected ';'" in error.value for error in self.app.error))
+
     def test_source_edit_cancels_active_run_and_discards_output(self):
         self.compile("int main(){print(7);while(true){}}")
         next(widget for widget in self.app.number_input if widget.label == "Instruction limit").set_value(1_000_000).run()

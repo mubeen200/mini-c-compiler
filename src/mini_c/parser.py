@@ -18,6 +18,7 @@ from mini_c.compiler_types import (
     Token, TokenKind,
 )
 from mini_c.lexer import tokenize
+from mini_c.diagnostic_hints import BUILTIN_NAMES, KEYWORDS, spelling_hint
 
 
 _TYPES = {
@@ -91,11 +92,15 @@ class _Parser:
             return True
         return False
 
-    def fail(self, expected: str, *, code: str | None = None) -> NoReturn:
-        found = "EOF" if self.current.kind is TokenKind.EOF else repr(self.current.lexeme)
+    def fail(self, expected: str, *, code: str | None = None,
+             token: Token | None = None, hint: str | None = None) -> NoReturn:
+        token = token or self.current
+        found = "EOF" if token.kind is TokenKind.EOF else repr(token.lexeme)
+        message = f"Expected {expected} but found {found}"
+        if hint:
+            message += f"; {hint}"
         raise CompilerError(Diagnostic(
-            Phase.SYNTAX, f"Expected {expected} but found {found}",
-            self.current.span, code,
+            Phase.SYNTAX, message, token.span, code,
         ))
 
     def consume(self, kind: TokenKind) -> Token:
@@ -118,7 +123,10 @@ class _Parser:
 
     def type_name(self) -> tuple[Token, DataType]:
         if self.current.kind not in _TYPES:
-            self.fail("type name (int, float, char, bool, or void)")
+            suggestion = (spelling_hint(self.current.lexeme, (t.value for t in _TYPES), allow_short=True)
+                          if self.current.kind is TokenKind.IDENTIFIER else None)
+            self.fail("type name (int, float, char, bool, or void)",
+                      hint=f"did you mean {suggestion!r}?" if suggestion else None)
         token = self.advance()
         return token, _TYPES[token.kind]
 
@@ -130,6 +138,9 @@ class _Parser:
             if self.match(TokenKind.LEFT_PAREN):
                 declarations.append(self.function(start, data_type, name))
             else:
+                if self.current.kind in {TokenKind.RIGHT_PAREN, TokenKind.LEFT_BRACE} or self.current.kind in _TYPES:
+                    self.fail(f"'(' for function parameters, or '=', '[' or ';' after declaration name {name.lexeme!r}",
+                              code="SYNTAX_DECLARATION_DELIMITER")
                 declarations.append(self.variable_tail(start, data_type, name, semicolon=True))
         program = Program(
             span=SourceSpan(SourceLocation(1, 1), self.current.span.end),
@@ -184,7 +195,7 @@ class _Parser:
         elif self.match(TokenKind.EQUAL):
             initializer = self.expression()
         if semicolon:
-            self.consume(TokenKind.SEMICOLON)
+            self.expression_end(initializer)
         return VariableDeclaration(
             span=SourceSpan(start.span.start, self.previous.span.end), name=name.lexeme,
             data_type=data_type, initializer=initializer, array_size=array_size,
@@ -224,12 +235,46 @@ class _Parser:
                 return self.for_statement(start)
             if self.match(TokenKind.RETURN):
                 value = None if self.current.kind is TokenKind.SEMICOLON else self.expression()
-                end = self.consume(TokenKind.SEMICOLON)
+                end = self.expression_end(value)
                 return Return(span=SourceSpan(start.span.start, end.span.end), value=value)
-            expression = None if self.current.kind is TokenKind.SEMICOLON else self.expression()
-            end = self.consume(TokenKind.SEMICOLON)
+            try:
+                expression = None if self.current.kind is TokenKind.SEMICOLON else self.expression()
+            except CompilerError as error:
+                if error.diagnostic.code != "SYNTAX_NESTING_LIMIT":
+                    self.keyword_error(start)
+                raise
+            if self.current.kind is not TokenKind.SEMICOLON:
+                self.keyword_error(start)
+            end = self.expression_end(expression)
             return ExpressionStatement(span=SourceSpan(start.span.start, end.span.end),
                                        expression=expression)
+
+    def keyword_error(self, start: Token) -> None:
+        if start.kind is TokenKind.IDENTIFIER:
+            suggestion = spelling_hint(start.lexeme, KEYWORDS)
+            if suggestion:
+                self.fail("a valid statement", token=start, code="SYNTAX_KEYWORD_HINT",
+                          hint=f"did you mean the keyword {suggestion!r} instead of {start.lexeme!r}?")
+
+    def expression_end(self, expression: Expression | None) -> Token:
+        """Explain incomplete expressions before falling back to a missing ';'.
+
+        Only diagnose a spelling after parsing has already failed. Identifiers
+        resembling keywords stay legal, and no source is silently repaired.
+        For-loop separators keep their own grammar-specific expectations.
+        """
+        if self.current.kind is not TokenKind.SEMICOLON:
+            if isinstance(expression, Identifier) and expression.name in BUILTIN_NAMES:
+                self.fail(f"'(' after {expression.name!r} to start a function call",
+                          code="SYNTAX_MISSING_CALL_PAREN")
+            if self.current.kind in {TokenKind.RIGHT_PAREN, TokenKind.RIGHT_BRACKET}:
+                opening = '(' if self.current.kind is TokenKind.RIGHT_PAREN else '['
+                self.fail("balanced expression delimiters", code="SYNTAX_UNMATCHED_DELIMITER",
+                          hint=f"check for a missing {opening!r} or an extra {self.current.lexeme!r}")
+            if isinstance(expression, Identifier) and self.current.kind in {*_LITERALS, TokenKind.IDENTIFIER}:
+                self.fail("an operator, '(' for a call, or ';' after the expression",
+                          code="SYNTAX_INCOMPLETE_EXPRESSION")
+        return self.consume(TokenKind.SEMICOLON)
 
     def for_statement(self, start: Token) -> For:
         self.consume(TokenKind.LEFT_PAREN)

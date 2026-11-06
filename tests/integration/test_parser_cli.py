@@ -17,6 +17,20 @@ FIXTURES = ROOT / "tests" / "fixtures"
 
 
 class ParserCLITests(unittest.TestCase):
+    def test_missing_call_parenthesis_has_actionable_stderr(self):
+        result = self.run_cli("-", source="int main(){print 1);}")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "[Syntax Error at Line 1, Col 18]: Expected '(' after 'print' to start a function call but found '1'\n")
+
+    def test_keyword_typo_has_keyword_location_and_no_partial_artifact(self):
+        result = self.run_cli("-", source="int main(){\n    retrun 0;\n}")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("Line 2, Col 5", result.stderr)
+        self.assertIn("keyword 'return'", result.stderr)
+        self.assertNotIn("Expected ';'", result.stderr)
+
     def run_cli(self, *arguments, source=None):
         environment = os.environ.copy()
         environment["PYTHONPATH"] = str(ROOT / "src")

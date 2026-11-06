@@ -5,8 +5,8 @@
 Run `PYTHONPATH=src python3 -m unittest discover -s tests -v` from the root.
 The same `unittest.TestCase` tests are compatible with `python -m pytest` once
 the development dependency is installed. No separate reduced fallback suite
-is used. Current suite: 491 tests (440 at the MIPS checkpoint plus
-27 dashboard state/worker, four launcher, and twenty Streamlit methods),
+is used. Current suite: 518 tests (491 at the dashboard checkpoint plus
+23 diagnostic regression methods, two parser CLI, and two Streamlit methods),
 including conversion matrices, invalid declarations, numeric sign combinations,
 operand errors, scanner boundary cases, and process-level diagnostic checks.
 
@@ -94,7 +94,7 @@ The current VM gates pass for this corpus. Actual MARS assembly/comparison passe
 `unit/test_dashboard.py` has 27 tests for real compiler/VM-backed state,
 workers, cancellation, upload callbacks, limits, examples, and exact exports.
 `integration/test_dashboard_cli.py` has four launcher tests.
-`integration/test_dashboard_ui.py` has twenty actual Streamlit AppTest tests;
+`integration/test_dashboard_ui.py` has twenty-two actual Streamlit AppTest tests;
 install `.[ui,dev]` in the test interpreter to enable them. Dependency absence
 explicitly skips those methods and does not close the UI acceptance gate.
 
@@ -102,7 +102,7 @@ explicitly skips those methods and does not close the UI acceptance gate.
 PYTHONPATH=src .venv/bin/python -m unittest tests.unit.test_dashboard tests.integration.test_dashboard_cli tests.integration.test_dashboard_ui -v
 ```
 
-There are 491 methods including the dashboard suites. Real MARS requires
+There are 518 methods including the diagnostic follow-up. Real MARS requires
 `MARS_JAR` independently of the UI dependency. Manual browser file-picker,
 download, layout, and viva walkthrough checks remain distinct from AppTest.
 
@@ -111,3 +111,15 @@ and the UI extra installed passed **491/491**, no failures/skips (123.06 s).
 Separate installed-wheel AppTest and CLI checks also pass. The localhost smoke
 attempt was blocked before launch by sandbox socket permissions; no real HTTP
 or manual browser/file-picker/download/appearance success is claimed.
+
+Diagnostic follow-up: `unit/test_diagnostic_hints.py` adds 23 methods for missing
+call/declaration parentheses, unmatched delimiters, keyword/type/built-in/boolean
+typos, correct word locations, call-context ambiguity, ordinary semicolons/for
+separators, and valid lookalike identifiers. Two parser CLI and two actual
+Streamlit regressions verify the same messages reach users without partial
+artifacts or stale output. Language acceptance and existing fixtures are retained.
+
+Diagnostic follow-up final evidence: full source pytest with MARS and Streamlit
+enabled passed **518/518**, 0 failures/skips (124.57 s). Updated installed-wheel
+CLI and AppTest checks also passed messages/positions, phase-failure guards,
+valid lookalike names, and ordinary runtime behavior.

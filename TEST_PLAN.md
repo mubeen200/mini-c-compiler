@@ -2,7 +2,7 @@
 
 ## Purpose and completion policy
 
-Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite contains 491 tests: the 440-test MIPS checkpoint plus 27 dashboard unit/state, four launcher, and twenty actual Streamlit AppTest methods. M4/M5 VM and MARS corpus gates pass; QtSPIM compatibility, manual browser/final acceptance, and coverage measurements remain pending; Streamlit 1.51.0 and pytest 8.3.5 are installed. See `tests/README.md` for the feature-to-suite map.
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite contains 518 tests: the 491-test dashboard checkpoint plus 23 diagnostic unit, two parser CLI, and two actual Streamlit regression methods. M4/M5 VM and MARS corpus gates pass; QtSPIM compatibility, manual browser/final acceptance, and coverage measurements remain pending; Streamlit 1.51.0 and pytest 8.3.5 are installed. See `tests/README.md` for the feature-to-suite map.
 
 Selected runner: `pytest` (not available locally yet). Current tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
 
@@ -102,7 +102,7 @@ For each completed milestone, record date, implementation revision (or file snap
 | Suite | Status | Evidence |
 | --- | --- | --- |
 | Foundation | 29 passed via unittest | 2026-11-06; Python 3.12.3; source and installed-wheel runs; 0 failed/skipped |
-| pytest runner | Passed | pytest 8.3.5; full 491/491 run, 0 failures/skips; evidence below |
+| pytest runner | Passed | pytest 8.3.5; full 518/518 run, 0 failures/skips; evidence below |
 | M1 lexer and CLI | 44 passed via unittest | 2026-11-06; 34 lexer unit + 10 process-level CLI tests; no failures/skips |
 | M2 parser and CLI | 52 passed via unittest | 2026-11-06; 39 parser unit + 13 CLI tests; no failures/skips |
 | M3 semantics/front end | 67 passed via unittest | 2026-11-06; 49 semantic unit + 18 integration tests; no failures/skips |
@@ -354,3 +354,34 @@ MIPS, simulator, pytest, or UI success is implied by this VM checkpoint.
   output, and virtual environment remain excluded. Specifications/AGENTS unchanged.
 - Automated M7 gate passes. Actual HTTP/browser startup, file-picker/download
   clicks, appearance, owner/Ashar review, and QtSPIM compatibility remain open.
+
+### Browser-review diagnostic regression follow-up — 2026-11-06
+
+- User reported dashboard appearance/browser review and misleading semicolon
+  diagnostics for missing `(` and misspelled keywords. Reproduced these cases
+  through the actual compiler before changing diagnostics.
+- `unit/test_diagnostic_hints.py`: 23 new methods cover global/function/built-in
+  delimiter context; missing/extra parentheses/brackets; type, return, control,
+  built-in, boolean, and case mistakes; exact suspect-word spans; call-context
+  disambiguation; ambiguous/unrelated names; preserved semicolon/for diagnostics;
+  and accepted keyword/built-in lookalike declarations.
+- Two parser CLI regressions assert exact stderr, exit 1, and empty stdout. Two
+  actual Streamlit AppTest regressions assert the improved messages/locations
+  and disabled execution after failure. Total actual Streamlit methods: 22.
+- Targeted parser/semantic/diagnostic suite: 111 passed. Targeted diagnostic,
+  parser CLI, and actual Streamlit suite: 60 passed. Full source and installed
+  wheel follow-up evidence will be recorded below.
+- No token rewriting, source repair, language extension, specification edit,
+  or changed old fixture expectation. First-error behavior and nesting guards
+  remain in force. Suggestions indicate possible corrections, not certainty.
+
+- Final source command: `MARS_JAR=/absolute/path/to/Mars4_5.jar PYTHONPATH=src
+  .venv/bin/python -m pytest -q`: **518 passed in 124.57 seconds**, no failures
+  or skips. Includes actual MARS runs and all 22 actual Streamlit methods.
+- Rebuilt `/tmp/mini-c-diagnostics-wheels/mini_c_compiler-0.1.0-py3-none-any.whl`
+  and reinstalled in `.venv`. Separate installed-package CLI and actual AppTest
+  checks pass improved messages/positions, failed-phase execution/export guards,
+  legal lookalike identifiers, and existing runtime-demo output.
+- `git diff --check` and ignore/tracking audit pass. Specifications/AGENTS are
+  unchanged; local context remains ignored. User should restart an existing
+  dashboard process to load the refreshed installed parser/semantic modules.

@@ -7,8 +7,8 @@ and MIPS outputs, plus a TAC interpreter and dashboard.
 **Current status:** all six compilation phases and the TAC VM are implemented.
 MIPS runs in MARS 4.5, with original/optimized target output checked against
 independent expectations and VM behavior. A Streamlit dashboard now connects
-all six phases, live TAC execution, comparisons, and artifact downloads. Twenty
-actual Streamlit interaction tests pass. The suite contains 491 methods; real
+all six phases, live TAC execution, comparisons, and artifact downloads. Twenty-two
+actual Streamlit interaction tests pass. The suite contains 518 methods; real
 MARS checks require `MARS_JAR` and UI checks require the optional UI extra.
 QtSPIM compatibility and manual browser/final acceptance remain pending.
 
@@ -317,3 +317,16 @@ Source/input/settings changes invalidate outdated results.
 The UI extra pins Streamlit 1.51.0; compiler commands still work without it.
 Use `PYTHONPATH=src .venv/bin/python -m mini_c dashboard` to run directly from
 source after installing the UI dependency. See [dashboard usage and limits](docs/dashboard.md).
+
+## Editing mistakes and diagnostics
+
+Compiler diagnostics include the phase and one-based line/column. Common editing
+mistakes now receive contextual messages: `print 1);` requests `(` after `print`,
+`retrun 0;` suggests `return` at the misspelled word, and unmatched `)`/`]`
+messages ask you to check missing/extra delimiters. Misspelled built-ins and
+boolean literals may receive semantic suggestions.
+
+Suggestions are conservative and never alter source or reserve new identifiers.
+The parser reports the first detected error; correct it and compile again. Genuine
+missing semicolons keep their usual diagnostics. Restart a running dashboard
+after updating the installed compiler so imported modules use the new version.
