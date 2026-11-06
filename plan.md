@@ -24,8 +24,8 @@ Build **Mini C Compiler with Complete Compilation Phases** for the Compiler Cons
 - [ ] M8: Complete acceptance testing and handover.
 
 The core foundation, all six compiler phases, and TAC VM are implemented. The
-518-test suite includes the 491-test dashboard checkpoint plus 23 diagnostic
-unit regressions, two parser CLI, and two actual Streamlit interaction methods. MARS 4.5 validates original and optimized
+524-test suite includes the 518-test diagnostic checkpoint plus six acceptance
+methods covering the viva fixture, exporter, actual MARS, and actual Streamlit. MARS 4.5 validates original and optimized
 assembly against independent outputs and VM behavior. Actual QtSPIM compatibility remains open. Streamlit 1.51.0 and pytest 8.3.5
 are installed. Dashboard interaction tests pass; manual localhost/browser review
 remains pending because this execution sandbox prohibits network sockets. Check an item only after its deliverable and corresponding
@@ -138,22 +138,23 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## M8 — Acceptance and viva handover
 
-- [ ] Run all applicable tests in `TEST_PLAN.md` from a clean setup and record evidence.
-- [ ] Deliver examples covering arithmetic/types, arrays, control flow, recursion, I/O, and operator side effects, plus invalid examples for each front-end phase.
-- [ ] Document installation, supported syntax, decisions, architecture, artifact interpretation, and limitations.
-- [ ] Prepare a walkthrough tracing one program through all six phases and explaining optimization safety and recursive stack frames.
+- [x] Run the full automated suite from a fresh isolated environment and record evidence.
+- [ ] Complete actual QtSPIM and outstanding manual browser acceptance checks.
+- [x] Deliver examples covering arithmetic/types, arrays, control flow, recursion, I/O, and operator side effects, plus invalid examples for each front-end phase.
+- [x] Document installation, supported syntax, decisions, architecture, artifact interpretation, and limitations.
+- [x] Prepare a walkthrough tracing one program through all six phases and explaining optimization safety and recursive stack frames.
 - [ ] Obtain owner/Ashar review of the demo and unresolved limitations.
 
 ## Next action and work log
 
-**Next:** user rechecks diagnostic examples after restarting the dashboard; finish M8 upload/download acceptance, viva walkthrough, and actual QtSPIM compatibility. Mubeen confirmed the dashboard opens and its appearance is good; full owner/Ashar acceptance remains pending. No further language approval is needed for revision 1.
+**Next:** complete the manual file upload/download checks in `docs/acceptance_checklist.md` and actual QtSPIM runs in `docs/qtspim_validation.md`, then rehearse `docs/viva_guide.md` and obtain owner/Ashar sign-off. The automated handover and fresh-environment gate pass; M8 stays open for those remaining checks. QtSPIM is installed but sandbox Windows invocation is blocked by socket policy.
 
 | Work item | Status | Evidence / next step |
 | --- | --- | --- |
 | Planning documents | Complete | `plan.md`, `TEST_PLAN.md`; current foundation evidence below |
 | Local context and language-rule draft | Complete | `mubeen.md`, `docs/language_rules.md`, specification section 6; finalized under user delegation |
 | M0 core | Implemented and tested | Grammar, package, shared contracts, architecture, test map; 29/29 unittest tests pass |
-| M0 environment | Partial | MARS 4.5, Streamlit 1.51.0, and pytest 8.3.5 verified; full pytest 518/518 passes; actual QtSPIM remains pending |
+| M0 environment | Partial | MARS 4.5, Streamlit 1.51.0, and pytest 8.3.5 verified; fresh full pytest 524/524 passes; actual QtSPIM remains pending |
 | M1 lexer | Complete | 34 lexer unit + 10 CLI integration tests pass, plus all 29 foundation tests |
 | M2 parser | Complete | 39 parser unit + 13 parser CLI tests pass; M2 suite 125/125 |
 | M3 semantics/front end | Complete | 49 semantic unit + 18 integration tests pass; M3 suite 192/192 |
@@ -308,3 +309,25 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
   execution. Restart a running dashboard to load refreshed modules.
 - Whitespace/ignore/tracking checks pass; personal context remains ignored,
   specifications/AGENTS unchanged, no commit/push performed by Codex.
+
+### M8 engineering handover — 2026-11-06
+
+- Mubeen reported the diagnostic checkpoint pushed. Prepared
+  `docs/viva_guide.md`, `docs/acceptance_checklist.md`, and
+  `docs/qtspim_validation.md`; M8 final acceptance is not yet complete.
+- Added a readable viva fixture with independent expected output/main result,
+  a verified 20-file artifact/ZIP exporter, and tested dependency constraints.
+  Added six acceptance/export/actual UI/MARS methods; targeted run 6/6 passed.
+- Created a fresh isolated venv under `/tmp/mini-c-clean-acceptance`, installed
+  39 original dependency wheels recovered from local pip cache without changing
+  their archive contents, and installed the rebuilt compiler wheel. `pip check`
+  passes. Full source suite: **524/524**, 0 failures/skips (117.67 s).
+- Exact walkthrough figures are checked against actual artifacts: 150 tokens,
+  75 original/70 optimized TAC instructions, 19 optimization changes, frame
+  local areas 32/144 bytes, optimized input-4 return 51/stdout fixture.
+- User explicitly has not checked source upload and browser individual/ZIP
+  downloads yet. QtSPIM installation is observed at its Windows default x86
+  path, but invocation fails on WSL socket permissions; user-side actual run
+  evidence remains pending. No target compatibility pass is inferred.
+- Specifications and AGENTS.md are unchanged; generated artifacts, dependency
+  wheels, clean venv, and private context stay outside Git. No commit/push by Codex.

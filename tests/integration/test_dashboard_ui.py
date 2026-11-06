@@ -48,6 +48,16 @@ class DashboardUITests(unittest.TestCase):
         self.assertFalse(self.app.button(key="compile").disabled)
         self.assertIsNone(self.app.session_state["workspace"].compilation)
 
+    def test_viva_fixture_runs_through_actual_dashboard(self):
+        source = APP.parents[2] / "examples/viva_demo.c"
+        self.compile(source.read_text())
+        self.app.text_area(key="runtime_input").set_value("4\n").run()
+        result = self.run_program()
+        expected = json.loads(source.with_suffix(".expected.json").read_text())
+        self.assertEqual(result.stdout, expected["stdout"])
+        self.assertEqual(result.return_value.value, expected["return_value"])
+        self.assertEqual(result.input_consumed, expected["input_consumed"])
+
     def test_compile_displays_all_six_artifacts(self):
         workspace = self.compile()
         self.assertTrue(workspace.compilation.succeeded)

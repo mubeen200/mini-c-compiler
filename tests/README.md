@@ -5,8 +5,8 @@
 Run `PYTHONPATH=src python3 -m unittest discover -s tests -v` from the root.
 The same `unittest.TestCase` tests are compatible with `python -m pytest` once
 the development dependency is installed. No separate reduced fallback suite
-is used. Current suite: 518 tests (491 at the dashboard checkpoint plus
-23 diagnostic regression methods, two parser CLI, and two Streamlit methods),
+is used. Current suite: 524 tests (518 at the diagnostic checkpoint plus six
+acceptance/demo/export methods),
 including conversion matrices, invalid declarations, numeric sign combinations,
 operand errors, scanner boundary cases, and process-level diagnostic checks.
 
@@ -94,7 +94,7 @@ The current VM gates pass for this corpus. Actual MARS assembly/comparison passe
 `unit/test_dashboard.py` has 27 tests for real compiler/VM-backed state,
 workers, cancellation, upload callbacks, limits, examples, and exact exports.
 `integration/test_dashboard_cli.py` has four launcher tests.
-`integration/test_dashboard_ui.py` has twenty-two actual Streamlit AppTest tests;
+`integration/test_dashboard_ui.py` has twenty-three actual Streamlit AppTest tests;
 install `.[ui,dev]` in the test interpreter to enable them. Dependency absence
 explicitly skips those methods and does not close the UI acceptance gate.
 
@@ -102,7 +102,7 @@ explicitly skips those methods and does not close the UI acceptance gate.
 PYTHONPATH=src .venv/bin/python -m unittest tests.unit.test_dashboard tests.integration.test_dashboard_cli tests.integration.test_dashboard_ui -v
 ```
 
-There are 518 methods including the diagnostic follow-up. Real MARS requires
+There are 524 methods including the acceptance follow-up. Real MARS requires
 `MARS_JAR` independently of the UI dependency. Manual browser file-picker,
 download, layout, and viva walkthrough checks remain distinct from AppTest.
 
@@ -123,3 +123,11 @@ Diagnostic follow-up final evidence: full source pytest with MARS and Streamlit
 enabled passed **518/518**, 0 failures/skips (124.57 s). Updated installed-wheel
 CLI and AppTest checks also passed messages/positions, phase-failure guards,
 valid lookalike names, and ordinary runtime behavior.
+
+Acceptance follow-up adds two viva VM tests with independent boundary outputs,
+one actual MARS method covering both TAC variants and both delay modes, two
+standalone exporter checks, and one actual Streamlit demo run. Full suite in a
+fresh venv with 39 original cached dependency wheels and rebuilt compiler wheel:
+**524/524**, 0 failures/skips (117.67 s). `pip check` passes. There are now 19
+real-MARS and 23 actual Streamlit methods; absent dependencies still skip
+explicitly and do not establish their acceptance gates.

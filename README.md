@@ -7,8 +7,8 @@ and MIPS outputs, plus a TAC interpreter and dashboard.
 **Current status:** all six compilation phases and the TAC VM are implemented.
 MIPS runs in MARS 4.5, with original/optimized target output checked against
 independent expectations and VM behavior. A Streamlit dashboard now connects
-all six phases, live TAC execution, comparisons, and artifact downloads. Twenty-two
-actual Streamlit interaction tests pass. The suite contains 518 methods; real
+all six phases, live TAC execution, comparisons, and artifact downloads. Twenty-three
+actual Streamlit interaction tests pass. The suite contains 524 methods; real
 MARS checks require `MARS_JAR` and UI checks require the optional UI extra.
 QtSPIM compatibility and manual browser/final acceptance remain pending.
 
@@ -283,7 +283,7 @@ Use `SPECIFICATIONS.md` for scope, `plan.md` for milestone status, and
 `TEST_PLAN.md` for validation gates. Local Codex sessions also use ignored `mubeen.md` for personal context; it is
 not required to build or contribute. Generated artifacts belong in ignored `output/`; `.venv/` is ignored.
 See [MIPS setup and execution](docs/mips.md) for assembly exports, MARS commands,
-and target validation. Tests without `MARS_JAR` skip the 18 simulator methods;
+and target validation. Tests without `MARS_JAR` skip the 19 simulator methods;
 they do not prove target acceptance. Streamlit setup is documented below.
 
 ## MIPS example
@@ -330,3 +330,30 @@ Suggestions are conservative and never alter source or reserve new identifiers.
 The parser reports the first detected error; correct it and compile again. Genuine
 missing semicolons keep their usual diagnostics. Restart a running dashboard
 after updating the installed compiler so imported modules use the new version.
+
+## Acceptance and viva handover
+
+- [Viva guide](docs/viva_guide.md): a six-phase walkthrough, exact expected
+  outputs, stack-frame explanation, failure demonstrations, and practice questions.
+- [Acceptance checklist](docs/acceptance_checklist.md): automated evidence and
+  outstanding manual browser/team checks.
+- [QtSPIM validation](docs/qtspim_validation.md): settings, generated files, and
+  a run matrix; actual QtSPIM behavior remains unverified.
+
+```bash
+python -m pip install -e '.[ui,dev]' -c requirements-tested.txt
+python -m pip check
+python scripts/export_viva.py
+python -m mini_c compare examples/viva_demo.c --input-file examples/viva_demo.input.txt
+```
+
+The exporter verifies both VM programs against a committed expected fixture
+before writing `output/viva/viva_bundle.zip`. Input `4` prints `10`, `21`, `51`,
+`17.0`, `true`, and `A`; Mini-C main returns `51`. The bundle includes source,
+input, expected results, all phase artifacts, assembly, and verification hashes.
+Generated output stays ignored. Actual target execution is verified separately.
+
+A fresh isolated environment with the tested dependencies passes the full
+automated suite. `requirements-tested.txt` records the observed Linux/WSL Python
+dependency versions; it is a reproducibility aid, not a claim of cross-platform
+validation. Final sign-off still requires the open manual and QtSPIM checks.

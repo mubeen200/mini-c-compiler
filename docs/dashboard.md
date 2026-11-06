@@ -92,8 +92,13 @@ Implementation references: [Streamlit fragments](https://docs.streamlit.io/1.51.
 [AppTest](https://docs.streamlit.io/1.51.0/develop/api-reference/app-testing/st.testing.v1.apptest),
 and [download behavior](https://docs.streamlit.io/1.51.0/develop/api-reference/widgets/st.download_button).
 
-Current automated evidence: 491 full-suite tests pass with the UI dependency
-and real MARS enabled, including all twenty AppTest methods. Installed-wheel
+Current automated evidence: 524 full-suite tests pass in a fresh environment
+with the UI dependency and real MARS enabled, including 23 AppTest methods. Installed-wheel
 AppTest/CLI checks pass too. A localhost HTTP smoke attempt was blocked before
 server launch by sandbox socket permissions. Start the documented command in a
 normal terminal to complete browser/file-picker/download/visual acceptance.
+
+Mubeen has confirmed that the dashboard opens and its appearance looks good.
+Source upload and actual browser artifact/ZIP download checks have not yet
+been confirmed. Use [the acceptance checklist](acceptance_checklist.md) to record
+those outcomes; automated byte/export tests do not replace browser clicks.

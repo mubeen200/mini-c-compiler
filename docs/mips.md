@@ -88,7 +88,7 @@ The real-simulator suite covers original and optimized code, all saved demos,
 recursion, local/global arrays, live values across nested calls, 20 arguments,
 float boundaries and special values, integer limits, input/error cases, large
 frames, buffer boundaries, and enabled/disabled delayed branching. Without
-`MARS_JAR`, simulator tests explicitly skip; that run does not establish target
+`MARS_JAR`, the 19 simulator test methods explicitly skip; that run does not establish target
 acceptance. Unit and CLI tests remain dependency-free.
 
 MARS 4.5 has been executed locally. QtSPIM is not installed/validated: emitted
@@ -98,3 +98,9 @@ gate. Do not mark that gate complete from MARS results.
 
 References: [MARS command options](https://dpetersanderson.github.io/Help/MarsHelpCommand.html)
 and [syscall interface](https://dpetersanderson.github.io/Help/SyscallHelp.html).
+
+For final compatibility follow-up, see [QtSPIM validation](qtspim_validation.md).
+The viva fixture additionally runs original/optimized assembly in actual MARS
+with delayed branches both enabled and disabled. QtSPIM installation has been
+observed, but invocation from the sandbox fails on WSL socket access; actual
+GUI runs remain a manual evidence requirement.

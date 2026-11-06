@@ -2,7 +2,7 @@
 
 ## Purpose and completion policy
 
-Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite contains 518 tests: the 491-test dashboard checkpoint plus 23 diagnostic unit, two parser CLI, and two actual Streamlit regression methods. M4/M5 VM and MARS corpus gates pass; QtSPIM compatibility, manual browser/final acceptance, and coverage measurements remain pending; Streamlit 1.51.0 and pytest 8.3.5 are installed. See `tests/README.md` for the feature-to-suite map.
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite contains 524 tests: the 518-test diagnostic checkpoint plus six acceptance/demo/export methods. M4/M5 VM and MARS corpus gates pass; QtSPIM compatibility, manual browser/final acceptance, and coverage measurements remain pending; Streamlit 1.51.0 and pytest 8.3.5 are installed. See `tests/README.md` for the feature-to-suite map.
 
 Selected runner: `pytest` (not available locally yet). Current tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
 
@@ -102,7 +102,7 @@ For each completed milestone, record date, implementation revision (or file snap
 | Suite | Status | Evidence |
 | --- | --- | --- |
 | Foundation | 29 passed via unittest | 2026-11-06; Python 3.12.3; source and installed-wheel runs; 0 failed/skipped |
-| pytest runner | Passed | pytest 8.3.5; full 518/518 run, 0 failures/skips; evidence below |
+| pytest runner | Passed | pytest 8.3.5; fresh full 524/524 run, 0 failures/skips; evidence below |
 | M1 lexer and CLI | 44 passed via unittest | 2026-11-06; 34 lexer unit + 10 process-level CLI tests; no failures/skips |
 | M2 parser and CLI | 52 passed via unittest | 2026-11-06; 39 parser unit + 13 CLI tests; no failures/skips |
 | M3 semantics/front end | 67 passed via unittest | 2026-11-06; 49 semantic unit + 18 integration tests; no failures/skips |
@@ -385,3 +385,34 @@ MIPS, simulator, pytest, or UI success is implied by this VM checkpoint.
 - `git diff --check` and ignore/tracking audit pass. Specifications/AGENTS are
   unchanged; local context remains ignored. User should restart an existing
   dashboard process to load the refreshed installed parser/semantic modules.
+
+### M8 fresh-environment and viva evidence — 2026-11-06
+
+- Added `examples/viva_demo.c`, input `4`, and independent expected JSON. Both
+  VM forms print `10`, `21`, `51`, `17.0`, `true`, `A`, returning 51 after one
+  input. Boundary inputs -2, 0, and 1 have separately calculated expectations.
+- Six added methods: two VM acceptance, one actual MARS test with both TAC forms
+  and both branch-delay settings, two exporter integration, and one actual
+  Streamlit viva run. Targeted result: 6/6 passed. Totals: 19 actual MARS and
+  23 actual Streamlit methods.
+- `scripts/export_viva.py` verifies VM behavior before writing the twenty-file
+  bundle; checks include exact ZIP/disk/source bytes, expected results, source
+  hash, six retained artifacts, operation outside repository cwd, and controlled
+  output-directory errors. Target execution is explicitly not claimed by export.
+- Built wheel in `/tmp/mini-c-m8-wheels`, created a new venv with system packages
+  disabled, and installed 39 original cached dependency wheels offline. Archive
+  bytes were unchanged; compatible filenames use the original WHEEL tag metadata.
+  Installed compiler wheel and ran `pip check`: no broken requirements.
+- Clean command: `MARS_JAR=/absolute/path/to/Mars4_5.jar
+  /tmp/mini-c-clean-acceptance/bin/python -m pytest -q`. Result:
+  **524 passed in 117.67 seconds**, 0 failures/skips. pytest's source path
+  configuration tests current source against the clean installed dependencies.
+- Installed-wheel smoke separately checks import origin, byte-identical compiler
+  modules, exact guide figures, actual Streamlit viva execution, and bundle
+  export from outside repository cwd. No dev site-packages reuse is claimed.
+- User confirms general browser appearance but explicitly has not checked
+  source upload or individual/ZIP downloads. Their manual checklist stays open.
+- QtSPIM executable is present, but invoking it fails on WSL socket access
+  before application startup. The user is asked to run the concrete generated
+  viva target manually. QtSPIM version/settings/behavior and M8 sign-off remain
+  pending. `docs/qtspim_validation.md` records the minimum run matrix.
