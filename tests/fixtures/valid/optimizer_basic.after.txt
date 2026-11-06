@@ -1,0 +1,6 @@
+globals:
+
+function main [s0](): int
+  0000: s1(x) = 5
+  0001: print 5
+  0002: return 0

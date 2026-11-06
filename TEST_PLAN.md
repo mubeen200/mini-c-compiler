@@ -2,7 +2,7 @@
 
 ## Purpose and completion policy
 
-Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite has 248 passing tests under unittest: the prior 192 tests plus 44 TAC unit/validator and 12 TAC integration tests. M1–M3 and the M4 structural gate are complete; M4 execution checks are deferred to M6; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite has 298 passing tests under unittest: the prior 248 tests plus 37 optimizer unit and 13 optimizer integration tests. M1–M3 and M4/M5 structural gates are complete; M4 execution and M5 equivalence gates are deferred to M6; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
 
 Selected runner: `pytest` (not available locally yet). Current tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
 
@@ -107,7 +107,8 @@ For each completed milestone, record date, implementation revision (or file snap
 | M2 parser and CLI | 52 passed via unittest | 2026-11-06; 39 parser unit + 13 CLI tests; no failures/skips |
 | M3 semantics/front end | 67 passed via unittest | 2026-11-06; 49 semantic unit + 18 integration tests; no failures/skips |
 | M4 TAC generation | 56 structural tests passed | 2026-11-06; 44 unit/validator + 12 integration tests; execution gate pending M6 |
-| Phases 5–6; UI; acceptance | Not implemented | No optimizer/runtime/target tests executed |
+| M5 local optimization | 50 structural/refusal tests passed | 2026-11-06; 37 unit + 13 integration tests; execution equivalence pending M6 |
+| Phase 6; UI; acceptance | Not implemented | No runtime/target/UI tests executed |
 
 ## Revision 1 contract regression checklist
 
@@ -204,3 +205,30 @@ checks passed text, JSON, and quadruple-table output, independent saved
 artifacts, semantic-error propagation, and exit status. Confirmed installed
 module imports. `git diff --check` passed; execution/pytest/simulator gates
 remain unclaimed.
+
+### M5 validation record — 2026-11-06
+
+Snapshot: uncommitted optimizer, five-stage orchestration, CLI/export changes,
+fixtures, and examples. Python 3.12.3. Full source unittest run: 298 passed,
+0 failed/skipped. New optimizer tests: 37 unit + 13 integration = 50.
+Each implemented rule has a firing case; refusal tests cover potential runtime
+traps, I/O/calls, global mutation, loop/join boundaries, mutable merge temps,
+array effects, and unknown float identities. Seeded subcases include 80
+mathematically checked integer constant folds and 35 structurally validated
+bounded programs. These are not interpreter runs or full equivalence evidence.
+
+Independent optimized text/quadruple fixtures, concrete/provenance-rich logs,
+all export formats, preserved original metadata/TAC, repeated-run determinism,
+and failure propagation pass. M6 must still compare original/optimized behavior
+on identical inputs and independently expected results, including runtime errors
+and input consumption. No pytest, simulator, or runtime-equivalence success is
+claimed by this record.
+
+The M5 wheel built without downloads under `/tmp/mini-c-m5-wheels` and was
+reinstalled into `.venv` with `--no-index --no-deps --force-reinstall`.
+`.venv/bin/python -m unittest discover -s tests -q` passed all 298 tests again,
+0 failed/skipped (unit imports from installed package; CLI integration
+subprocesses explicitly use source). Separate installed `mini-c optimize` checks
+passed all five formats, independent optimized text/quadruple fixtures, original
+retention/log export, and exact prior-phase diagnostic/exit behavior. Installed
+module imports and `git diff --check` passed. Runtime equivalence remains pending.

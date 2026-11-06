@@ -1,0 +1,5 @@
+[
+  {"section":"s0","index":0,"operator":"move","arg1":{"kind":"constant","value":5,"data_type":"int"},"arg2":null,"result":{"kind":"symbol","value":"s1","data_type":"int"}},
+  {"section":"s0","index":1,"operator":"print","arg1":{"kind":"constant","value":5,"data_type":"int"},"arg2":null,"result":null},
+  {"section":"s0","index":2,"operator":"return","arg1":{"kind":"constant","value":0,"data_type":"int"},"arg2":null,"result":null}
+]

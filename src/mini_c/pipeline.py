@@ -8,6 +8,7 @@ from mini_c.parser import parse_tokens
 from mini_c.semantic import SemanticResult, analyze
 from mini_c.icg_tac import generate_tac
 from mini_c.tac import TACProgram
+from mini_c.optimizer import OptimizationResult, optimize_tac
 
 
 @dataclass(frozen=True)
@@ -69,3 +70,32 @@ def compile_to_tac(source: str) -> TACCompilationResult:
     except CompilerError as error:
         phase = PhaseResult(Phase.INTERMEDIATE, diagnostics=(error.diagnostic,))
         return TACCompilationResult(front.phases + (phase,), front.semantic_result)
+
+
+@dataclass(frozen=True)
+class OptimizationCompilationResult(TACCompilationResult):
+    optimization_result: OptimizationResult | None = None
+
+    @property
+    def succeeded(self) -> bool:
+        return self.optimization_result is not None
+
+    @property
+    def optimized_program(self) -> TACProgram | None:
+        return self.optimization_result.optimized if self.optimization_result is not None else None
+
+
+def compile_optimized(source: str) -> OptimizationCompilationResult:
+    """Compile through phase 5, retaining original TAC for later equivalence tests."""
+    compilation = compile_to_tac(source)
+    if not compilation.succeeded:
+        return OptimizationCompilationResult(compilation.phases, compilation.semantic_result)
+    try:
+        result = optimize_tac(compilation.tac_program)
+        phase = PhaseResult(Phase.OPTIMIZATION, result.to_dict())
+        return OptimizationCompilationResult(compilation.phases + (phase,), compilation.semantic_result,
+                                             compilation.tac_program, result)
+    except CompilerError as error:
+        phase = PhaseResult(Phase.OPTIMIZATION, diagnostics=(error.diagnostic,))
+        return OptimizationCompilationResult(compilation.phases + (phase,), compilation.semantic_result,
+                                             compilation.tac_program)

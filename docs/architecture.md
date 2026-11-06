@@ -12,7 +12,7 @@ Planned pipeline: source → lexer → parser → semantic analysis → TAC lowe
 optimization → MIPS. Original and optimized TAC both feed the VM for equivalence
 testing. The pipeline retains completed upstream artifacts and stops downstream
 work after any failure. Runtime is an execution stage, not a seventh compilation
-phase. All three front-end phases are implemented. `compile_frontend` orchestrates them and preserves upstream artifacts; TAC lowering/validation is implemented; optimization, MIPS, and execution remain placeholders. CLI `lex`/`parse` stop at their respective phases, while `check` uses the complete front end and `tac` continues through phase 4.
+phase. All three front-end phases are implemented. `compile_frontend` orchestrates them and preserves upstream artifacts; TAC lowering/validation and local optimization are implemented; MIPS and execution remain placeholders. CLI `lex`/`parse` stop at their respective phases, while `check` uses the complete front end and `tac` continues through phase 4 and `optimize` through phase 5.
 
 AST source spans are start-inclusive/end-exclusive and one-based. Characters
 are represented by ASCII integer codes with `DataType.CHAR`, never Python
@@ -247,3 +247,56 @@ The VM mirrors parameter order, fresh activation storage, and typed return
 values, without implementing physical registers. This is a documented target
 plan, not an assembled or tested MIPS implementation; M6 must validate it with
 recursion, float calls, local arrays, and register-pressure tests.
+
+## M5 optimization contract
+
+`optimize_tac(program)` validates input, preserves it unchanged, and returns
+`OptimizationResult(original, optimized, changes)`. Global static initialization,
+symbol/frame metadata, parameter headers, entry point, labels, and types remain
+consistent. The optimized program is revalidated before returning. CLI `optimize`
+exports before/after text, typed programs/quadruples, or detailed rule logs.
+`compile_optimized` retains the original in `tac_program`, exposes the transformed
+IR in `optimized_program`, and exposes both through `optimization_result`.
+Failure preserves earlier phase artifacts and does not report optimized success.
+
+Each function is optimized to a deterministic fixed point. Constant facts are
+limited to the current basic block, with labels and instructions following
+branches/jumps/returns acting as boundaries. Only constants are propagated,
+not aliases or array contents. Reassignment kills old facts. Calls invalidate
+all symbol facts; array writes/zeroing do so conservatively too. Captured
+temporary constants can survive calls because activation storage is private.
+Input and print do not mutate user symbols, so facts can survive them, but the
+I/O instructions are never removed as dead results or moved across other work.
+No function-entry assumption is made about mutable global initial values.
+
+Typed constant folding reuses int32/binary32 operations from constant evaluation.
+Zero division/remainder is deliberately left as an operation, preserving runtime
+failure and source position. Integer-only identities include add/subtract zero,
+multiply by zero/one, division/remainder by one, identical-operand subtraction,
+and multiply by two as addition. Unknown float identities are refused because
+signed zero and NaN/infinity can invalidate them. Constant branches are reduced
+without dropping preceding operand evaluation. Unreachable instructions may be
+removed even if effectful because they cannot execute from function entry.
+
+Backward CFG liveness removes unused temporary definitions only for total,
+non-trapping operations. Calls, input/print, array loads/stores/zeroing, bounds
+checks, parameter headers, and symbol writes are retained when reachable.
+Division/remainder is removable as a dead result only with a known nonzero
+divisor. Mutable logical merge temporaries are handled with standard kill/use
+sets, not single-definition assumptions. The optimizer does not try to prove
+bounds-check redundancy or general branch-join constants. Each rule either
+specializes an instruction or removes one; no rule reverses/expands another,
+so repeated passes terminate. Re-optimizing the fixed-point result yields no log.
+
+Logs retain original global instruction indices and source spans even after
+renumbering. Multiple log entries may describe successive rewrites of one
+original instruction. Each entry contains the actual before/after instruction,
+rule, pass, section, and explanation; removals have null after-values.
+Side-by-side text rows compare listing positions; origin indices in the log
+provide provenance, rather than claiming row-by-row instruction alignment.
+
+Validation and refusal tests establish structural constraints, not complete
+runtime equivalence. M6 must run identical input against original and optimized
+TAC and compare output, return values, consumed input, and runtime diagnostics.
+Execution limits are resource controls, not language-observable instruction
+counts; equivalence tests need sufficient budgets for both versions.

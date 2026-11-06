@@ -4,12 +4,11 @@ Compiler Construction Lab semester project by Mubeen and Ashar. The goal is a
 Mini-C compiler with inspectable lexical, syntax, semantic, TAC, optimization,
 and MIPS outputs, plus a TAC interpreter and dashboard.
 
-**Current status:** M0 core foundation, the complete M1–M3 front end, and M4
-TAC generation are implemented. The CLI exports tokens, ASTs, symbol tables,
-and typed TAC text/quadruples/JSON. The available suite has 248 passing unittest
-tests. M4 structural checks pass; execution-based correctness checks remain
-pending until the VM. Optimization, MIPS, execution, and the dashboard are
-not implemented yet.
+**Current status:** M0 core foundation and phases M1–M5 are implemented,
+including typed TAC generation and deterministic local optimization. The
+available suite has 298 passing unittest tests. M4/M5 structural gates pass;
+execution and optimization-equivalence gates remain pending until the VM.
+MIPS, execution, and the dashboard are not implemented yet.
 
 ## Setup and commands
 
@@ -172,16 +171,55 @@ tests. Original/optimized VM runs and MIPS comparison remain M6 acceptance work.
 Errors retain the existing exit codes: `1` compiler diagnostic, `2` input/usage
 error. Invalid source produces no partial TAC success artifact.
 
+## Compare original and optimized TAC
+
+With the package installed:
+
+```bash
+mini-c optimize examples/optimizer_demo.c
+mini-c optimize examples/optimizer_demo.c --format json
+mini-c optimize examples/optimizer_demo.c --format log
+```
+
+Without installation:
+
+```bash
+PYTHONPATH=src python3 -m mini_c optimize examples/optimizer_demo.c
+PYTHONPATH=src python3 -m unittest tests.unit.test_optimizer tests.integration.test_optimizer_cli -v
+```
+
+The default comparison shows before/after TAC side by side, followed by a rule
+log. Other formats are `text` (optimized TAC only), `quadruples` (optimized
+table), `json`, and `log`. Use `optimize -` for source on stdin. JSON preserves
+both `original` and `optimized` programs, before/after quadruples, and typed log
+entries. Logs identify the function section, pass, original global TAC index,
+source span, and concrete instruction replacement/removal. Optimized instruction
+indices are renumbered; log indices always refer to the original listing.
+
+Rules include typed constant folding, basic-block-local propagation, integer
+identities/strength reduction, constant branches, unreachable code, and unused
+non-trapping temporaries. Calls and memory writes invalidate symbol facts;
+labels and control-flow boundaries reset facts. Unknown float identities are
+left intact. Calls, I/O, memory operations, bounds checks, and possible division
+traps are preserved on reachable paths. No array-content or interprocedural
+propagation is attempted. Both input and output IR must pass validation.
+
+Optimization does not execute the program. Original/optimized VM equivalence
+remains an M6 gate, including output, return values, input consumption, and
+runtime failures. Compile diagnostics still return `1` with stderr only;
+file/encoding/usage errors return `2`. `compile_optimized(source)` provides the
+structured five-phase result for application integration.
+
 ## Repository guide
 
-- `src/mini_c/`: shared foundation, front end, TAC lowering/validation, and reserved later-phase modules.
+- `src/mini_c/`: shared foundation, front end, TAC lowering/validation, local optimizer, and reserved execution/UI modules.
 - `tests/unit/`: executable contract/regression tests.
 - `tests/integration/`: CLI checks; `tests/fixtures/`: source/expected artifacts.
 - `tests/e2e/`: reserved for full compilation/execution tests.
 - `docs/grammar.md`: explicit syntax and precedence.
 - `docs/language_rules.md`: accepted language semantics.
 - `docs/architecture.md`: module, storage, and TAC contracts.
-- `examples/*_demo.c`: token, parser, semantic, and TAC demonstrations; not executable yet.
+- `examples/*_demo.c`: token, parser, semantic, TAC, and optimization demonstrations; not executable yet.
 
 Use `SPECIFICATIONS.md` for scope, `plan.md` for milestone status, and
 `TEST_PLAN.md` for validation gates. Local Codex sessions also use ignored `mubeen.md` for personal context; it is

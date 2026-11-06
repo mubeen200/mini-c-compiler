@@ -1,12 +1,12 @@
 # Test Map and Current Evidence
 
-## Executable front-end and TAC suites
+## Executable front-end, TAC, and optimizer suites
 
 Run `PYTHONPATH=src python3 -m unittest discover -s tests -v` from the root.
 The same `unittest.TestCase` tests are compatible with `python -m pytest` once
 the development dependency is installed. No separate reduced fallback suite
-is used. Current suite: 248 tests (the prior 192 tests plus 44 TAC unit/validator
-and 12 TAC pipeline/CLI tests),
+is used. Current suite: 298 tests (the prior 248 tests plus 37 optimizer unit
+and 13 optimizer pipeline/CLI tests),
 including conversion matrices, invalid declarations, numeric sign combinations,
 operand errors, scanner boundary cases, and process-level diagnostic checks.
 
@@ -28,7 +28,10 @@ constant globals, calls/returns, l-values, arrays, and rejection rules.
 artifacts, CLI exports, independent fixtures, and repeated runs. `unit/test_icg_tac.py` asserts lowering order, typed instructions, CFG/frame
 structure, and validator rejection of malformed IR. `integration/test_tac_cli.py`
 checks independent TAC/quadruple fixtures and phase-4 CLI/pipeline boundaries.
-Program execution, optimization, MIPS, and UI behavior remain pending.
+`unit/test_optimizer.py` checks every rule and key refusal cases, typed constant
+folds, mutable CFG merges, traps/effects, provenance, and idempotence.
+`integration/test_optimizer_cli.py` covers five-stage boundaries and independent
+optimized fixtures/exports. Program execution, MIPS, and UI remain pending.
 
 ## Feature-to-suite map
 
@@ -49,12 +52,12 @@ Detailed scenarios and acceptance gates live in `TEST_PLAN.md`.
 | Widening, l-values, return-path checks | semantic | Complete conversion matrices and AST l-value/return-path checks pass |
 | Input/output, invalid input, EOF | VM, MIPS, end-to-end | Pending |
 | Zero initialization and bounds checks | semantic, TAC, VM, MIPS | Static bounds, limits, initialization/check placement tested; dynamic execution pending |
-| Folding, propagation, algebra, dead code | optimizer, integration | Pending |
+| Folding, propagation, algebra, dead code | optimizer, integration | Structural/rule/refusal tests pass; execution equivalence pending |
 | Frame layout, register pressure, float operations | MIPS, simulator | Pending |
 | All artifact tables, AST, logs, assembly | phase exports, integration, UI | Foundation exports tested; full artifacts pending |
 | Excluded syntax and invalid source diagnostics | lexer, parser, semantic | All front-end rejection phases and diagnostic fixtures pass |
 | Runtime safety and execution limits | VM, MIPS, UI | Pending |
-| Phase transitions and original/optimized equivalence | integration, end-to-end | Phases 1–4 transitions pass; execution equivalence pending |
+| Phase transitions and original/optimized equivalence | integration, end-to-end | Phases 1–5 transitions pass; execution equivalence pending |
 | Dashboard loading, views, exports, stale state | UI | Pending |
 
 Keep valid/invalid fixtures minimal and name them after the behavior they prove.
@@ -67,3 +70,8 @@ TAC tests are structural; they do not establish runtime values. VM execution
 obligations remain in `TEST_PLAN.md` for M6. Logical merge temporaries are
 mutable branch results, so verifier tests use definite assignment rather than
 assuming SSA.
+
+Optimizer tests preserve original IR and inspect transformed structure/effects;
+they do not substitute for the original/optimized VM runs planned in M6. Seeded
+constant-fold arithmetic and IR-validity subcases are included in existing test
+counts; no runtime coverage percentage or equivalence result is claimed.
