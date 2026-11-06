@@ -2,7 +2,7 @@
 
 ## Purpose and completion policy
 
-Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite contains 440 tests: the prior 392 plus 20 MIPS unit, 10 target CLI, and 18 real-MARS methods. M4/M5 VM and MARS corpus gates pass; QtSPIM compatibility, UI, pytest runner, and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite contains 491 tests: the 440-test MIPS checkpoint plus 27 dashboard unit/state, four launcher, and twenty actual Streamlit AppTest methods. M4/M5 VM and MARS corpus gates pass; QtSPIM compatibility, manual browser/final acceptance, and coverage measurements remain pending; Streamlit 1.51.0 and pytest 8.3.5 are installed. See `tests/README.md` for the feature-to-suite map.
 
 Selected runner: `pytest` (not available locally yet). Current tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
 
@@ -102,7 +102,7 @@ For each completed milestone, record date, implementation revision (or file snap
 | Suite | Status | Evidence |
 | --- | --- | --- |
 | Foundation | 29 passed via unittest | 2026-11-06; Python 3.12.3; source and installed-wheel runs; 0 failed/skipped |
-| pytest runner | Unavailable | Package installation failed; pytest run not performed |
+| pytest runner | Passed | pytest 8.3.5; full 491/491 run, 0 failures/skips; evidence below |
 | M1 lexer and CLI | 44 passed via unittest | 2026-11-06; 34 lexer unit + 10 process-level CLI tests; no failures/skips |
 | M2 parser and CLI | 52 passed via unittest | 2026-11-06; 39 parser unit + 13 CLI tests; no failures/skips |
 | M3 semantics/front end | 67 passed via unittest | 2026-11-06; 49 semantic unit + 18 integration tests; no failures/skips |
@@ -110,7 +110,8 @@ For each completed milestone, record date, implementation revision (or file snap
 | M5 local optimization | Structural and VM corpus gates passed | Original/optimized results match independent expectations and runtime diagnostics |
 | M6 VM checkpoint | 94 new tests passed | 31 unit + 40 end-to-end + 23 integration; complete current suite 392/392 |
 | M6 MIPS/MARS | Passed | 48 added methods: 20 unit + 10 CLI + 18 actual simulator methods |
-| QtSPIM; UI; acceptance | Pending | MARS evidence does not establish QtSPIM/UI acceptance |
+| M7 dashboard | Automated gate passed | 27 state/worker + four launcher + twenty actual Streamlit AppTest methods |
+| QtSPIM; manual browser; acceptance | Pending | Actual simulator compatibility, HTTP/browser smoke, and owner walkthrough remain open |
 
 ## Revision 1 contract regression checklist
 
@@ -308,3 +309,48 @@ MIPS, simulator, pytest, or UI success is implied by this VM checkpoint.
 - `git diff --check` passes. No required project files are ignored; personal
   context, generated output, virtual environment, and simulator JARs stay out
   of tracked changes. `AGENTS.md` and `SPECIFICATIONS.md` are unchanged.
+
+### M7 dashboard validation — automated gate passed, 2026-11-06
+
+- `unit/test_dashboard.py`: 27 passing methods using the actual compiler/VM
+  for six-phase state, both TAC versions, independent example outputs, partial
+  stdout/errors, background chunks, cancellation, comparison, session isolation,
+  repeated runs, source/input/mode/limit invalidation, UTF-8 upload callbacks,
+  document limits, tree distinctions, and exact ZIP/individual export contents.
+- `integration/test_dashboard_cli.py`: four passing launcher checks for missing
+  setup, current-interpreter/installed-path launch, valid ports, and interrupt.
+- `integration/test_dashboard_ui.py`: twenty AppTest methods cover real Streamlit
+  rendering/interactions, six phase statuses/artifacts, examples, run/comparison,
+  lexical/syntax/semantic/runtime errors, Stop, active-source edits, settings,
+  download selection, oversized documents, and isolated sessions. These are
+  passing after Streamlit 1.51.0 installation; no longer skipped.
+- Streamlit 1.51.0 and pytest 8.3.5 are installed in `.venv`, verified by import.
+  Mubeen installed the packages through WSL after the Codex installer could not
+  obtain them. Targeted Streamlit suite: 20/20 passed in 14.90 seconds.
+- `docs/dashboard.md` records launch, interaction steps, independent demo
+  outcomes, finite limits, and manual upload/download/visual walkthrough checks.
+  Actual browser appearance and final owner review remain M8 obligations.
+
+- The initial UI test run exposed mixed typed operands in Arrow tables; the UI
+  now formats operands as readable text without changing typed exports. Streamlit
+  code blocks trim the terminal newline for display; actual execution results
+  and download bytes retain it exactly. Tests check both layers accordingly.
+- A localhost HTTP smoke attempt was blocked before server launch: creating a
+  network socket raised `PermissionError: [Errno 1] Operation not permitted`.
+  This is an execution sandbox restriction, not a passing server check. No
+  server was left running. Manual browser startup/upload/download/visual review
+  remains open; use the documented launcher in a normal WSL terminal.
+
+- Final source command: `MARS_JAR=/absolute/path/to/Mars4_5.jar PYTHONPATH=src
+  .venv/bin/python -m pytest -q`: **491 passed in 123.06 seconds**, 0 failed,
+  0 skipped. Includes actual MARS and Streamlit suites; Python 3.12.3,
+  Streamlit 1.51.0, pytest 8.3.5, OpenJDK 1.8.0_504, MARS 4.5.
+- Updated wheel built offline in `/tmp/mini-c-m7-wheels` and reinstalled into
+  `.venv`. Separate installed-package AppTest verified imports from
+  `site-packages`, six-phase compilation, Run/Compare output, ZIP/assembly
+  equality, failed-source invalidation, launcher help, and existing runtime CLI.
+- Whitespace and Git tracking/ignore audits pass; no required source, tests,
+  docs, or `.streamlit/config.toml` are ignored. Personal context, caches, build
+  output, and virtual environment remain excluded. Specifications/AGENTS unchanged.
+- Automated M7 gate passes. Actual HTTP/browser startup, file-picker/download
+  clicks, appearance, owner/Ashar review, and QtSPIM compatibility remain open.

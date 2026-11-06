@@ -20,15 +20,15 @@ Build **Mini C Compiler with Complete Compilation Phases** for the Compiler Cons
 - [x] M6 VM checkpoint: typed execution, runtime safety, and M4/M5 runtime corpus checks.
 - [x] M6 MARS checkpoint: MIPS generation and real primary-simulator validation.
 - [ ] M6 compatibility follow-up: actual QtSPIM runs (phase 6 compatibility gate remains open).
-- [ ] M7: Integrate dashboard and demonstration workflow.
+- [x] M7: Integrate dashboard and automated demonstration workflow; manual browser review remains M8.
 - [ ] M8: Complete acceptance testing and handover.
 
 The core foundation, all six compiler phases, and TAC VM are implemented. The
-440-test suite includes 20 MIPS unit, 10 target CLI, and 18 real-MARS methods
-beyond the 392-test VM checkpoint. MARS 4.5 validates original and optimized
-assembly against independent outputs and VM behavior. Actual QtSPIM compatibility
-and pytest installation remain open; M6 compatibility is not complete. The UI
-remains a placeholder. Check an item only after its deliverable and corresponding
+491-test suite includes the 440-test MIPS checkpoint plus 27 dashboard state,
+four launcher, and twenty actual Streamlit interaction methods. MARS 4.5 validates original and optimized
+assembly against independent outputs and VM behavior. Actual QtSPIM compatibility remains open. Streamlit 1.51.0 and pytest 8.3.5
+are installed. Dashboard interaction tests pass; manual localhost/browser review
+remains pending because this execution sandbox prohibits network sockets. Check an item only after its deliverable and corresponding
 `TEST_PLAN.md` gate pass; record unavailable checks honestly.
 
 ## Responsibilities and proposed organization
@@ -63,7 +63,7 @@ docs/
 examples/
 ```
 
-Use one definition for each shared type; avoid duplicate AST or symbol classes and circular imports. Keep generated artifacts in an ignored output directory. Selected tooling: Python, `pytest`, Streamlit, an installable package, MARS as primary simulator, and QtSPIM compatibility checks. Python 3.12.3 is available via `python3`; pytest/UI dependency setup and QtSPIM validation remain pending; MARS 4.5 is verified.
+Use one definition for each shared type; avoid duplicate AST or symbol classes and circular imports. Keep generated artifacts in an ignored output directory. Selected tooling: Python, `pytest`, Streamlit, an installable package, MARS as primary simulator, and QtSPIM compatibility checks. Python 3.12.3 is available via `python3`; pytest 8.3.5, Streamlit 1.51.0, and MARS 4.5 are verified; actual QtSPIM validation remains pending.
 
 ## M0 — Decisions, grammar, and shared foundation
 
@@ -130,11 +130,11 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## M7 — Dashboard and integration
 
-- [ ] Connect all phases through the orchestration layer with structured results and graceful errors.
-- [ ] Provide source editing/loading, compile/run, runtime input, and all specified phase views.
-- [ ] Display token tables, AST, symbols, TAC/quadruples, optimization comparison/log, assembly, and stdout; support artifact export.
-- [ ] Invalidate stale outputs after edits or failures and keep execution limits effective in the UI.
-- [ ] Pass dashboard and end-to-end tests; document startup and demonstration commands.
+- [x] Connect all phases through the orchestration layer with structured results and graceful errors.
+- [x] Provide source editing/loading, compile/run, runtime input, and all specified phase views.
+- [x] Display token tables, AST, symbols, TAC/quadruples, optimization comparison/log, assembly, and stdout; support artifact export.
+- [x] Invalidate stale outputs after edits or failures and keep execution limits effective in the UI.
+- [x] Pass dashboard and end-to-end tests; document startup and demonstration commands.
 
 ## M8 — Acceptance and viva handover
 
@@ -146,14 +146,14 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## Next action and work log
 
-**Next:** M7 dashboard integration can proceed using `compile_mips`, runner APIs, and existing exports. Preserve all six artifacts, handle input/run limits, invalidate stale results, and expose assembly downloads. Actual QtSPIM validation remains a separate M6 follow-up when that simulator is available. pytest installation also remains outstanding. No further language approval is needed for revision 1.
+**Next:** M8 acceptance/viva handover: review the app in a normal browser, verify actual upload/download clicks, trace a sample through all six phases, and document outstanding QtSPIM compatibility. The sandbox prohibits network sockets, so actual HTTP/server/browser checks remain explicitly unverified despite passing AppTest interactions. No further language approval is needed for revision 1.
 
 | Work item | Status | Evidence / next step |
 | --- | --- | --- |
 | Planning documents | Complete | `plan.md`, `TEST_PLAN.md`; current foundation evidence below |
 | Local context and language-rule draft | Complete | `mubeen.md`, `docs/language_rules.md`, specification section 6; finalized under user delegation |
 | M0 core | Implemented and tested | Grammar, package, shared contracts, architecture, test map; 29/29 unittest tests pass |
-| M0 environment | Partial | MARS 4.5 verified with delayed branching on/off; pytest install and QtSPIM remain pending |
+| M0 environment | Partial | MARS 4.5, Streamlit 1.51.0, and pytest 8.3.5 verified; full pytest 491/491 passes; actual QtSPIM remains pending |
 | M1 lexer | Complete | 34 lexer unit + 10 CLI integration tests pass, plus all 29 foundation tests |
 | M2 parser | Complete | 39 parser unit + 13 parser CLI tests pass; M2 suite 125/125 |
 | M3 semantics/front end | Complete | 49 semantic unit + 18 integration tests pass; M3 suite 192/192 |
@@ -162,6 +162,7 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 | M6 VM checkpoint | Passed | 31 unit + 40 end-to-end + 23 integration tests; full suite 392/392 |
 | M6 MARS checkpoint | Passed | MIPS backend, target runtime, six-phase exports, actual original/optimized MARS runs |
 | M6 QtSPIM compatibility | Pending | Simulator unavailable; no actual compatibility claim |
+| M7 dashboard | Automated gate passed | 27 state/worker + four launcher + twenty actual Streamlit interactions; full pytest 491/491 |
 
 ### Foundation evidence — 2026-11-06
 
@@ -252,3 +253,33 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
   with real MARS enabled. Wheel build/reinstallation and separate installed
   six-phase API, assembly/original/JSON export, MARS success, and exact runtime
   failure checks passed. Git whitespace/ignore/tracking audit passed.
+
+### M7 dashboard implementation — 2026-11-06
+
+- User selected Streamlit after discussing React tradeoffs. Added optional UI
+  dependency, localhost launcher, six phase tabs, source/examples/uploads,
+  runtime input/limits, Run/Compare/Stop, and individual/ZIP artifact exports.
+- State and worker logic remains independent of Streamlit. Actual VM workers
+  support live output, cooperative cancellation, separate sessions, and
+  source/input/settings invalidation. Syntax snapshots retain original ASTs.
+- 27 dashboard unit/state/export tests and four launcher tests pass. Twenty
+  actual Streamlit AppTest methods pass after Mubeen installed Streamlit 1.51.0
+  and pytest 8.3.5 into WSL. Local HTTP smoke check is blocked by socket policy.
+- Existing runner API gained optional comparison cancellation; its 23 existing
+  integration checks pass. Compiler/specification behavior is unchanged.
+- Usage, limits, expected demo outputs, and manual browser checks are documented
+  in `docs/dashboard.md`. Do not claim skipped UI tests passed.
+
+- Final M7 validation: `MARS_JAR=/absolute/path/to/Mars4_5.jar PYTHONPATH=src
+  .venv/bin/python -m pytest -q` passed **491/491**, no failures/skips, in
+  123.06 seconds. This closes the previously unavailable pytest-runner check.
+- Rebuilt and installed `/tmp/mini-c-m7-wheels/mini_c_compiler-0.1.0-py3-none-any.whl`.
+  Separate installed-package AppTest passed six-phase compilation, Run, Compare,
+  ZIP/assembly export, and failed-source invalidation. Installed launcher help
+  and existing runtime CLI also passed.
+- `git diff --check` and ignore/tracking audit pass. New project files, including
+  `.streamlit/config.toml`, are not ignored. `mubeen.md` remains ignored.
+  No specifications/AGENTS changes or commits/pushes performed by Codex.
+- M7 automated gate is complete; M8 browser/manual acceptance and actual QtSPIM
+  compatibility remain open. The socket restriction prevents claiming HTTP or
+  browser visual validation in this environment.

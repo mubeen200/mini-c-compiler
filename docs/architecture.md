@@ -79,7 +79,8 @@ these operand meanings consistent across both execution engines.
 Python 3.12.3 is available. The foundation has no third-party runtime dependency.
 The selected pytest runner is pinned in the development extra; standard-library
 unittest also runs the foundation suite when package installation is unavailable.
-Streamlit is deferred until UI integration. MARS 4.5 runs headlessly with
+Streamlit 1.51.0 is pinned in the optional UI extra; `dashboard.py` owns state,
+workers, and downloads while `ui_dashboard.py` renders the application. MARS 4.5 runs headlessly with
 explicit delay slots and finite harness limits. Actual QtSPIM compatibility
 checks remain pending. See `mips.md` for commands, runtime checks, and limits.
 
@@ -372,3 +373,28 @@ phase artifacts if target generation fails. Runtime is separate from compilation
 bounded subprocess without a shell, and returns a structured `MARSResult`. It
 distinguishes language errors, target resource limits, simulator errors, missing
 setup, and incomplete execution. `docs/mips.md` documents the target contract.
+
+
+## Dashboard state and execution
+
+`DashboardSession` retains the exact source, six-phase compilation, immutable
+download bytes, runtime settings, and one `ExecutionJob`. Source edits retire
+the worker and clear all artifacts; input/mode/limit changes clear only runtime
+state. Failed recompilation cannot leave an earlier assembly export visible.
+UTF-8 uploads have a 128 KiB limit and failed uploads clear results while
+preserving editable source. Per-session state is never stored in a shared cache.
+
+`ExecutionJob` runs the VM on a daemon worker with an `Event` cancellation token
+and a locked output/result snapshot. It never calls Streamlit. The presentation
+polls using a fragment while execution is active and returns to a full render
+on completion. Retired workers retain only their own snapshot, so they cannot
+publish into a new editor state. VM counters, errors, resource limits, and
+cancellation remain distinct. Comparisons also accept cancellation and remain
+inconclusive after interrupted execution.
+
+Artifacts come from retained phase snapshots, including the original unannotated
+AST. Export bundles include exact compiled source and only successful phase
+artifacts. Compilation is synchronous and explicit; browsing/downloading does
+not recompile. `mini-c dashboard` launches Streamlit using the current interpreter
+and installed package path, binding to localhost by default. See `dashboard.md`
+for setup, controls, limits, and test obligations.

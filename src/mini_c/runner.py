@@ -79,7 +79,8 @@ def _observables(result: ExecutionResult) -> dict:
             "diagnostics": to_data(result.diagnostics)}
 
 
-def compare_runs(source: str, input_text: str = "", *, limits: ExecutionLimits | None = None) -> ExecutionComparison:
+def compare_runs(source: str, input_text: str = "", *, limits: ExecutionLimits | None = None,
+                 cancelled: Callable[[], bool] | None = None) -> ExecutionComparison:
     """Compare matching input/state, excluding resource counters from behavior.
 
     Resource-limited/cancelled execution cannot establish equivalence. The VM is
@@ -88,8 +89,8 @@ def compare_runs(source: str, input_text: str = "", *, limits: ExecutionLimits |
     compilation = compile_optimized(source)
     if not compilation.succeeded:
         return ExecutionComparison(compilation, ComparisonOutcome.COMPILE_ERROR, None, None)
-    original = execute_tac(compilation.tac_program, input_text, limits=limits)
-    optimized = execute_tac(compilation.optimized_program, input_text, limits=limits)
+    original = execute_tac(compilation.tac_program, input_text, limits=limits, cancelled=cancelled)
+    optimized = execute_tac(compilation.optimized_program, input_text, limits=limits, cancelled=cancelled)
     if any(result.status in {ExecutionStatus.RESOURCE_LIMIT, ExecutionStatus.CANCELLED}
            for result in (original, optimized)):
         outcome = ComparisonOutcome.INCONCLUSIVE

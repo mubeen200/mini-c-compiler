@@ -5,8 +5,8 @@
 Run `PYTHONPATH=src python3 -m unittest discover -s tests -v` from the root.
 The same `unittest.TestCase` tests are compatible with `python -m pytest` once
 the development dependency is installed. No separate reduced fallback suite
-is used. Current suite: 440 tests (392 at the VM checkpoint,
-20 MIPS unit, 10 target CLI, and 18 real-MARS methods),
+is used. Current suite: 491 tests (440 at the MIPS checkpoint plus
+27 dashboard state/worker, four launcher, and twenty Streamlit methods),
 including conversion matrices, invalid declarations, numeric sign combinations,
 operand errors, scanner boundary cases, and process-level diagnostic checks.
 
@@ -38,11 +38,12 @@ execution APIs, comparison outcomes, and CLI behavior. `unit/test_mips.py` and
 `integration/test_mips_cli.py` cover target contracts and exports;
 `e2e/test_mips_execution.py` executes original/optimized assembly in actual MARS.
 Set `MARS_JAR` to enable its 18 methods; otherwise they explicitly skip.
-QtSPIM and UI validation remain pending. See `docs/mips.md`.
+Actual QtSPIM and manual browser validation remain pending; automated Streamlit
+interactions pass with the UI extra installed. See `docs/mips.md`.
 
 ## Feature-to-suite map
 
-UI suite names below remain coverage obligations, not existing test files.
+The dashboard suites now exist; manual browser/final acceptance remains separate.
 Detailed scenarios and acceptance gates live in `TEST_PLAN.md`.
 
 | Requirement | Planned suites | Current status |
@@ -61,11 +62,11 @@ Detailed scenarios and acceptance gates live in `TEST_PLAN.md`.
 | Zero initialization and bounds checks | semantic, TAC, VM, MIPS | Static bounds, limits, initialization/check placement tested; VM dynamic bounds execution passes; MARS corpus passes; QtSPIM pending |
 | Folding, propagation, algebra, dead code | optimizer, integration | Structural/rule/refusal and independent VM equivalence corpus pass; MARS corpus passes; QtSPIM pending |
 | Frame layout, register pressure, float operations | MIPS, simulator | Actual MARS tests pass; QtSPIM pending |
-| All artifact tables, AST, logs, assembly | phase exports, integration, UI | Foundation exports tested; six-phase exports pass; UI pending |
+| All artifact tables, AST, logs, assembly | phase exports, integration, UI | Foundation exports tested; six-phase exports and actual Streamlit interactions pass; manual browser review pending |
 | Excluded syntax and invalid source diagnostics | lexer, parser, semantic | All front-end rejection phases and diagnostic fixtures pass |
-| Runtime safety and execution limits | VM, MIPS, UI | VM limits/cancellation/error preservation pass; MARS runtime checks pass; QtSPIM/UI pending |
+| Runtime safety and execution limits | VM, MIPS, UI | VM limits/cancellation/error preservation pass; MARS runtime checks pass; QtSPIM/manual browser checks pending |
 | Phase transitions and original/optimized equivalence | integration, end-to-end | Phases 1–5, VM runs, and independent equivalence corpus pass; MARS comparison passes; QtSPIM pending |
-| Dashboard loading, views, exports, stale state | UI | Pending |
+| Dashboard loading, views, exports, stale state | UI | State/worker and twenty real AppTest methods pass; manual browser review pending |
 
 Keep valid/invalid fixtures minimal and name them after the behavior they prove.
 Add expected results independent of the compiler implementation. Simulator
@@ -87,3 +88,26 @@ original/optimized expectations, including saved fixtures, all demo outputs,
 53 seeded/boundary input pairs and 35 effectful state-model programs. Runtime
 limits have distinct statuses; resource-limited comparisons are inconclusive.
 The current VM gates pass for this corpus. Actual MARS assembly/comparison passes in the MIPS checkpoint; QtSPIM remains open.
+
+## Dashboard suites
+
+`unit/test_dashboard.py` has 27 tests for real compiler/VM-backed state,
+workers, cancellation, upload callbacks, limits, examples, and exact exports.
+`integration/test_dashboard_cli.py` has four launcher tests.
+`integration/test_dashboard_ui.py` has twenty actual Streamlit AppTest tests;
+install `.[ui,dev]` in the test interpreter to enable them. Dependency absence
+explicitly skips those methods and does not close the UI acceptance gate.
+
+```bash
+PYTHONPATH=src .venv/bin/python -m unittest tests.unit.test_dashboard tests.integration.test_dashboard_cli tests.integration.test_dashboard_ui -v
+```
+
+There are 491 methods including the dashboard suites. Real MARS requires
+`MARS_JAR` independently of the UI dependency. Manual browser file-picker,
+download, layout, and viva walkthrough checks remain distinct from AppTest.
+
+M7 final source evidence: `.venv/bin/python -m pytest -q` with `MARS_JAR` set
+and the UI extra installed passed **491/491**, no failures/skips (123.06 s).
+Separate installed-wheel AppTest and CLI checks also pass. The localhost smoke
+attempt was blocked before launch by sandbox socket permissions; no real HTTP
+or manual browser/file-picker/download/appearance success is claimed.

@@ -6,9 +6,11 @@ and MIPS outputs, plus a TAC interpreter and dashboard.
 
 **Current status:** all six compilation phases and the TAC VM are implemented.
 MIPS runs in MARS 4.5, with original/optimized target output checked against
-independent expectations and VM behavior. The suite contains 440 tests, including
-18 real-simulator tests enabled by `MARS_JAR`. QtSPIM compatibility validation
-and the Streamlit dashboard remain pending.
+independent expectations and VM behavior. A Streamlit dashboard now connects
+all six phases, live TAC execution, comparisons, and artifact downloads. Twenty
+actual Streamlit interaction tests pass. The suite contains 491 methods; real
+MARS checks require `MARS_JAR` and UI checks require the optional UI extra.
+QtSPIM compatibility and manual browser/final acceptance remain pending.
 
 ## Setup and commands
 
@@ -268,7 +270,7 @@ supports cooperative cancellation and live stdout callbacks for later UI use.
 
 ## Repository guide
 
-- `src/mini_c/`: shared foundation, front end, TAC lowering/validation, local optimizer, TAC VM, MIPS backend/runtime, runner APIs, and reserved UI module.
+- `src/mini_c/`: shared foundation, front end, TAC lowering/validation, local optimizer, TAC VM, MIPS backend/runtime, runner APIs, and Streamlit presentation/state modules.
 - `tests/unit/`: executable contract/regression tests.
 - `tests/integration/`: CLI checks; `tests/fixtures/`: source/expected artifacts.
 - `tests/e2e/`: independently expected source execution and optimization-equivalence tests.
@@ -282,7 +284,7 @@ Use `SPECIFICATIONS.md` for scope, `plan.md` for milestone status, and
 not required to build or contribute. Generated artifacts belong in ignored `output/`; `.venv/` is ignored.
 See [MIPS setup and execution](docs/mips.md) for assembly exports, MARS commands,
 and target validation. Tests without `MARS_JAR` skip the 18 simulator methods;
-they do not prove target acceptance. Streamlit setup remains pending.
+they do not prove target acceptance. Streamlit setup is documented below.
 
 ## MIPS example
 
@@ -297,3 +299,21 @@ MARS_JAR="$MARS_JAR" PYTHONPATH=src python3 -m unittest discover -s tests -q
 Expected stdout is `120`, `24`, `6`, and `150`, each on its own line. Use
 `--format json` with `mars` to inspect return value `150` and one consumed input
 line. The JAR belongs outside version control.
+
+## Streamlit dashboard
+
+```bash
+source .venv/bin/activate
+python -m pip install -e '.[ui,dev]'
+python -m mini_c dashboard
+```
+
+Open **http://127.0.0.1:8501**. Load an example or UTF-8 source file, select
+**Compile**, inspect the six phase tabs, then **Run** or **Compare**. Supply
+runtime integers in the input box; **Stop** cancels active execution. Downloads
+include individual artifacts, an all-artifact ZIP, stdout, and execution JSON.
+Source/input/settings changes invalidate outdated results.
+
+The UI extra pins Streamlit 1.51.0; compiler commands still work without it.
+Use `PYTHONPATH=src .venv/bin/python -m mini_c dashboard` to run directly from
+source after installing the UI dependency. See [dashboard usage and limits](docs/dashboard.md).

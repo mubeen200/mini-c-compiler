@@ -1,8 +1,10 @@
 """Local compiler artifacts and bounded TAC execution."""
 
 import argparse
+import importlib.util
 import json
 import math
+import subprocess
 from pathlib import Path
 import sys
 
@@ -36,6 +38,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command")
+    dashboard_parser = subparsers.add_parser("dashboard", help="Launch the Streamlit dashboard")
+    dashboard_parser.add_argument("--host", default="127.0.0.1")
+    dashboard_parser.add_argument("--port", type=int, default=8501)
     for command, description, formats in (
         ("lex", "Inspect a Mini-C source token stream", ("table", "json")),
         ("parse", "Inspect a Mini-C abstract syntax tree", ("tree", "json")),
@@ -75,6 +80,19 @@ def main(argv: list[str] | None = None) -> int:
     if arguments.command is None:
         parser.print_help()
         return 0
+    if arguments.command == "dashboard":
+        if not 1 <= arguments.port <= 65535:
+            parser.error("Dashboard port must be between 1 and 65535")
+        if importlib.util.find_spec("streamlit") is None:
+            print("[Setup Error]: Install the dashboard with: python -m pip install '.[ui]'", file=sys.stderr)
+            return 2
+        command = [sys.executable, "-m", "streamlit", "run", str(Path(__file__).with_name("ui_dashboard.py")),
+                   "--server.address", arguments.host, "--server.port", str(arguments.port),
+                   "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+        try:
+            return subprocess.run(command, check=False).returncode
+        except KeyboardInterrupt:
+            return 0
     if arguments.command == "mars":
         if arguments.source == "-" and arguments.input_file == "-":
             parser.error("Source and runtime input cannot both read stdin")
