@@ -5,10 +5,10 @@ Mini-C compiler with inspectable lexical, syntax, semantic, TAC, optimization,
 and MIPS outputs, plus a TAC interpreter and dashboard.
 
 **Current status:** all six compilation phases and the TAC VM are implemented.
-MIPS runs in MARS 4.5, with original/optimized target output checked against
+MIPS runs in MARS 4.5 and native SPIM 8.0, with original/optimized output checked against
 independent expectations and VM behavior. A Streamlit dashboard now connects
 all six phases, live TAC execution, comparisons, and artifact downloads. Twenty-three
-actual Streamlit interaction tests pass. The suite contains 524 methods; real
+actual Streamlit interaction tests pass. The suite contains 556 methods; real
 MARS checks require `MARS_JAR` and UI checks require the optional UI extra.
 QtSPIM compatibility and manual browser/final acceptance remain pending.
 
@@ -357,3 +357,20 @@ A fresh isolated environment with the tested dependencies passes the full
 automated suite. `requirements-tested.txt` records the observed Linux/WSL Python
 dependency versions; it is a reproducibility aid, not a claim of cross-platform
 validation. Final sign-off still requires the open manual and QtSPIM checks.
+
+## Native SPIM execution
+
+With command-line SPIM installed in WSL/Linux:
+
+```bash
+.venv/bin/python -m mini_c spim examples/viva_demo.c --input 4 --format json
+```
+
+This command runs the actual simulator without a Windows GUI or WSL Windows
+interoperability. Input `4` produces the expected viva values and main return
+`51`; SPIM may render the float as `17` rather than `17.0`. A portability fix
+uses exact widening only for output so small floats are not rounded to zero
+by SPIM's fixed-decimal printer. Arithmetic/storage remain binary32.
+
+See [native SPIM setup, limits, and evidence](docs/spim.md). Actual QtSPIM GUI
+compatibility remains unverified; native SPIM results are not relabeled as QtSPIM.

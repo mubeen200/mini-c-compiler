@@ -5,7 +5,7 @@
 “We built an educational Mini-C compiler in Python. It exposes tokens, syntax
 and annotated trees, scoped symbols, typed three-address code, optimization
 changes, and MIPS assembly. A separate TAC interpreter executes programs inside
-our Streamlit dashboard. Actual MARS runs check the target output independently.”
+our Streamlit dashboard. Actual MARS and native SPIM runs check the target output independently.”
 
 This is a documented C subset: scalar types, fixed 1D arrays, control flow,
 functions/recursion, and simple I/O. Do not describe it as a full C compiler.
@@ -172,7 +172,10 @@ export MARS_JAR=/absolute/path/to/Mars4_5.jar
 .venv/bin/python -m mini_c mars examples/viva_demo.c --input-file examples/viva_demo.input.txt --format json
 ```
 
-MARS 4.5 is tested; QtSPIM compatibility requires its own recorded runs.
+MARS 4.5 and native SPIM 8.0 are tested; QtSPIM GUI compatibility requires its
+own recorded runs. Use `mini-c spim` for automatic native SPIM execution.
+Finite float printing widens binary32 exactly for syscall 3 because SPIM syscall
+2 loses small values; language arithmetic and storage remain binary32.
 The dashboard executes TAC, not the exported MIPS. Runtime is separate from
 the six compilation phases.
 

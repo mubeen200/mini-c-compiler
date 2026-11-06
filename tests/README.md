@@ -5,8 +5,8 @@
 Run `PYTHONPATH=src python3 -m unittest discover -s tests -v` from the root.
 The same `unittest.TestCase` tests are compatible with `python -m pytest` once
 the development dependency is installed. No separate reduced fallback suite
-is used. Current suite: 524 tests (518 at the diagnostic checkpoint plus six
-acceptance/demo/export methods),
+is used. Current suite: 556 tests (524 at the acceptance checkpoint plus
+eight SPIM unit, five CLI, and nineteen native-target methods),
 including conversion matrices, invalid declarations, numeric sign combinations,
 operand errors, scanner boundary cases, and process-level diagnostic checks.
 
@@ -102,7 +102,7 @@ explicitly skips those methods and does not close the UI acceptance gate.
 PYTHONPATH=src .venv/bin/python -m unittest tests.unit.test_dashboard tests.integration.test_dashboard_cli tests.integration.test_dashboard_ui -v
 ```
 
-There are 524 methods including the acceptance follow-up. Real MARS requires
+There are 556 methods including the native SPIM follow-up. Real MARS requires
 `MARS_JAR` independently of the UI dependency. Manual browser file-picker,
 download, layout, and viva walkthrough checks remain distinct from AppTest.
 
@@ -131,3 +131,20 @@ fresh venv with 39 original cached dependency wheels and rebuilt compiler wheel:
 **524/524**, 0 failures/skips (117.67 s). `pip check` passes. There are now 19
 real-MARS and 23 actual Streamlit methods; absent dependencies still skip
 explicitly and do not establish their acceptance gates.
+
+Native SPIM follow-up: `e2e/target_cases.py` holds the unchanged common
+independent expectations; separate MARS and SPIM drivers use actual binaries.
+`e2e/test_spim_execution.py` has 19 native target methods;
+`unit/test_spim_simulator.py` has eight process/report failure checks;
+`integration/test_spim_cli.py` has five command checks, two invoking real SPIM.
+Together, a targeted 73-method MIPS/MARS/SPIM/acceptance run passed. Float output
+requires exact binary32 round trips, including subnormals and signed zeros.
+QtSPIM remains a separate manual/GUI gate.
+
+Native SPIM full verification: 556/556 source tests passed in the isolated
+acceptance environment, 0 failures/skips (122.84 s), with MARS/native SPIM/UI
+enabled. The shared expectations execute separately on each real target.
+
+Separate updated-wheel checks pass installed native CLI/API execution outside
+source imports, actual SPIM/MARS float boundary round trips, exact saved runtime
+diagnostics, MARS result-name compatibility, and original VM output.

@@ -82,3 +82,16 @@ those cases have been validated on QtSPIM.
 
 A failure is useful evidence. Keep its source/input/output and fix or document
 it; do not mark compatibility complete from results obtained only in MARS.
+
+## Native SPIM evidence is separate
+
+The user installed Ubuntu's native SPIM 8.0, and automatic tests now execute
+it directly through `mini-c spim`. The independent shared target corpus passes,
+including original/optimized code, both branch-delay modes, runtime errors,
+subnormals/signed zero, live values/calls, and the viva fixture. Actual testing
+found and fixed syscall 2 precision loss by exactly widening finite binary32
+output for syscall 3. The generated files have been refreshed with that fix.
+
+This increases confidence in SPIM-family assembly, but Q1–Q6 above remain
+unverified on Windows QtSPIM. No GUI output, version, settings, or input behavior
+is inferred from native SPIM 8.0. See `spim.md` for reproducible native commands.

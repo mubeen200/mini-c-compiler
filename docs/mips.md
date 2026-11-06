@@ -104,3 +104,12 @@ The viva fixture additionally runs original/optimized assembly in actual MARS
 with delayed branches both enabled and disabled. QtSPIM installation has been
 observed, but invocation from the sandbox fails on WSL socket access; actual
 GUI runs remain a manual evidence requirement.
+
+## Native SPIM follow-up
+
+SPIM 8.0 now runs through `mini-c spim`; see [its setup and contract](spim.md).
+Real testing exposed syscall 2's fixed-decimal precision loss. Finite binary32
+values are now widened exactly for syscall 3 printing; source arithmetic and
+storage stay binary32. Signed zero, subnormals, NaN, and infinities retain their
+promised behavior. Both the updated MARS corpus and separate native SPIM corpus
+pass. QtSPIM GUI/input validation remains a distinct outstanding gate.

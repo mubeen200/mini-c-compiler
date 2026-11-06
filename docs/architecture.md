@@ -417,3 +417,23 @@ artifacts. Compilation is synchronous and explicit; browsing/downloading does
 not recompile. `mini-c dashboard` launches Streamlit using the current interpreter
 and installed package path, binding to localhost by default. See `dashboard.md`
 for setup, controls, limits, and test obligations.
+
+## Native SPIM runner and portable numeric output
+
+`mips_simulator.SimulatorResult` is shared by `run_mars` and `run_spim`; the
+previous `MARSResult` name remains an alias. Native SPIM runs extended assembly
+with load delays off and optional delayed branches. The wrapper recognizes only
+its known startup banner, requires the final report, checks host stderr/status,
+and enforces a wall-clock timeout. It does not claim MARS instruction-count
+limits or QtSPIM GUI execution. `mini-c spim` exposes the wrapper to users.
+
+SPIM's syscall 2 fixed-decimal printer loses small values. The emitter therefore
+writes finite floats to `$f2`, uses `cvt.d.s $f12, $f2` for exact widening, and
+prints with syscall 3. This introduces no double source type or double arithmetic:
+all language operations and storage remain binary32. Special values remain
+canonicalized before conversion/printing. Tests require finite decimal results
+to round back to the same binary32 bits, including subnormal and zero signs.
+
+The same independent target corpus is shared through an uncollected test mixin
+with distinct MARS and SPIM drivers. This keeps expectations identical without
+claiming one simulator's execution establishes another's result.

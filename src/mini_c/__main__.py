@@ -15,7 +15,7 @@ from mini_c.lexer import format_token_table, token_rows, tokenize
 from mini_c.parser import parse_tokens
 from mini_c.pipeline import compile_frontend, compile_mips, compile_optimized, compile_to_tac
 from mini_c.codegen_mips import generate_mips
-from mini_c.mips_simulator import run_mars
+from mini_c.mips_simulator import run_mars, run_spim
 from mini_c.semantic import format_symbol_table
 from mini_c.tac_format import format_quadruples, format_tac
 from mini_c.optimizer import format_optimization, format_optimization_log
@@ -34,7 +34,7 @@ def _read_text(path: str) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Mini-C compilation, bounded TAC execution, and optional MARS execution."
+        description="Mini-C compilation, bounded TAC execution, and optional MARS/SPIM execution."
     )
     parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command")
@@ -51,20 +51,24 @@ def main(argv: list[str] | None = None) -> int:
         ("compare", "Compare original/optimized execution on identical input", ("text", "json")),
         ("mips", "Export MIPS assembly or target metadata", ("asm", "json")),
         ("mars", "Execute generated MIPS in an external MARS JAR", ("text", "json")),
+        ("spim", "Execute generated MIPS in native command-line SPIM", ("text", "json")),
     ):
         command_parser = subparsers.add_parser(command, help=description)
         command_parser.add_argument("source", help="UTF-8 source file, or - to read stdin")
         command_parser.add_argument("--format", choices=formats, default=formats[0])
-        if command in {"mips", "mars"}:
+        if command in {"mips", "mars", "spim"}:
             command_parser.add_argument("--original", action="store_true", help="Generate from original TAC")
         if command == "mips":
             command_parser.add_argument("--output", help="Write artifact to this file instead of stdout")
-        if command == "mars":
+        if command in {"mars", "spim"}:
             inputs = command_parser.add_mutually_exclusive_group()
             inputs.add_argument("--input", help="Buffered integer input text")
             inputs.add_argument("--input-file", help="Runtime input file, or - for stdin")
-            command_parser.add_argument("--mars-jar", help="MARS JAR path (defaults to MARS_JAR)")
-            command_parser.add_argument("--max-steps", type=int, default=2_000_000)
+            if command == "mars":
+                command_parser.add_argument("--mars-jar", help="MARS JAR path (defaults to MARS_JAR)")
+                command_parser.add_argument("--max-steps", type=int, default=2_000_000)
+            else:
+                command_parser.add_argument("--executable", help="SPIM path (defaults to SPIM_EXECUTABLE or spim)")
             command_parser.add_argument("--timeout", type=float, default=15)
             command_parser.add_argument("--no-delayed-branches", action="store_true")
         if command in {"run", "compare"}:
@@ -93,11 +97,13 @@ def main(argv: list[str] | None = None) -> int:
             return subprocess.run(command, check=False).returncode
         except KeyboardInterrupt:
             return 0
-    if arguments.command == "mars":
+    if arguments.command in {"mars", "spim"}:
         if arguments.source == "-" and arguments.input_file == "-":
             parser.error("Source and runtime input cannot both read stdin")
-        if arguments.max_steps <= 0 or not math.isfinite(arguments.timeout) or arguments.timeout <= 0:
-            parser.error("Simulator step limit and timeout must be positive")
+        if not math.isfinite(arguments.timeout) or arguments.timeout <= 0:
+            parser.error("Simulator timeout must be positive and finite")
+        if arguments.command == "mars" and arguments.max_steps <= 0:
+            parser.error("Simulator step limit must be positive")
     if arguments.command in {"run", "compare"}:
         if arguments.source == "-" and arguments.input_file == "-":
             parser.error("Source and runtime input cannot both read stdin")
@@ -108,16 +114,21 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(str(error))
     try:
         source = _read_text(arguments.source)
-        if arguments.command in {"mips", "mars"}:
+        if arguments.command in {"mips", "mars", "spim"}:
             compilation = compile_to_tac(source) if arguments.original else compile_mips(source)
             if not compilation.succeeded:
                 raise CompilerError(compilation.diagnostics[0])
             program = compilation.tac_program if arguments.original else compilation.optimized_program
-            if arguments.command == "mars":
+            if arguments.command in {"mars", "spim"}:
                 input_text = _read_text(arguments.input_file) if arguments.input_file is not None else (arguments.input or "")
-                result = run_mars(program, input_text, jar_path=arguments.mars_jar,
-                                  max_steps=arguments.max_steps, timeout=arguments.timeout,
-                                  delayed_branches=not arguments.no_delayed_branches)
+                if arguments.command == "mars":
+                    result = run_mars(program, input_text, jar_path=arguments.mars_jar,
+                                      max_steps=arguments.max_steps, timeout=arguments.timeout,
+                                      delayed_branches=not arguments.no_delayed_branches)
+                else:
+                    result = run_spim(program, input_text, executable=arguments.executable,
+                                      timeout=arguments.timeout,
+                                      delayed_branches=not arguments.no_delayed_branches)
                 if arguments.format == "json":
                     print(json.dumps(result.to_dict(), indent=2, allow_nan=False))
                 else:

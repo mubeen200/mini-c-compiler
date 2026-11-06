@@ -2,7 +2,7 @@
 
 ## Purpose and completion policy
 
-Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite contains 524 tests: the 518-test diagnostic checkpoint plus six acceptance/demo/export methods. M4/M5 VM and MARS corpus gates pass; QtSPIM compatibility, manual browser/final acceptance, and coverage measurements remain pending; Streamlit 1.51.0 and pytest 8.3.5 are installed. See `tests/README.md` for the feature-to-suite map.
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite contains 556 tests: the 524-test acceptance checkpoint plus 32 native SPIM unit/CLI/target methods. M4/M5 VM and MARS corpus gates pass; QtSPIM compatibility, manual browser/final acceptance, and coverage measurements remain pending; Streamlit 1.51.0 and pytest 8.3.5 are installed. See `tests/README.md` for the feature-to-suite map.
 
 Selected runner: `pytest` (not available locally yet). Current tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
 
@@ -102,7 +102,7 @@ For each completed milestone, record date, implementation revision (or file snap
 | Suite | Status | Evidence |
 | --- | --- | --- |
 | Foundation | 29 passed via unittest | 2026-11-06; Python 3.12.3; source and installed-wheel runs; 0 failed/skipped |
-| pytest runner | Passed | pytest 8.3.5; fresh full 524/524 run, 0 failures/skips; evidence below |
+| pytest runner | Passed | pytest 8.3.5; full 556/556 run in the isolated acceptance environment, 0 failures/skips; evidence below |
 | M1 lexer and CLI | 44 passed via unittest | 2026-11-06; 34 lexer unit + 10 process-level CLI tests; no failures/skips |
 | M2 parser and CLI | 52 passed via unittest | 2026-11-06; 39 parser unit + 13 CLI tests; no failures/skips |
 | M3 semantics/front end | 67 passed via unittest | 2026-11-06; 49 semantic unit + 18 integration tests; no failures/skips |
@@ -416,3 +416,42 @@ MIPS, simulator, pytest, or UI success is implied by this VM checkpoint.
   before application startup. The user is asked to run the concrete generated
   viva target manually. QtSPIM version/settings/behavior and M8 sign-off remain
   pending. `docs/qtspim_validation.md` records the minimum run matrix.
+
+### Native SPIM follow-up — 2026-11-06
+
+- Verified `/usr/bin/spim` identifies itself as SPIM 8.0; Ubuntu package version
+  `8.0+dfsg-7`. Its unsupported `-version` flag prints usage; startup banner
+  supplies the version. Actual command-line SPIM execution needs no Windows GUI.
+- Shared independent target cases with separate actual MARS/SPIM drivers.
+  Nineteen native target methods cover both TAC forms, delay modes, demos/viva,
+  calls/recursion/live values, all scalar types, arrays/checks, float special/
+  subnormal/zero semantics, integer limits, input/range/EOF, buffers, frames, and
+  stack/input/timeout resources. Eight unit and five CLI checks cover wrappers.
+- Exposed actual syscall-2 output loss: raw minimum binary32 printed
+  `0.00000000`. Exact widening plus syscall 3 prints
+  `1.40129846432481707e-45`, which round-trips to the original bits. Single
+  precision arithmetic/storage remain unchanged. Nonfinite strings and zero
+  signs remain tested. Ordinary SPIM float text may be `17` rather than `17.0`.
+- Targeted run: 73/73 passed, including updated actual MARS and native SPIM.
+  Wrapper checks reject unknown banners, host errors/stderr, and absent reports,
+  and distinguish missing setup/runtime errors/timeouts. SPIM has no enforced
+  instruction-count option; the wrapper uses a finite wall-clock timeout.
+- `docs/spim.md` records commands/semantics. Actual QtSPIM GUI/input/settings
+  checks remain unverified, despite native SPIM evidence.
+
+- Full source command: `MARS_JAR=/absolute/path/to/Mars4_5.jar
+  /tmp/mini-c-clean-acceptance/bin/python -m pytest -q`: **556 passed in
+  122.84 seconds**, no failures/skips, including 19 MARS, 19 native SPIM target,
+  and 23 actual Streamlit methods. SPIM remains installed independently of
+  Python dependencies; the isolated venv uses the previously clean-installed
+  dependency snapshot. Windows QtSPIM GUI behavior remains unverified.
+
+- Rebuilt `/tmp/mini-c-spim-wheels/mini_c_compiler-0.1.0-py3-none-any.whl`
+  and reinstalled it into both development and isolated acceptance venvs.
+  Separate installed checks verified byte-identical current modules, native
+  CLI execution outside repository cwd, viva return/input results, exact
+  subnormal/zero/0.1 float round-trips in real SPIM and MARS, saved runtime
+  diagnostics, the compatible MARS result alias, and unchanged VM output.
+- Whitespace and Git ignore/tracking audits pass. No required new files are
+  ignored; generated assembly and personal context remain excluded. No
+  specifications/AGENTS edits, commits, or pushes were performed by Codex.

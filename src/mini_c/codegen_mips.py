@@ -380,7 +380,10 @@ class _Emitter:
             self.nan_branch("$t0", nan)
             self.emit("li $t3, 0x7fffffff", "and $t4, $t0, $t3", "li $t3, 0x7f800000")
             self.transfer(f"beq $t4, $t3, {infinity}")
-            self.emit("mtc1 $t0, $f12", "li $v0, 2", "syscall")
+            # SPIM syscall 2 uses fixed %.8f and loses small binary32 values.
+            # Exact widening to double lets syscall 3 retain round-trip digits;
+            # source values/arithmetic/storage remain single precision.
+            self.emit("mtc1 $t0, $f2", "cvt.d.s $f12, $f2", "li $v0, 3", "syscall")
             self.transfer(f"j {done}")
             self.emit(f"{infinity}:")
             self.transfer(f"bltz $t0, {negative}")

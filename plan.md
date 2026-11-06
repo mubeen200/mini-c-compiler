@@ -24,8 +24,8 @@ Build **Mini C Compiler with Complete Compilation Phases** for the Compiler Cons
 - [ ] M8: Complete acceptance testing and handover.
 
 The core foundation, all six compiler phases, and TAC VM are implemented. The
-524-test suite includes the 518-test diagnostic checkpoint plus six acceptance
-methods covering the viva fixture, exporter, actual MARS, and actual Streamlit. MARS 4.5 validates original and optimized
+556-test suite includes the 524-test acceptance checkpoint plus 32 native
+SPIM wrapper/CLI/target methods. MARS and SPIM are independently executed. MARS 4.5 validates original and optimized
 assembly against independent outputs and VM behavior. Actual QtSPIM compatibility remains open. Streamlit 1.51.0 and pytest 8.3.5
 are installed. Dashboard interaction tests pass; manual localhost/browser review
 remains pending because this execution sandbox prohibits network sockets. Check an item only after its deliverable and corresponding
@@ -154,7 +154,7 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 | Planning documents | Complete | `plan.md`, `TEST_PLAN.md`; current foundation evidence below |
 | Local context and language-rule draft | Complete | `mubeen.md`, `docs/language_rules.md`, specification section 6; finalized under user delegation |
 | M0 core | Implemented and tested | Grammar, package, shared contracts, architecture, test map; 29/29 unittest tests pass |
-| M0 environment | Partial | MARS 4.5, Streamlit 1.51.0, and pytest 8.3.5 verified; fresh full pytest 524/524 passes; actual QtSPIM remains pending |
+| M0 environment | Partial | MARS 4.5, Streamlit 1.51.0, and pytest 8.3.5 verified; full pytest 556/556 passes with actual MARS/native SPIM; actual QtSPIM remains pending |
 | M1 lexer | Complete | 34 lexer unit + 10 CLI integration tests pass, plus all 29 foundation tests |
 | M2 parser | Complete | 39 parser unit + 13 parser CLI tests pass; M2 suite 125/125 |
 | M3 semantics/front end | Complete | 49 semantic unit + 18 integration tests pass; M3 suite 192/192 |
@@ -331,3 +331,36 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
   evidence remains pending. No target compatibility pass is inferred.
 - Specifications and AGENTS.md are unchanged; generated artifacts, dependency
   wheels, clean venv, and private context stay outside Git. No commit/push by Codex.
+
+### Native SPIM automation and portability fix — 2026-11-06
+
+- User installed command-line SPIM in WSL after Windows QtSPIM execution was
+  blocked by sandbox socket policy. Verified SPIM 8.0, Ubuntu `8.0+dfsg-7`.
+- The viva target runs in SPIM. Real tests exposed fixed `%.8f` syscall-2
+  formatting that printed the smallest binary32 subnormal as zero. Fixed by
+  exact widening to double solely for syscall-3 output; source types, arithmetic,
+  storage, and accepted language remain binary32/unchanged.
+- Added bounded `run_spim`, generic result with compatible MARS alias, and
+  `mini-c spim` source/input/original/text/JSON controls. Strict startup/report/
+  stderr checks prevent false passes; SPIM uses timeout, not a fake step budget.
+- Shared the independent target corpus between distinct MARS and SPIM drivers.
+  Added 19 real SPIM methods plus eight unit/five CLI checks. Targeted 73 checks
+  passed, including actual updated MARS and SPIM; total source methods now 556.
+- Refreshed viva/QtSPIM generated assembly and documented setup/limits/float
+  display. Actual Windows QtSPIM GUI and browser file checks remain open.
+  Specifications/AGENTS unchanged; no commit/push by Codex.
+
+- Full source verification in the isolated acceptance venv passed **556/556**,
+  0 failures/skips, in 122.84 s. Updated generated bundles use the corrected
+  numeric output path. Actual QtSPIM and browser file checks remain pending;
+  no M8 final sign-off is inferred from native SPIM results.
+
+- Rebuilt `/tmp/mini-c-spim-wheels/mini_c_compiler-0.1.0-py3-none-any.whl`
+  and reinstalled it into both development and isolated acceptance venvs.
+  Separate installed checks verified byte-identical current modules, native
+  CLI execution outside repository cwd, viva return/input results, exact
+  subnormal/zero/0.1 float round-trips in real SPIM and MARS, saved runtime
+  diagnostics, the compatible MARS result alias, and unchanged VM output.
+- Whitespace and Git ignore/tracking audits pass. No required new files are
+  ignored; generated assembly and personal context remain excluded. No
+  specifications/AGENTS edits, commits, or pushes were performed by Codex.
