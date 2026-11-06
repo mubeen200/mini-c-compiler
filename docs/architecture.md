@@ -12,7 +12,7 @@ Planned pipeline: source → lexer → parser → semantic analysis → TAC lowe
 optimization → MIPS. Original and optimized TAC both feed the VM for equivalence
 testing. The pipeline retains completed upstream artifacts and stops downstream
 work after any failure. Runtime is an execution stage, not a seventh compilation
-phase. All three front-end phases are implemented. `compile_frontend` orchestrates them and preserves upstream artifacts; TAC lowering/validation and local optimization are implemented; MIPS and execution remain placeholders. CLI `lex`/`parse` stop at their respective phases, while `check` uses the complete front end and `tac` continues through phase 4 and `optimize` through phase 5.
+phase. All three front-end phases are implemented. `compile_frontend` orchestrates them and preserves upstream artifacts; TAC lowering/validation and local optimization are implemented; the TAC VM is implemented; MIPS remains a placeholder. CLI `lex`/`parse` stop at their respective phases, while `check` uses the complete front end and `tac` continues through phase 4 and `optimize` through phase 5. `run` and `compare` execute TAC separately; no MIPS artifact is implied.
 
 AST source spans are start-inclusive/end-exclusive and one-based. Characters
 are represented by ASCII integer codes with `DataType.CHAR`, never Python
@@ -223,7 +223,7 @@ The optimizer must preserve calls, input, printing, bounds/division traps, and
 their ordering; it cannot assume every temporary has a single definition. Keep
 parameter headers and frame metadata consistent. Every transformed program must
 pass `validate_tac`; structural validation alone is not equivalence validation.
-Original/optimized execution and target comparison remain deferred to M6.
+Original/optimized VM execution is now checked by the runtime corpus; real target comparison remains pending.
 
 ### Target calling convention selected for M6
 
@@ -300,3 +300,60 @@ runtime equivalence. M6 must run identical input against original and optimized
 TAC and compare output, return values, consumed input, and runtime diagnostics.
 Execution limits are resource controls, not language-observable instruction
 counts; equivalence tests need sufficient budgets for both versions.
+
+## M6 VM checkpoint and execution APIs
+
+`execute_tac(program, input_text, limits=..., cancelled=..., output=...)` validates
+IR, creates fresh global storage, runs global initialization, and starts main.
+It returns `ExecutionResult` with status, retained stdout, typed return value,
+consumed line count, execution counters, and structured diagnostics. Invalid IR
+raises a programming error before execution. Runtime failures become results;
+no raw Python traceback is exposed for tested user-code failures.
+
+The VM keeps an explicit list of frames, so Mini-C recursion does not recurse
+through Python. Frames own incoming arguments, pending outgoing arguments,
+local/parameter storage, temporary values, PC, and caller result destination.
+Calls consume the contiguous argument sequence, push a fresh activation, and
+resume the caller after return. Storage is reclaimed on return. Parameter/local
+arrays are separate lists per activation. Global and frame slots start with an
+uninitialized sentinel; TAC moves/zero_array instructions implement language
+initialization at declaration execution points. This exposes malformed compiler
+IR rather than hiding missing initialization behind VM defaults.
+
+Value operations reuse typed int32/binary32 primitives. Both array loads and
+stores check bounds, even when an explicit bounds_check instruction is absent.
+The explicit check preserves destination-resolution timing before assignment
+RHS effects. Runtime division/remainder by zero, bounds, malformed/range input,
+and EOF errors preserve prior stdout, input consumption, and operation spans.
+
+Input is prebuffered through a universal-newline reader and accepts exactly one
+ASCII signed decimal integer per physical line, with surrounding ASCII
+whitespace. Invalid lines count as consumed; EOF does not. Integer parsing bounds
+significant digits before host conversion, so long padding cannot leak Python
+integer conversion errors. Printed float text uses nine significant digits and
+preserves negative zero; nonfinite values use canonical inf/-inf/nan text.
+Character output is ASCII, including control characters, followed by a newline.
+
+`ExecutionLimits` bounds steps, live logical storage words, call depth, retained
+output characters, and input-line length. Storage counts globals plus each live
+activation's declared slots, temporaries, and incoming arguments; it does not
+measure host memory. Resource/cancellation statuses are distinct from language
+runtime errors. Cancellation is polled between instructions and before startup;
+callbacks must return promptly. Live print callbacks receive complete chunks,
+which are also retained up to the output budget. Compilation/IR validation and
+buffered input memory are outside these budgets.
+
+`runner.run_source` compiles original or optimized TAC, never executes after a
+compile error, and keeps runtime results separate from compiler phases.
+`runner.compare_runs` compiles once and executes both forms independently on
+matching input. Observables include status, stdout, typed return value, input
+consumption, and complete diagnostics. Resource counters are excluded; any
+resource-limited/cancelled run makes comparison inconclusive. Equal runtime
+failures are equivalent behavior, not successful program completion.
+
+The VM shares numeric primitives with constant evaluation and optimization, so
+comparison alone cannot expose shared bugs. End-to-end tests additionally use
+hand-authored expected outputs/returns and independent mathematical/state
+models. M4 execution and M5 equivalence gates pass for that documented corpus.
+M6 target completion still requires actual MIPS generation and simulator runs;
+the VM checkpoint does not satisfy target validation.

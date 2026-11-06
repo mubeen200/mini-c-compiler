@@ -15,13 +15,14 @@ Build **Mini C Compiler with Complete Compilation Phases** for the Compiler Cons
 - [x] M1: Complete lexical analysis and its test gate.
 - [x] M2: Complete syntax analysis and its test gate.
 - [x] M3: Complete semantic analysis and front-end integration.
-- [x] M4: Implement TAC generation and pass structural checks; execution validation deferred to M6.
-- [x] M5: Implement local optimization and pass structural/refusal tests; execution equivalence deferred to M6.
-- [ ] M6: Complete target generation, execution, and pending M4/M5 runtime gates.
+- [x] M4: Implement TAC generation; structural and VM execution corpus gates pass.
+- [x] M5: Implement local optimization; structural and VM equivalence corpus gates pass.
+- [x] M6 VM checkpoint: typed execution, runtime safety, and M4/M5 runtime corpus checks.
+- [ ] M6 target checkpoint: MIPS generation and real simulator validation (phase 6 remains incomplete).
 - [ ] M7: Integrate dashboard and demonstration workflow.
 - [ ] M8: Complete acceptance testing and handover.
 
-The M0 core foundation and phases M1–M5 are implemented, with 298 passing tests (248 earlier tests plus 37 optimizer unit and 13 optimizer integration tests). M4 execution and M5 equivalence gates remain pending until M6. Later phase modules remain descriptive placeholders. The available suite passes via unittest; pytest installation and simulator environment checks remain outstanding. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
+The M0 core foundation, phases M1–M5, and the VM portion of M6 are implemented, with 392 passing tests (298 earlier plus 31 VM unit, 40 end-to-end, and 23 runner integration tests). M4 execution and M5 equivalence gates pass on independently checked VM cases. MIPS and simulator validation remain pending; M6 is not complete. Later phase modules remain descriptive placeholders. The available suite passes via unittest; pytest installation and simulator environment checks remain outstanding. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
 
 ## Responsibilities and proposed organization
 
@@ -99,7 +100,7 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 - [x] Implement branches, loops, approved short-circuit logic, calls, returns, arrays, and built-ins.
 - [x] Preserve prefix/postfix values and compound assignment effects; evaluate array destinations once where required by the approved semantics.
 - [x] Establish calling and storage conventions shared by the VM and MIPS generator.
-- [x] Pass structural TAC tests; mark execution-dependent cases pending until M6.
+- [x] Pass structural TAC and documented VM execution corpus gates.
 
 ## M5 — Optimization
 
@@ -107,14 +108,14 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 - [x] Define basic-block boundaries and conservative behavior around branches, loops, calls, and array writes.
 - [x] Preserve side effects, runtime errors, numeric semantics, and observable I/O. Apply each algebraic rule only when valid for the operand type.
 - [x] Export original/optimized TAC and a deterministic rule log.
-- [x] Pass structural optimizer tests; defer the final equivalence gate until the VM is available.
+- [x] Pass structural/refusal tests and original/optimized VM equivalence against independent expected results.
 
 ## M6 — MIPS generation and TAC execution
 
-- [ ] Implement the TAC VM with typed values, arrays, call frames, recursion, built-ins, runtime diagnostics, and execution limits.
+- [x] Implement the TAC VM with typed values, arrays, call frames, recursion, built-ins, runtime diagnostics, limits, and cancellation.
 - [ ] Implement MIPS data/text output, labels, integer and floating-point operations, conversions, syscalls, and stack frames.
 - [ ] Preserve live values across calls and handle register pressure beyond `$t0`–`$t9`; use appropriate floating-point registers for float operations.
-- [ ] Execute both original and optimized TAC through the VM; close deferred M4/M5 execution gates.
+- [x] Execute both original and optimized TAC through the VM; pass the documented M4/M5 execution/equivalence corpus with independent expectations.
 - [ ] Assemble and run generated code using the selected simulator(s); compare with approved expectations and VM behavior.
 - [ ] Pass the target/VM and full pipeline gates, including recursive calls with local arrays.
 
@@ -136,7 +137,7 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## Next action and work log
 
-**Next:** begin M6 with the TAC VM and runtime diagnostics/limits, then close M4 execution and M5 original/optimized equivalence gates on independently expected outputs and matching input. Continue with MIPS generation, simulator setup, and actual target comparison using the documented calling convention. M0 core deliverables are ready; pytest installation and simulator version/settings verification remain open environment tasks, independently of front-end development. Mubeen delegated the missing choices; no further approval round is needed for revision 1. The specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
+**Next:** finish M6 with MIPS generation and simulator setup/verification. Implement the documented calling convention, typed arithmetic/conversions, I/O parsing, bounds/arithmetic checks, register/frame preservation, and assembly export. Assemble/run generated programs and compare real target output with independent expectations and VM behavior. M0 core deliverables are ready; pytest installation and simulator version/settings verification remain open environment tasks, independently of front-end development. Mubeen delegated the missing choices; no further approval round is needed for revision 1. The specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
 
 | Work item | Status | Evidence / next step |
 | --- | --- | --- |
@@ -147,8 +148,10 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 | M1 lexer | Complete | 34 lexer unit + 10 CLI integration tests pass, plus all 29 foundation tests |
 | M2 parser | Complete | 39 parser unit + 13 parser CLI tests pass; M2 suite 125/125 |
 | M3 semantics/front end | Complete | 49 semantic unit + 18 integration tests pass; M3 suite 192/192 |
-| M4 TAC generation | Structural gate passed | 44 TAC unit/validator + 12 integration tests; execution gate pending M6 |
-| M5 local optimization | Structural gate passed | 37 optimizer unit + 13 integration tests; current full suite 298/298; equivalence gate pending M6 |
+| M4 TAC generation | Structural and VM corpus gates passed | Operator/order/control-flow execution has independent expected results |
+| M5 local optimization | Structural and VM corpus gates passed | Original/optimized executions match independent outcomes, including errors/input use |
+| M6 VM checkpoint | Passed | 31 unit + 40 end-to-end + 23 integration tests; full suite 392/392 |
+| M6 MIPS/target checkpoint | Pending | No generated assembly or real simulator validation yet |
 
 ### Foundation evidence — 2026-11-06
 
@@ -208,3 +211,13 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 - Seeded subcases validate 80 integer folds against independent mathematical wrapping and 35 bounded programs with control/memory/I/O effects against IR validation. These are not VM equivalence runs and are not counted as separate tests.
 - Independent optimized text/quadruple fixtures and five-stage failure boundaries pass. The original TAC is preserved for M6 execution comparison; no runtime-equivalence gate is marked complete.
 - Built updated wheel under `/tmp/mini-c-m5-wheels`; installed checks are recorded in `TEST_PLAN.md`. Pytest and simulators remain unverified. No specification changes in M5.
+
+### M6 VM evidence — 2026-11-06
+
+- Snapshot: current VM, runner/comparison APIs, run/compare CLI, independent runtime fixtures/examples, and tests; not yet committed. Python 3.12.3.
+- `PYTHONPATH=src python3 -m unittest tests.unit.test_tac_vm tests.e2e.test_execution tests.integration.test_runner_cli -q`: 94 passed (31 unit, 40 end-to-end, 23 integration).
+- `PYTHONPATH=src python3 -m unittest discover -s tests -q`: 392 passed, 0 failed/skipped. Subsequent targeted end-to-end run includes additional dynamic float/division and many-parameter subcases.
+- Independent expected cases cover operator evaluation order, all scalar output, arrays/default initialization, shadowing, calls/returns, nested arguments, mutual/deep recursion, local-array isolation, input validation/consumption, and exact runtime diagnostics. All existing demo programs have independent stdout/return/input expectations for original and optimized TAC.
+- Seeded runtime subcases: 53 input pairs for an independently modelled wrapping integer function, plus 35 effectful programs with independent scalar/array/input/output state models. Original and optimized executions match expectations; shared VM comparison is not the only oracle.
+- Runtime safety tests include 1,200 finite recursive levels, call/step/memory/output/input limits, memory reclamation, cancellation/live-output hooks, and defensive array checks. Limited comparisons are inconclusive, not equivalence successes.
+- Built VM checkpoint wheel under `/tmp/mini-c-m6-vm-wheels`; installed checks are recorded in `TEST_PLAN.md`. M6 stays open for MIPS/target validation. No specifications or original feature scope changed.

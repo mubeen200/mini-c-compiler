@@ -1,4 +1,4 @@
-"""Local token/AST inspection with graceful source/file diagnostics."""
+"""Local compiler artifacts and bounded TAC execution."""
 
 import argparse
 import json
@@ -14,11 +14,22 @@ from mini_c.pipeline import compile_frontend, compile_optimized, compile_to_tac
 from mini_c.semantic import format_symbol_table
 from mini_c.tac_format import format_quadruples, format_tac
 from mini_c.optimizer import format_optimization, format_optimization_log
+from mini_c.runner import ComparisonOutcome, compare_runs, format_comparison, run_source
+from mini_c.tac_vm import ExecutionLimits, ExecutionStatus
+
+
+def _read_text(path: str) -> str:
+    if path == "-":
+        return sys.stdin.read()
+    # Retain physical source newlines for scanner spans; runtime input is
+    # normalized separately by the VM's line reader.
+    with Path(path).open(encoding="utf-8", newline="") as stream:
+        return stream.read()
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Mini-C front end, TAC, and optimization inspection; execution is not yet available."
+        description="Mini-C inspection and bounded TAC execution; MIPS generation is not yet available."
     )
     parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command")
@@ -28,23 +39,58 @@ def main(argv: list[str] | None = None) -> int:
         ("check", "Validate semantics and inspect annotated AST/symbols", ("table", "json", "tree")),
         ("tac", "Generate typed three-address code", ("text", "json", "quadruples")),
         ("optimize", "Compare original/optimized TAC and rule logs", ("comparison", "json", "text", "quadruples", "log")),
+        ("run", "Execute original or optimized TAC", ("text", "json")),
+        ("compare", "Compare original/optimized execution on identical input", ("text", "json")),
     ):
         command_parser = subparsers.add_parser(command, help=description)
         command_parser.add_argument("source", help="UTF-8 source file, or - to read stdin")
         command_parser.add_argument("--format", choices=formats, default=formats[0])
+        if command in {"run", "compare"}:
+            inputs = command_parser.add_mutually_exclusive_group()
+            inputs.add_argument("--input", help="Buffered runtime input text (one integer per line)")
+            inputs.add_argument("--input-file", help="UTF-8 runtime input file, or - for stdin")
+            defaults = ExecutionLimits()
+            for name in ("max_steps", "max_call_depth", "max_memory_words", "max_output_chars", "max_input_line_length"):
+                command_parser.add_argument("--" + name.replace("_", "-"), type=int, default=getattr(defaults, name))
+            if command == "run":
+                command_parser.add_argument("--original", action="store_true", help="Run TAC before optimization")
     arguments = parser.parse_args(argv)
     if arguments.command is None:
         parser.print_help()
         return 0
+    if arguments.command in {"run", "compare"}:
+        if arguments.source == "-" and arguments.input_file == "-":
+            parser.error("Source and runtime input cannot both read stdin")
+        try:
+            limits = ExecutionLimits(**{name: getattr(arguments, name) for name in (
+                "max_steps", "max_call_depth", "max_memory_words", "max_output_chars", "max_input_line_length")})
+        except ValueError as error:
+            parser.error(str(error))
     try:
-        # Disable universal newline translation: scanner positions/spans should
-        # refer to the exact input, including the original CRLF spelling.
-        if arguments.source == "-":
-            source = sys.stdin.read()
-        else:
-            with Path(arguments.source).open(encoding="utf-8", newline="") as stream:
-                source = stream.read()
-        if arguments.command == "optimize":
+        source = _read_text(arguments.source)
+        if arguments.command in {"run", "compare"}:
+            input_text = _read_text(arguments.input_file) if arguments.input_file is not None else (arguments.input or "")
+            if arguments.command == "compare":
+                comparison = compare_runs(source, input_text, limits=limits)
+                if not comparison.compilation.succeeded:
+                    raise CompilerError(comparison.compilation.diagnostics[0])
+                print(json.dumps(comparison.to_dict(), indent=2, allow_nan=False)
+                      if arguments.format == "json" else format_comparison(comparison))
+                return (0 if comparison.outcome is ComparisonOutcome.EQUIVALENT else
+                        3 if comparison.outcome is ComparisonOutcome.INCONCLUSIVE else 1)
+            report = run_source(source, input_text, optimized=not arguments.original, limits=limits)
+            if not report.compilation.succeeded:
+                raise CompilerError(report.compilation.diagnostics[0])
+            execution = report.execution
+            if arguments.format == "json":
+                print(json.dumps(execution.to_dict(), indent=2, allow_nan=False))
+            else:
+                sys.stdout.write(execution.stdout)
+            for diagnostic in execution.diagnostics:
+                print(diagnostic, file=sys.stderr)
+            return (0 if execution.succeeded else
+                    3 if execution.status in {ExecutionStatus.RESOURCE_LIMIT, ExecutionStatus.CANCELLED} else 1)
+        elif arguments.command == "optimize":
             compilation = compile_optimized(source)
             if not compilation.succeeded:
                 raise CompilerError(compilation.diagnostics[0])

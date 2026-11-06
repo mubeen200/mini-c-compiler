@@ -2,7 +2,7 @@
 
 ## Purpose and completion policy
 
-Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite has 298 passing tests under unittest: the prior 248 tests plus 37 optimizer unit and 13 optimizer integration tests. M1–M3 and M4/M5 structural gates are complete; M4 execution and M5 equivalence gates are deferred to M6; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite has 392 passing tests under unittest: the prior 298 tests plus 31 VM unit, 40 end-to-end, and 23 runner integration tests. M4 execution and M5 equivalence gates pass on the independent VM corpus; M6 MIPS/target validation remains pending; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
 
 Selected runner: `pytest` (not available locally yet). Current tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
 
@@ -106,13 +106,14 @@ For each completed milestone, record date, implementation revision (or file snap
 | M1 lexer and CLI | 44 passed via unittest | 2026-11-06; 34 lexer unit + 10 process-level CLI tests; no failures/skips |
 | M2 parser and CLI | 52 passed via unittest | 2026-11-06; 39 parser unit + 13 CLI tests; no failures/skips |
 | M3 semantics/front end | 67 passed via unittest | 2026-11-06; 49 semantic unit + 18 integration tests; no failures/skips |
-| M4 TAC generation | 56 structural tests passed | 2026-11-06; 44 unit/validator + 12 integration tests; execution gate pending M6 |
-| M5 local optimization | 50 structural/refusal tests passed | 2026-11-06; 37 unit + 13 integration tests; execution equivalence pending M6 |
-| Phase 6; UI; acceptance | Not implemented | No runtime/target/UI tests executed |
+| M4 TAC generation | Structural and VM corpus gates passed | Original TAC matches independent program outcomes/order/error cases |
+| M5 local optimization | Structural and VM corpus gates passed | Original/optimized results match independent expectations and runtime diagnostics |
+| M6 VM checkpoint | 94 new tests passed | 31 unit + 40 end-to-end + 23 integration; complete current suite 392/392 |
+| M6 MIPS target; UI; acceptance | Pending | No real target or UI checks yet |
 
 ## Revision 1 contract regression checklist
 
-Implement these expectations in the corresponding phases. Primitive and complete front-end checks exist; runtime behavior and back-end expectations remain pending:
+Implement these expectations in the corresponding phases. Front-end and VM execution checks exist for these rules; MIPS/target behavior remains pending:
 
 - Widening succeeds; narrowing and boolean/numeric assignment fail. Int/float increment succeeds; char/bool increment fails.
 - Check int32 wrapping, `INT_MIN / -1`, signed remainder, binary32 rounding, signed zero, infinity/NaN behavior, and zero-division diagnostics.
@@ -232,3 +233,39 @@ subprocesses explicitly use source). Separate installed `mini-c optimize` checks
 passed all five formats, independent optimized text/quadruple fixtures, original
 retention/log export, and exact prior-phase diagnostic/exit behavior. Installed
 module imports and `git diff --check` passed. Runtime equivalence remains pending.
+
+### M6 VM validation record — 2026-11-06
+
+Snapshot: uncommitted VM, runner/comparison API and CLI, independent fixtures,
+examples, and runtime tests. Python 3.12.3. Full source suite: 392 passed,
+0 failed/skipped. New tests: 31 VM unit + 40 end-to-end + 23 runner integration
+= 94. Earlier pending M4/M5 VM gates now pass on the documented corpus.
+
+Expected-output cases cover all existing demos, type output/conversions,
+pre/post and compound side effects, captured values, logical short-circuiting,
+arrays and repeated local initialization, loops, recursion and private arrays,
+many arguments, and function returns. Failures check exact source diagnostics,
+prior stdout, and input consumption for zero division/remainder, dynamic bounds,
+malformed/range input, and EOF. Array loads/stores enforce bounds even without
+explicit check instructions. Independent seeded references cover 53 numeric
+input pairs and 35 scalar/array/I/O state-machine programs. These are subcases,
+not extra test-method counts. Shared numeric helpers make independent expected
+outcomes necessary; a matching pair alone is not the only oracle used here.
+
+Safety/control cases cover 1,200 recursive levels without Python recursion,
+frame-memory reclamation, instruction/call/memory/output/input limits,
+cancellation, live print chunks, and inconclusive limited comparisons. Matching
+runtime failures count as equivalent behavior, not completed programs. Resource
+counters differ legitimately after optimization and are excluded from language
+observables. No MIPS execution, pytest result, or UI success is claimed. M6
+remains open until real target generation/assembly/simulator checks pass.
+
+The VM checkpoint wheel built without downloads under
+`/tmp/mini-c-m6-vm-wheels` and was reinstalled into `.venv` with
+`--no-index --no-deps --force-reinstall`. The full installed-package unittest
+run passed all 392 tests, 0 failed/skipped (unit/end-to-end imports installed;
+CLI integration subprocesses explicitly exercise source). Separate installed
+CLI checks passed original/optimized execution of the saved runtime demo, typed
+JSON return, equivalent comparison, and exact runtime diagnostic with retained
+partial stdout. Installed module imports and `git diff --check` passed. No
+MIPS, simulator, pytest, or UI success is implied by this VM checkpoint.

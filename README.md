@@ -4,11 +4,12 @@ Compiler Construction Lab semester project by Mubeen and Ashar. The goal is a
 Mini-C compiler with inspectable lexical, syntax, semantic, TAC, optimization,
 and MIPS outputs, plus a TAC interpreter and dashboard.
 
-**Current status:** M0 core foundation and phases M1–M5 are implemented,
-including typed TAC generation and deterministic local optimization. The
-available suite has 298 passing unittest tests. M4/M5 structural gates pass;
-execution and optimization-equivalence gates remain pending until the VM.
-MIPS, execution, and the dashboard are not implemented yet.
+**Current status:** M0 core foundation, phases M1–M5, and the TAC VM portion
+of M6 are implemented. Programs can execute original or optimized TAC with
+typed I/O, arrays, calls, recursion, and controlled runtime failures. The suite
+has 392 passing unittest tests. M4 execution and M5 equivalence gates pass on
+the documented test corpus. M6 remains incomplete: MIPS generation and real
+simulator validation are next; the dashboard is also pending.
 
 ## Setup and commands
 
@@ -64,7 +65,7 @@ Exit codes: `0` success, `1` lexical diagnostic, `2` file/encoding/usage error.
 Errors go to stderr; failed scanning emits no partial success table or JSON.
 A token stream does not establish syntactic or semantic validity. In particular,
 integer magnitude 2147483648 is temporarily accepted for later semantic handling
-of `-2147483648`. No source execution command is available yet.
+of `-2147483648`. Use `check` or `run` for later stages.
 
 ## Inspect an abstract syntax tree
 
@@ -92,8 +93,8 @@ shows declaration types, array sizes, and function return types.
 Syntax/lexical failures return `1` with a diagnostic on stderr and no partial
 AST output. File/encoding/usage failures return `2`. Parsing validates grammar
 only: undeclared identifiers, wrong types, missing `main`, invalid assignment
-targets, and return-path errors are deferred to semantic analysis. No program
-execution is available. Parser resource guards limit recursive source constructs
+targets, and return-path errors are deferred to semantic analysis. `parse` does not execute the source. Parser resource guards limit recursive
+source constructs
 to 40 and AST depth to 128, reporting a syntax diagnostic on excessive input.
 
 ## Validate semantics and inspect symbols
@@ -130,8 +131,8 @@ exit `2` indicates a file/encoding/usage error. Errors produce no partial succes
 output. `compile_frontend(source)` in `mini_c.pipeline` instead returns structured
 phase results, retaining successful upstream artifacts and stopping on failure.
 A successful check does not execute the source or prove it free of runtime
-errors; dynamic bounds, input validity, and local division-by-zero checks belong
-to later execution phases.
+errors; the VM checks dynamic bounds, input validity, and local division by zero
+when running the program.
 
 ## Generate three-address code
 
@@ -167,7 +168,7 @@ conversion instructions; logical operators use branches for short-circuiting.
 
 The IR validator checks types, labels, calls, frame ownership, reachable return
 paths, and definite temporary assignment. These checks do not replace execution
-tests. Original/optimized VM runs and MIPS comparison remain M6 acceptance work.
+tests. VM comparison is available with `compare`; MIPS comparison remains pending.
 Errors retain the existing exit codes: `1` compiler diagnostic, `2` input/usage
 error. Invalid source produces no partial TAC success artifact.
 
@@ -204,22 +205,78 @@ left intact. Calls, I/O, memory operations, bounds checks, and possible division
 traps are preserved on reachable paths. No array-content or interprocedural
 propagation is attempted. Both input and output IR must pass validation.
 
-Optimization does not execute the program. Original/optimized VM equivalence
-remains an M6 gate, including output, return values, input consumption, and
-runtime failures. Compile diagnostics still return `1` with stderr only;
+Optimization does not execute the program. Use `compare` to check original/optimized behavior for supplied input, including
+output, return values, consumed input, and runtime failures. The VM test corpus
+passes this gate; actual MIPS comparison remains pending. Compile diagnostics still return `1` with stderr only;
 file/encoding/usage errors return `2`. `compile_optimized(source)` provides the
 structured five-phase result for application integration.
 
+## Execute and compare programs
+
+With the package installed:
+
+```bash
+mini-c run examples/runtime_demo.c --input-file examples/runtime_demo.input.txt
+mini-c run examples/runtime_demo.c --input-file examples/runtime_demo.input.txt --original
+mini-c compare examples/runtime_demo.c --input-file examples/runtime_demo.input.txt
+```
+
+Without installation:
+
+```bash
+PYTHONPATH=src python3 -m mini_c run examples/runtime_demo.c --input-file examples/runtime_demo.input.txt
+PYTHONPATH=src python3 -m mini_c compare examples/runtime_demo.c --input-file examples/runtime_demo.input.txt
+PYTHONPATH=src python3 -m unittest tests.unit.test_tac_vm tests.e2e.test_execution tests.integration.test_runner_cli -v
+```
+
+The demo prints `120`, `24`, `6`, and `150`, one per line, and returns 150.
+`run` uses optimized TAC by default; `--original` skips optimization. Text
+output contains program stdout only. `--format json` reports status, typed main
+return value, stdout, consumed input lines, step/depth/memory counters, and
+diagnostics. Normal completion exits the CLI with 0 even if main returns a
+nonzero value; inspect JSON for the program return value.
+
+Runtime input is buffered, one signed decimal integer per line. Use `--input 5`
+for one value or `--input-file path` for multiple lines. `--input-file -` reads
+runtime data from stdin when source is a file; source `-` reads source from
+stdin and requires runtime input through another option. Both cannot use stdin
+at once. No interactive prompt is issued. Floats print nine significant digits
+with a decimal/exponent marker, booleans print true/false, and every print adds a
+newline. Special floats print inf/-inf/nan; character printing preserves ASCII.
+
+On runtime failure, earlier stdout is retained and diagnostics go to stderr.
+JSON remains a structured failed execution result and also retains that stdout.
+Compile failure produces stderr only and never starts execution. Exit codes:
+0 normal completion; 1 compiler/runtime failure; 2 input/usage error; 3 resource
+limit or cancellation. Run JSON status distinguishes completed, runtime_error,
+resource_limit, and cancelled.
+
+`compare` starts both versions with fresh globals/frames and identical input.
+It compares stdout, typed return values, input consumption, and full runtime
+diagnostics; execution counters are excluded. Matching runtime failures are
+reported as equivalent behavior, not completed programs. A resource-limited run
+is inconclusive. Comparison exits 0 for equivalent, 1 for different/compile
+failure, 2 for input/usage error, and 3 for inconclusive. Use `--format json` for
+both execution records. Independent expected outputs remain part of the tests.
+
+Resource options are `--max-steps` (100000), `--max-call-depth` (256),
+`--max-memory-words` (262144), `--max-output-chars` (1000000), and
+`--max-input-line-length` (4096). Output limit zero is allowed for silent runs.
+VM storage accounting uses four-byte logical slots, including temporaries and
+incoming arguments; it is not a Python heap limit. Compilation, validation, and
+buffered source/input text are outside those execution budgets. The API also
+supports cooperative cancellation and live stdout callbacks for later UI use.
+
 ## Repository guide
 
-- `src/mini_c/`: shared foundation, front end, TAC lowering/validation, local optimizer, and reserved execution/UI modules.
+- `src/mini_c/`: shared foundation, front end, TAC lowering/validation, local optimizer, TAC VM, runner APIs, and reserved MIPS/UI modules.
 - `tests/unit/`: executable contract/regression tests.
 - `tests/integration/`: CLI checks; `tests/fixtures/`: source/expected artifacts.
-- `tests/e2e/`: reserved for full compilation/execution tests.
+- `tests/e2e/`: independently expected source execution and optimization-equivalence tests.
 - `docs/grammar.md`: explicit syntax and precedence.
 - `docs/language_rules.md`: accepted language semantics.
 - `docs/architecture.md`: module, storage, and TAC contracts.
-- `examples/*_demo.c`: token, parser, semantic, TAC, and optimization demonstrations; not executable yet.
+- `examples/*_demo.c`: token, parser, semantic, TAC, optimizer, and execution demos; runtime input varies by example.
 
 Use `SPECIFICATIONS.md` for scope, `plan.md` for milestone status, and
 `TEST_PLAN.md` for validation gates. Local Codex sessions also use ignored `mubeen.md` for personal context; it is
