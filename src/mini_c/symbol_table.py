@@ -82,6 +82,11 @@ class SymbolTable:
     def current_scope(self) -> Scope:
         return self.scopes[self.current_scope_id]
 
+    @property
+    def symbols(self) -> tuple[Symbol, ...]:
+        """Read-only declaration sequence for the back-end handoff."""
+        return tuple(self._symbols)
+
     def enter_scope(self, kind: ScopeKind = ScopeKind.BLOCK) -> Scope:
         parent = self.current_scope
         if kind is ScopeKind.GLOBAL:

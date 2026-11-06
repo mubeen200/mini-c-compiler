@@ -15,11 +15,12 @@ Build **Mini C Compiler with Complete Compilation Phases** for the Compiler Cons
 - [x] M1: Complete lexical analysis and its test gate.
 - [x] M2: Complete syntax analysis and its test gate.
 - [x] M3: Complete semantic analysis and front-end integration.
-- [ ] M4–M6: Complete back-end phases and execution.
+- [x] M4: Implement TAC generation and pass structural checks; execution validation deferred to M6.
+- [ ] M5–M6: Complete optimization, target generation, and execution.
 - [ ] M7: Integrate dashboard and demonstration workflow.
 - [ ] M8: Complete acceptance testing and handover.
 
-The M0 core foundation and complete M1–M3 front end are implemented, with 192 passing tests (125 earlier tests plus 49 semantic unit and 18 front-end/CLI integration tests). Later phase modules remain descriptive placeholders. The available suite passes via unittest; pytest installation and simulator environment checks remain outstanding. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
+The M0 core foundation, complete M1–M3 front end, and M4 TAC lowering are implemented, with 248 passing tests (192 earlier tests plus 44 TAC unit/validator and 12 TAC integration tests). M4 execution-dependent checks remain pending until M6. Later phase modules remain descriptive placeholders. The available suite passes via unittest; pytest installation and simulator environment checks remain outstanding. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
 
 ## Responsibilities and proposed organization
 
@@ -93,11 +94,11 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## M4 — Intermediate code generation
 
-- [ ] Lower validated ASTs to typed TAC with deterministic temporaries, labels, and quadruples.
-- [ ] Implement branches, loops, short-circuit logic if approved, calls, returns, arrays, and built-ins.
-- [ ] Preserve prefix/postfix values and compound assignment effects; evaluate array destinations once where required by the approved semantics.
-- [ ] Establish calling and storage conventions shared by the VM and MIPS generator.
-- [ ] Pass structural TAC tests; mark execution-dependent cases pending until M6.
+- [x] Lower validated ASTs to typed TAC with deterministic temporaries, labels, and quadruples.
+- [x] Implement branches, loops, approved short-circuit logic, calls, returns, arrays, and built-ins.
+- [x] Preserve prefix/postfix values and compound assignment effects; evaluate array destinations once where required by the approved semantics.
+- [x] Establish calling and storage conventions shared by the VM and MIPS generator.
+- [x] Pass structural TAC tests; mark execution-dependent cases pending until M6.
 
 ## M5 — Optimization
 
@@ -134,7 +135,7 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## Next action and work log
 
-**Next:** implement M4 AST-to-TAC lowering using the validated annotated AST, symbol table, global values, and existing typed TAC schema. Preserve evaluation order, explicit widening, array checks, calls, and pre/post/compound side effects; add structural TAC tests before execution is available. M0 core deliverables are ready; pytest installation and simulator version/settings verification remain open environment tasks, independently of front-end development. Mubeen delegated the missing choices; no further approval round is needed for revision 1. The specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
+**Next:** implement M5 deterministic local TAC optimization with safe constant folding/propagation, algebraic simplification, and dead/redundant code elimination. Respect short-circuit CFG merges, calls, memory writes, numeric rules, and trapping operations. Preserve original TAC and report changes; defer final execution equivalence to M6. M0 core deliverables are ready; pytest installation and simulator version/settings verification remain open environment tasks, independently of front-end development. Mubeen delegated the missing choices; no further approval round is needed for revision 1. The specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
 
 | Work item | Status | Evidence / next step |
 | --- | --- | --- |
@@ -144,7 +145,8 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 | M0 environment | Pending | pytest install could not obtain package; MARS/QtSPIM versions/settings not verified |
 | M1 lexer | Complete | 34 lexer unit + 10 CLI integration tests pass, plus all 29 foundation tests |
 | M2 parser | Complete | 39 parser unit + 13 parser CLI tests pass; M2 suite 125/125 |
-| M3 semantics/front end | Complete | 49 semantic unit + 18 integration tests pass; current full suite 192/192 |
+| M3 semantics/front end | Complete | 49 semantic unit + 18 integration tests pass; M3 suite 192/192 |
+| M4 TAC generation | Structural gate passed | 44 TAC unit/validator + 12 integration tests; current full suite 248/248; execution gate pending M6 |
 
 ### Foundation evidence — 2026-11-06
 
@@ -184,3 +186,13 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 - Front-end integration tests verify stopping at failures, preserving unannotated syntax snapshots, repeatable runs, all demo programs, and JSON exports near parser depth limits. No runtime execution is claimed.
 - Built updated wheel under `/tmp/mini-c-m3-wheels`; installation verification is recorded in `TEST_PLAN.md`.
 - pytest and simulator environment tasks remain open. `SPECIFICATIONS.md` and `AGENTS.md` are unchanged by M3.
+
+### M4 evidence — 2026-11-06
+
+- Snapshot: current TAC schema/lowerer/validator/formatters, phase-4 pipeline/CLI, saved expected TAC artifacts, and tests; not yet committed. Python 3.12.3.
+- `PYTHONPATH=src python3 -m unittest tests.unit.test_icg_tac tests.integration.test_tac_cli -q`: 56 passed (44 unit/validator, 12 integration).
+- `PYTHONPATH=src python3 -m unittest discover -s tests -q`: 248 passed, 0 failed/skipped.
+- Includes data-dependency/order assertions for pre/post and compound operators, captured binary/argument values, array-index single evaluation/check placement, explicit widening, branch/loop/call structure, recursion/frame metadata, typed globals, minimum integer, and source mappings.
+- Validator mutation tests reject unresolved/duplicate labels, type mismatches, unknown/foreign storage, argument protocol errors, missing initializers, and path-dependent temporary use before definition.
+- Independent saved text/quadruple fixtures and all CLI failure boundaries pass. Execution values, VM safety checks, and original/optimized equivalence are explicitly pending M6; no execution results are inferred from structural tests.
+- Built wheel under `/tmp/mini-c-m4-wheels`; installed checks are recorded in `TEST_PLAN.md`. pytest and simulator setup remain open. No specification feature changes in M4.

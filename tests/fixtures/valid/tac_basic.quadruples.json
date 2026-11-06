@@ -1,0 +1,9 @@
+[
+  {"section":"s0","index":0,"operator":"move","arg1":{"kind":"constant","value":3,"data_type":"int"},"arg2":null,"result":{"kind":"symbol","value":"s1","data_type":"int"}},
+  {"section":"s0","index":1,"operator":"move","arg1":{"kind":"symbol","value":"s1","data_type":"int"},"arg2":null,"result":{"kind":"temporary","value":"t0","data_type":"int"}},
+  {"section":"s0","index":2,"operator":"+","arg1":{"kind":"temporary","value":"t0","data_type":"int"},"arg2":{"kind":"constant","value":1,"data_type":"int"},"result":{"kind":"temporary","value":"t1","data_type":"int"}},
+  {"section":"s0","index":3,"operator":"move","arg1":{"kind":"temporary","value":"t1","data_type":"int"},"arg2":null,"result":{"kind":"symbol","value":"s1","data_type":"int"}},
+  {"section":"s0","index":4,"operator":"move","arg1":{"kind":"temporary","value":"t0","data_type":"int"},"arg2":null,"result":{"kind":"symbol","value":"s2","data_type":"int"}},
+  {"section":"s0","index":5,"operator":"move","arg1":{"kind":"symbol","value":"s2","data_type":"int"},"arg2":null,"result":{"kind":"temporary","value":"t2","data_type":"int"}},
+  {"section":"s0","index":6,"operator":"return","arg1":{"kind":"temporary","value":"t2","data_type":"int"},"arg2":null,"result":null}
+]

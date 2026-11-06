@@ -1,0 +1,10 @@
+globals:
+
+function main [s0](): int
+  0000: s1(i) = 3
+  0001: t0 = s1(i)
+  0002: t1 = t0 + 1
+  0003: s1(i) = t1
+  0004: s2(x) = t0
+  0005: t2 = s2(x)
+  0006: return t2

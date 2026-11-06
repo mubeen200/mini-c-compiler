@@ -2,7 +2,7 @@
 
 ## Purpose and completion policy
 
-Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite has 192 passing tests under unittest: the prior 125 foundation/lexer/parser tests plus 49 semantic unit and 18 front-end integration tests. M1–M3 are complete; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite has 248 passing tests under unittest: the prior 192 tests plus 44 TAC unit/validator and 12 TAC integration tests. M1–M3 and the M4 structural gate are complete; M4 execution checks are deferred to M6; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
 
 Selected runner: `pytest` (not available locally yet). Current tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
 
@@ -53,7 +53,7 @@ Every phase needs positive, negative, boundary, and integration cases. There is 
 
 ## Phase 4: TAC generation — M4, execution completed in M6
 
-- Inspect quadruples for unique definitions, resolvable labels, valid operands/types, argument order, calls, returns, arrays, and nested branch/loop control flow.
+- Inspect quadruples for unique temporary identities, definite assignment on every reachable path, resolvable labels, typed operands, argument order, calls, returns, arrays, and nested control flow. Logical merge temporaries may have multiple branch-local definitions; this TAC is not SSA.
 - Verify `i = 3; x = i++;` ends with `x == 3`, `i == 4`; `i = 3; x = ++i;` ends with both equal to `4`. Add decrement equivalents and use inside larger expressions.
 - Test compound assignments on scalars and indexed elements. For `a[i++] += f()`, assert approved evaluation order and that the index and function execute only once.
 - Test logical operators with side effects and division-by-zero RHS expressions to verify approved short-circuit behavior.
@@ -106,7 +106,8 @@ For each completed milestone, record date, implementation revision (or file snap
 | M1 lexer and CLI | 44 passed via unittest | 2026-11-06; 34 lexer unit + 10 process-level CLI tests; no failures/skips |
 | M2 parser and CLI | 52 passed via unittest | 2026-11-06; 39 parser unit + 13 CLI tests; no failures/skips |
 | M3 semantics/front end | 67 passed via unittest | 2026-11-06; 49 semantic unit + 18 integration tests; no failures/skips |
-| Phases 4–6; UI; acceptance | Not implemented | No back-end tests executed |
+| M4 TAC generation | 56 structural tests passed | 2026-11-06; 44 unit/validator + 12 integration tests; execution gate pending M6 |
+| Phases 5–6; UI; acceptance | Not implemented | No optimizer/runtime/target tests executed |
 
 ## Revision 1 contract regression checklist
 
@@ -178,3 +179,28 @@ explicitly used the source tree. Separate installed `mini-c check` smoke tests
 passed table/tree/JSON exports, saved symbol/global-value expectations, and the
 exact semantic diagnostic/exit status. Confirmed installed module imports and
 `git diff --check` passed. No pytest or simulator result is claimed.
+
+### M4 validation record — 2026-11-06
+
+Snapshot: uncommitted M4 lowering, TAC schema/validation/export, pipeline/CLI,
+examples, and fixtures. Python 3.12.3. Full unittest run: 248 passed,
+0 failed/skipped. New phase tests: 44 unit/validator + 12 integration = 56.
+Saved TAC text and typed quadruple expectations were authored independently.
+Tests check captured values and exact dependency order, generated CFG structure,
+types/conversions, frame/argument metadata, side-effect/trap preservation, source
+spans, and malformed-IR rejection, without implementing a test-only executor.
+All 192 earlier tests remain passing.
+
+Execution obligations remain open: actual pre/post/compound results, runtime
+bounds/arithmetic errors, loops/calls/recursion, and original/optimized VM
+comparison must pass M6. No M4 runtime gate, pytest result, or simulator success
+is claimed. Optimizer tests must account for branch-defined merge temporaries.
+
+The updated M4 wheel built without downloads and was reinstalled into `.venv`
+with `--no-index --no-deps --force-reinstall`. The full unittest suite passed
+again: 248 tests, 0 failures/skips (unit imports from installed package; CLI
+integration subprocesses explicitly use source). Separate installed `mini-c tac`
+checks passed text, JSON, and quadruple-table output, independent saved
+artifacts, semantic-error propagation, and exit status. Confirmed installed
+module imports. `git diff --check` passed; execution/pytest/simulator gates
+remain unclaimed.

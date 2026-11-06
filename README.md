@@ -4,11 +4,12 @@ Compiler Construction Lab semester project by Mubeen and Ashar. The goal is a
 Mini-C compiler with inspectable lexical, syntax, semantic, TAC, optimization,
 and MIPS outputs, plus a TAC interpreter and dashboard.
 
-**Current status:** M0 core foundation and the complete front end (M1 lexer,
-M2 parser, M3 semantic analyzer) are implemented. The CLI exports token tables,
-AST JSON/trees, annotated ASTs, and scoped symbol tables with source-positioned
-diagnostics. TAC generation, optimization, MIPS, execution, and the dashboard
-remain pending. The available suite has 192 passing unittest tests.
+**Current status:** M0 core foundation, the complete M1–M3 front end, and M4
+TAC generation are implemented. The CLI exports tokens, ASTs, symbol tables,
+and typed TAC text/quadruples/JSON. The available suite has 248 passing unittest
+tests. M4 structural checks pass; execution-based correctness checks remain
+pending until the VM. Optimization, MIPS, execution, and the dashboard are
+not implemented yet.
 
 ## Setup and commands
 
@@ -133,16 +134,54 @@ A successful check does not execute the source or prove it free of runtime
 errors; dynamic bounds, input validity, and local division-by-zero checks belong
 to later execution phases.
 
+## Generate three-address code
+
+With the package installed:
+
+```bash
+mini-c tac examples/tac_demo.c
+mini-c tac examples/tac_demo.c --format quadruples
+mini-c tac examples/tac_demo.c --format json
+```
+
+Without installation:
+
+```bash
+PYTHONPATH=src python3 -m mini_c tac examples/tac_demo.c
+PYTHONPATH=src python3 -m unittest tests.unit.test_icg_tac tests.integration.test_tac_cli -v
+```
+
+`tac` defaults to a numbered text listing. JSON contains a self-contained typed
+`program` and a `quadruples` table. Program metadata includes symbols, entry
+point, parameters, function locals, global initialization, and source spans.
+Quadruple indices match text listing indices; sections identify globals or the
+function ID. Use `tac -` for source on stdin, or redirect stdout to save output.
+This command generates code only; it does not run input/print instructions.
+
+Variable reads use captured temporaries to preserve evaluation order. Array
+locations capture/check indices before evaluating assignment RHS expressions.
+Loads/stores also require engine-side bounds checks. Compound assignment loads
+the destination after the RHS; prefix/postfix operators yield updated/original
+captured values. Calls evaluate all arguments before a contiguous argument
+sequence, allowing nested calls and recursion. Widening uses explicit typed
+conversion instructions; logical operators use branches for short-circuiting.
+
+The IR validator checks types, labels, calls, frame ownership, reachable return
+paths, and definite temporary assignment. These checks do not replace execution
+tests. Original/optimized VM runs and MIPS comparison remain M6 acceptance work.
+Errors retain the existing exit codes: `1` compiler diagnostic, `2` input/usage
+error. Invalid source produces no partial TAC success artifact.
+
 ## Repository guide
 
-- `src/mini_c/`: shared foundation, implemented front end, and reserved back-end modules.
+- `src/mini_c/`: shared foundation, front end, TAC lowering/validation, and reserved later-phase modules.
 - `tests/unit/`: executable contract/regression tests.
 - `tests/integration/`: CLI checks; `tests/fixtures/`: source/expected artifacts.
 - `tests/e2e/`: reserved for full compilation/execution tests.
 - `docs/grammar.md`: explicit syntax and precedence.
 - `docs/language_rules.md`: accepted language semantics.
 - `docs/architecture.md`: module, storage, and TAC contracts.
-- `examples/lexer_demo.c`, `examples/parser_demo.c`, `examples/semantic_demo.c`: front-end demonstrations; not executable yet.
+- `examples/*_demo.c`: token, parser, semantic, and TAC demonstrations; not executable yet.
 
 Use `SPECIFICATIONS.md` for scope, `plan.md` for milestone status, and
 `TEST_PLAN.md` for validation gates. Local Codex sessions also use ignored `mubeen.md` for personal context; it is

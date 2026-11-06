@@ -1,12 +1,12 @@
 # Test Map and Current Evidence
 
-## Executable front-end suites
+## Executable front-end and TAC suites
 
 Run `PYTHONPATH=src python3 -m unittest discover -s tests -v` from the root.
 The same `unittest.TestCase` tests are compatible with `python -m pytest` once
 the development dependency is installed. No separate reduced fallback suite
-is used. Current suite: 192 tests (the prior 125 foundation/lexer/parser tests,
-49 semantic unit tests, and 18 front-end/CLI integration tests),
+is used. Current suite: 248 tests (the prior 192 tests plus 44 TAC unit/validator
+and 12 TAC pipeline/CLI tests),
 including conversion matrices, invalid declarations, numeric sign combinations,
 operand errors, scanner boundary cases, and process-level diagnostic checks.
 
@@ -25,8 +25,10 @@ export behavior near resource limits. `unit/test_semantic.py` covers scoped
 AST validation and annotations, complete scalar conversion/operator matrices,
 constant globals, calls/returns, l-values, arrays, and rejection rules.
 `integration/test_frontend.py` checks failure boundaries, retained upstream
-artifacts, CLI exports, independent fixtures, and repeated runs. Back-end
-execution and UI behavior remain pending.
+artifacts, CLI exports, independent fixtures, and repeated runs. `unit/test_icg_tac.py` asserts lowering order, typed instructions, CFG/frame
+structure, and validator rejection of malformed IR. `integration/test_tac_cli.py`
+checks independent TAC/quadruple fixtures and phase-4 CLI/pipeline boundaries.
+Program execution, optimization, MIPS, and UI behavior remain pending.
 
 ## Feature-to-suite map
 
@@ -39,20 +41,20 @@ Detailed scenarios and acceptance gates live in `TEST_PLAN.md`.
 | Identifiers, comments, directives, positions | lexer | Scanner and source-position tests pass |
 | All operators and longest match | lexer, parser | Scanning, maximal munch, precedence, and operator tree-shape tests pass |
 | Precedence, associativity, nearest else | parser | Parser structure/binding tests pass |
-| Globals, scalars, fixed 1D arrays | semantic, TAC, VM, MIPS | Declaration, storage, type, and static bounds checks pass; lowering/runtime pending |
+| Globals, scalars, fixed 1D arrays | semantic, TAC, VM, MIPS | Declaration, storage, type, and static bounds checks pass; TAC structure validated; execution pending |
 | Scopes, shadowing, duplicates, reserved names | semantic | Scoped traversal, shadowing, duplicates, reserved names, and lifetime tests pass |
-| Assignment, compound assignment, pre/post effects | semantic, TAC, VM, optimizer, MIPS | Type/l-value annotations tested; lowering/execution pending |
-| If/else-if/else, while, for, return | parser, semantic, TAC, VM, MIPS | Grammar, return coverage, and type checks pass; execution pending |
-| Signatures, forward calls, recursion, main | semantic, VM, MIPS | Signatures, forward/recursive calls, arguments, returns, and main checked; runtime pending |
+| Assignment, compound assignment, pre/post effects | semantic, TAC, VM, optimizer, MIPS | Annotations and TAC dependency/order tests pass; execution pending |
+| If/else-if/else, while, for, return | parser, semantic, TAC, VM, MIPS | Grammar, return coverage, types, and TAC CFG pass; execution pending |
+| Signatures, forward calls, recursion, main | semantic, VM, MIPS | Front-end and TAC call/frame contracts pass; recursion execution pending |
 | Widening, l-values, return-path checks | semantic | Complete conversion matrices and AST l-value/return-path checks pass |
 | Input/output, invalid input, EOF | VM, MIPS, end-to-end | Pending |
-| Zero initialization and bounds checks | semantic, TAC, VM, MIPS | Static bounds, limits, and default global values tested; initialization/dynamic bounds execution pending |
+| Zero initialization and bounds checks | semantic, TAC, VM, MIPS | Static bounds, limits, initialization/check placement tested; dynamic execution pending |
 | Folding, propagation, algebra, dead code | optimizer, integration | Pending |
 | Frame layout, register pressure, float operations | MIPS, simulator | Pending |
 | All artifact tables, AST, logs, assembly | phase exports, integration, UI | Foundation exports tested; full artifacts pending |
 | Excluded syntax and invalid source diagnostics | lexer, parser, semantic | All front-end rejection phases and diagnostic fixtures pass |
 | Runtime safety and execution limits | VM, MIPS, UI | Pending |
-| Phase transitions and original/optimized equivalence | integration, end-to-end | Front-end success/failure transitions pass; TAC equivalence pending |
+| Phase transitions and original/optimized equivalence | integration, end-to-end | Phases 1–4 transitions pass; execution equivalence pending |
 | Dashboard loading, views, exports, stale state | UI | Pending |
 
 Keep valid/invalid fixtures minimal and name them after the behavior they prove.
@@ -60,3 +62,8 @@ Add expected results independent of the compiler implementation. Simulator
 fixtures must record input, expected output, simulator version/settings, and
 whether float comparison uses numeric tolerance. Do not classify a skipped
 simulator or unavailable dependency as a passing check.
+
+TAC tests are structural; they do not establish runtime values. VM execution
+obligations remain in `TEST_PLAN.md` for M6. Logical merge temporaries are
+mutable branch results, so verifier tests use definite assignment rather than
+assuming SSA.

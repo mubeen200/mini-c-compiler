@@ -6,6 +6,8 @@ from mini_c.compiler_types import CompilerError, Diagnostic, Phase, PhaseResult
 from mini_c.lexer import token_rows, tokenize
 from mini_c.parser import parse_tokens
 from mini_c.semantic import SemanticResult, analyze
+from mini_c.icg_tac import generate_tac
+from mini_c.tac import TACProgram
 
 
 @dataclass(frozen=True)
@@ -42,3 +44,28 @@ def compile_frontend(source: str) -> FrontEndResult:
     except CompilerError as error:
         phases.append(PhaseResult(error.diagnostic.phase, diagnostics=(error.diagnostic,)))
         return FrontEndResult(tuple(phases))
+
+
+@dataclass(frozen=True)
+class TACCompilationResult(FrontEndResult):
+    tac_program: TACProgram | None = None
+
+    @property
+    def succeeded(self) -> bool:
+        return self.tac_program is not None
+
+
+def compile_to_tac(source: str) -> TACCompilationResult:
+    """Compile through phase 4; no optimization, target generation, or execution."""
+    front = compile_frontend(source)
+    if not front.succeeded:
+        return TACCompilationResult(front.phases)
+    try:
+        program = generate_tac(front.semantic_result)
+        phase = PhaseResult(Phase.INTERMEDIATE, {
+            "program": program.to_dict(), "quadruples": program.to_quadruples(),
+        })
+        return TACCompilationResult(front.phases + (phase,), front.semantic_result, program)
+    except CompilerError as error:
+        phase = PhaseResult(Phase.INTERMEDIATE, diagnostics=(error.diagnostic,))
+        return TACCompilationResult(front.phases + (phase,), front.semantic_result)

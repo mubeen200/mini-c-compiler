@@ -10,13 +10,14 @@ from mini_c.ast_nodes import format_tree
 from mini_c.compiler_types import CompilerError
 from mini_c.lexer import format_token_table, token_rows, tokenize
 from mini_c.parser import parse_tokens
-from mini_c.pipeline import compile_frontend
+from mini_c.pipeline import compile_frontend, compile_to_tac
 from mini_c.semantic import format_symbol_table
+from mini_c.tac_format import format_quadruples, format_tac
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Mini-C front-end inspection; code generation and execution are not yet available."
+        description="Mini-C front end and TAC inspection; optimization and execution are not yet available."
     )
     parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command")
@@ -24,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
         ("lex", "Inspect a Mini-C source token stream", ("table", "json")),
         ("parse", "Inspect a Mini-C abstract syntax tree", ("tree", "json")),
         ("check", "Validate semantics and inspect annotated AST/symbols", ("table", "json", "tree")),
+        ("tac", "Generate typed three-address code", ("text", "json", "quadruples")),
     ):
         command_parser = subparsers.add_parser(command, help=description)
         command_parser.add_argument("source", help="UTF-8 source file, or - to read stdin")
@@ -40,7 +42,19 @@ def main(argv: list[str] | None = None) -> int:
         else:
             with Path(arguments.source).open(encoding="utf-8", newline="") as stream:
                 source = stream.read()
-        if arguments.command == "check":
+        if arguments.command == "tac":
+            compilation = compile_to_tac(source)
+            if not compilation.succeeded:
+                raise CompilerError(compilation.diagnostics[0])
+            program = compilation.tac_program
+            if arguments.format == "json":
+                output = json.dumps({"program": program.to_dict(), "quadruples": program.to_quadruples()},
+                                    indent=2, allow_nan=False)
+            elif arguments.format == "quadruples":
+                output = format_quadruples(program)
+            else:
+                output = format_tac(program)
+        elif arguments.command == "check":
             front = compile_frontend(source)
             if not front.succeeded:
                 raise CompilerError(front.diagnostics[0])

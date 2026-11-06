@@ -12,7 +12,7 @@ Planned pipeline: source → lexer → parser → semantic analysis → TAC lowe
 optimization → MIPS. Original and optimized TAC both feed the VM for equivalence
 testing. The pipeline retains completed upstream artifacts and stops downstream
 work after any failure. Runtime is an execution stage, not a seventh compilation
-phase. All three front-end phases are implemented. `compile_frontend` orchestrates them and preserves upstream artifacts; back-end phases remain descriptive placeholders. CLI `lex`/`parse` stop at their respective phases, while `check` uses the complete front end.
+phase. All three front-end phases are implemented. `compile_frontend` orchestrates them and preserves upstream artifacts; TAC lowering/validation is implemented; optimization, MIPS, and execution remain placeholders. CLI `lex`/`parse` stop at their respective phases, while `check` uses the complete front end and `tac` continues through phase 4.
 
 AST source spans are start-inclusive/end-exclusive and one-based. Characters
 are represented by ASCII integer codes with `DataType.CHAR`, never Python
@@ -45,8 +45,9 @@ Operands distinguish constants, source symbols (`sN`), temporaries (`tN`), label
 (`LN`), and function IDs. Value operands carry types; control labels/function
 references do not. Explicit `convert` operations express permitted widening.
 Logical short-circuiting lowers to branches, rather than eager logical TAC ops.
-Instruction construction validates field shape; full type/control-flow/liveness
-validation is the lowering milestone's responsibility.
+Instruction construction validates field shape. `tac_validation.py` checks
+types, labels, calls, frame ownership, and definite temporary assignment on
+reachable control-flow paths. Liveness-based elimination belongs to M5.
 
 | Operation | arg1 | arg2 | result |
 | --- | --- | --- | --- |
@@ -54,6 +55,7 @@ validation is the lowering milestone's responsibility.
 | move/negate/not/convert | source value | — | destination |
 | label/jump | — | — | label |
 | branch_false | condition | — | label |
+| bounds_check | array symbol | captured index | — |
 | array_load | array symbol | index | destination |
 | array_store | index | value | array symbol |
 | zero_array | constant length | — | array symbol |
@@ -174,3 +176,74 @@ Arrays and omitted locals are zero-initialized by the later execution engines.
 Global constant division/remainder by zero is a semantic error. Local constant
 traps remain runtime errors; pure constant array indices are rejected when out
 of bounds, while dynamic indices require checks in both execution engines.
+
+## M4 lowering, validation, and execution contract
+
+`generate_tac(SemanticResult)` accepts resolved, annotated input only and returns
+a validated `TACProgram` without mutating the semantic artifacts.
+`compile_to_tac(source)` retains prior phase results, stops before lowering on
+front-end errors, and exposes `tac_program` only on success. `mini-c tac` exports
+text, typed JSON, or a quadruple table; it does not execute instructions.
+
+`TACProgram` includes frozen symbol records, global initializers, functions, and
+the entry function ID. Each function lists parameter and local symbol IDs; all
+non-global storage belongs to exactly one function. The VM/MIPS implementation
+must allocate fresh locals and temporaries for each activation, including
+recursive invocations. Temporaries and labels are numbered deterministically
+across the program. Source-variable names never serve as internal storage IDs.
+Global scalar/array initialization runs once, before main. Parameters load from
+zero-based incoming positions; local declarations initialize where they execute,
+so declarations inside loop bodies reinitialize on each visit. Return values
+use the declared type. Main fallthrough returns zero; void fallthrough returns
+without a value. Unreachable original instructions are retained for M5.
+
+Every scalar read emits a capture move, and every array read emits a load into
+a temporary. An expression therefore yields a constant or captured temporary,
+never a live mutable symbol. Assignment expression values and prefix results
+remain stable across later side effects. Array destinations capture an index
+once and emit `bounds_check` before the RHS, validating location resolution;
+loads/stores also require bounds checks in both execution engines. Compound
+assignment performs its current-destination load after all RHS effects.
+
+Short-circuit expressions branch around RHS instructions and produce a bool.
+Their merge temporary intentionally has branch-local definitions: TAC is not
+SSA. Temporary identities are unique across functions, but a logical merge can
+assign the same temporary more than once. A forward intersection analysis proves
+that every reachable temporary read has a preceding definition on every path.
+It does not prove program outputs correct or remove the need for VM tests.
+
+Arguments are evaluated/captured and widened left to right; only then are the
+outer call's argument instructions emitted contiguously. The next call consumes
+that sequence in parameter order. Nested calls complete before outer argument
+emission. Engine call frames must isolate incoming arguments, local storage,
+temporaries, and return continuation. Built-ins lower to input/print opcodes.
+Void calls have no result; non-void calls keep a typed result even when unused.
+
+The optimizer must preserve calls, input, printing, bounds/division traps, and
+their ordering; it cannot assume every temporary has a single definition. Keep
+parameter headers and frame metadata consistent. Every transformed program must
+pass `validate_tac`; structural validation alone is not equivalence validation.
+Original/optimized execution and target comparison remain deferred to M6.
+
+### Target calling convention selected for M6
+
+The MIPS emitter will pass every scalar argument in a four-byte stack slot,
+including float bit patterns, in parameter order. The caller reserves an
+argument area rounded up to eight bytes, stores argument i at `4*i($sp)`, calls,
+and reclaims that area after return. The entry wrapper must align the initial
+stack; all subsequent call boundaries preserve eight-byte alignment.
+
+The callee saves old `$fp` and `$ra` in an eight-byte header, sets `$fp` to that
+header, and reserves an aligned local area below it. Incoming argument i is at
+`8+4*i($fp)`; parameter TAC instructions copy it into the activation's logical
+symbol storage. Local/parameter symbols retain their logical offsets within
+that local area; arrays use ascending element addresses. Temporary spill slots
+follow declared storage. All live values have frame storage across calls;
+`$t0`–`$t9` are caller-saved scratch registers. Integer/char/bool results use
+`$v0`; float results use `$f0`. Epilogues restore the saved frame and return
+address. Delay slots will use explicit no-ops for simulator compatibility.
+
+The VM mirrors parameter order, fresh activation storage, and typed return
+values, without implementing physical registers. This is a documented target
+plan, not an assembled or tested MIPS implementation; M6 must validate it with
+recursion, float calls, local arrays, and register-pressure tests.

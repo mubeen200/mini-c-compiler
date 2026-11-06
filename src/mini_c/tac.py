@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from mini_c.compiler_types import DataType, SourceSpan, to_data
+from mini_c.symbol_table import Symbol
 
 
 class OperandKind(StrEnum):
@@ -63,6 +64,7 @@ class TACOp(StrEnum):
     BRANCH_FALSE = "branch_false"
     ARRAY_LOAD = "array_load"
     ARRAY_STORE = "array_store"
+    BOUNDS_CHECK = "bounds_check"
     ZERO_ARRAY = "zero_array"
     ARGUMENT = "argument"
     PARAMETER = "parameter"
@@ -83,6 +85,7 @@ _SHAPES = {
     TACOp.BRANCH_FALSE: (True, False, True),
     TACOp.ARRAY_LOAD: (True, True, True),
     TACOp.ARRAY_STORE: (True, True, True),
+    TACOp.BOUNDS_CHECK: (True, True, False),
     TACOp.ZERO_ARRAY: (True, False, True),
     TACOp.ARGUMENT: (True, False, False),
     TACOp.PARAMETER: (True, False, True),
@@ -130,9 +133,24 @@ class TACFunction:
     return_type: DataType
     parameter_ids: tuple[str, ...]
     instructions: tuple[TACInstruction, ...]
+    local_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class TACProgram:
     functions: tuple[TACFunction, ...]
     global_initializers: tuple[TACInstruction, ...] = ()
+    symbols: tuple[Symbol, ...] = ()
+    entry_point: str | None = None
+
+    def to_dict(self) -> dict:
+        return to_data(self)
+
+    def to_quadruples(self) -> list[dict]:
+        rows = []
+        sections = [("globals", self.global_initializers)]
+        sections.extend((function.symbol_id, function.instructions) for function in self.functions)
+        for section, instructions in sections:
+            for instruction in instructions:
+                rows.append({"section": section, **instruction.to_quadruple(len(rows))})
+        return rows
