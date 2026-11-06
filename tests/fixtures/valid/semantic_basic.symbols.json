@@ -1,0 +1,5 @@
+[
+  {"symbol_id": "s0", "identifier_name": "g", "data_type": "int", "category": "Var", "scope_id": 0, "scope_level": 0, "memory_offset": 0, "size": 4, "line_declared": 1, "array_size": null, "parameter_types": [], "is_parameter": false},
+  {"symbol_id": "s1", "identifier_name": "main", "data_type": "int", "category": "Func", "scope_id": 0, "scope_level": 0, "memory_offset": null, "size": 0, "line_declared": 2, "array_size": null, "parameter_types": [], "is_parameter": false},
+  {"symbol_id": "s2", "identifier_name": "x", "data_type": "int", "category": "Var", "scope_id": 1, "scope_level": 1, "memory_offset": 0, "size": 4, "line_declared": 2, "array_size": null, "parameter_types": [], "is_parameter": false}
+]

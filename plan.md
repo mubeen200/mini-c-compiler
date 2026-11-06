@@ -14,12 +14,12 @@ Build **Mini C Compiler with Complete Compilation Phases** for the Compiler Cons
 - [ ] M0: Resolve contracts and language decisions; establish project skeleton.
 - [x] M1: Complete lexical analysis and its test gate.
 - [x] M2: Complete syntax analysis and its test gate.
-- [ ] M3: Complete semantic analysis and front-end integration.
+- [x] M3: Complete semantic analysis and front-end integration.
 - [ ] M4–M6: Complete back-end phases and execution.
 - [ ] M7: Integrate dashboard and demonstration workflow.
 - [ ] M8: Complete acceptance testing and handover.
 
-The M0 core foundation, M1 lexer, and M2 parser are implemented, with 125 passing tests (29 foundation, 34 lexer unit, 10 lexer CLI, 39 parser unit, 13 parser CLI). Later phase modules remain descriptive placeholders. The available suite passes via unittest; pytest installation and simulator environment checks remain outstanding. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
+The M0 core foundation and complete M1–M3 front end are implemented, with 192 passing tests (125 earlier tests plus 49 semantic unit and 18 front-end/CLI integration tests). Later phase modules remain descriptive placeholders. The available suite passes via unittest; pytest installation and simulator environment checks remain outstanding. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
 
 ## Responsibilities and proposed organization
 
@@ -85,11 +85,11 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## M3 — Semantic analysis
 
-- [ ] Build global, function, and block scopes with stable symbol identities.
-- [ ] Check declarations, types, modifiable l-values, array use, calls, arguments, and returns according to approved rules.
-- [ ] Support recursion and validate the entry point.
-- [ ] Export the annotated AST and complete symbol table, including storage metadata.
-- [ ] Stop invalid programs before lowering; pass the semantic and front-end integration gates.
+- [x] Build global, function, and block scopes with stable symbol identities.
+- [x] Check declarations, types, modifiable l-values, array use, calls, arguments, and returns according to approved rules.
+- [x] Support recursion and validate the entry point.
+- [x] Export the annotated AST and complete symbol table, including storage metadata.
+- [x] Stop invalid programs before lowering; pass the semantic and front-end integration gates.
 
 ## M4 — Intermediate code generation
 
@@ -134,7 +134,7 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## Next action and work log
 
-**Next:** implement M3 semantic analysis: scoped resolution, annotations, type/l-value/array/call/return checks, entry-point validation, and symbol-table exports. M0 core deliverables are ready; pytest installation and simulator version/settings verification remain open environment tasks, independently of front-end development. Mubeen delegated the missing choices; no further approval round is needed for revision 1. The specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
+**Next:** implement M4 AST-to-TAC lowering using the validated annotated AST, symbol table, global values, and existing typed TAC schema. Preserve evaluation order, explicit widening, array checks, calls, and pre/post/compound side effects; add structural TAC tests before execution is available. M0 core deliverables are ready; pytest installation and simulator version/settings verification remain open environment tasks, independently of front-end development. Mubeen delegated the missing choices; no further approval round is needed for revision 1. The specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
 
 | Work item | Status | Evidence / next step |
 | --- | --- | --- |
@@ -143,7 +143,8 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 | M0 core | Implemented and tested | Grammar, package, shared contracts, architecture, test map; 29/29 unittest tests pass |
 | M0 environment | Pending | pytest install could not obtain package; MARS/QtSPIM versions/settings not verified |
 | M1 lexer | Complete | 34 lexer unit + 10 CLI integration tests pass, plus all 29 foundation tests |
-| M2 parser | Complete | 39 parser unit + 13 parser CLI tests pass; full suite 125/125 |
+| M2 parser | Complete | 39 parser unit + 13 parser CLI tests pass; M2 suite 125/125 |
+| M3 semantics/front end | Complete | 49 semantic unit + 18 integration tests pass; current full suite 192/192 |
 
 ### Foundation evidence — 2026-11-06
 
@@ -173,3 +174,13 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 - Independent saved AST JSON/tree and syntax-error fixtures pass. Seeded malformed token sequences and bounded/deep source test controlled failure and export behavior; no Python tracebacks on tested invalid source.
 - Build/install verification uses the updated wheel under `/tmp/mini-c-m2-wheels`; final installed-package results are recorded in `TEST_PLAN.md`.
 - M0 environment tasks remain open; no pytest or MIPS simulator result is claimed. Specifications are unchanged in M2.
+
+### M3 evidence — 2026-11-06
+
+- Snapshot: current semantic analyzer, typed constant evaluator, front-end orchestration, annotated rendering/CLI, independent symbol/error fixtures, and tests; not yet committed. Python 3.12.3.
+- `PYTHONPATH=src python3 -m unittest tests.unit.test_semantic tests.integration.test_frontend -q`: 67 passed (49 unit, 18 integration).
+- `PYTHONPATH=src python3 -m unittest discover -s tests -q`: 192 passed, 0 failures/skips, including all prior phase tests.
+- Includes complete scalar assignment/argument/return conversion matrices, scalar-pair binary operator matrices, l-values, scopes, for lifetimes, arrays, resource limits, built-ins, recursion/returns, integer boundaries, typed constant globals, and exact diagnostics.
+- Front-end integration tests verify stopping at failures, preserving unannotated syntax snapshots, repeatable runs, all demo programs, and JSON exports near parser depth limits. No runtime execution is claimed.
+- Built updated wheel under `/tmp/mini-c-m3-wheels`; installation verification is recorded in `TEST_PLAN.md`.
+- pytest and simulator environment tasks remain open. `SPECIFICATIONS.md` and `AGENTS.md` are unchanged by M3.

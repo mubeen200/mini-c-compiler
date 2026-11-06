@@ -12,7 +12,7 @@ Planned pipeline: source → lexer → parser → semantic analysis → TAC lowe
 optimization → MIPS. Original and optimized TAC both feed the VM for equivalence
 testing. The pipeline retains completed upstream artifacts and stops downstream
 work after any failure. Runtime is an execution stage, not a seventh compilation
-phase. The lexer and parser are implemented; later phase modules remain descriptive placeholders. The CLI invokes these directly until full orchestration is implemented.
+phase. All three front-end phases are implemented. `compile_frontend` orchestrates them and preserves upstream artifacts; back-end phases remain descriptive placeholders. CLI `lex`/`parse` stop at their respective phases, while `check` uses the complete front end.
 
 AST source spans are start-inclusive/end-exclusive and one-based. Characters
 are represented by ASCII integer codes with `DataType.CHAR`, never Python
@@ -129,3 +129,48 @@ checks remain exclusively semantic; for example, `5++` parses and must later be
 rejected. Character and boolean literal types are retained independently from
 Python value representation. Symbol IDs, scope IDs, and inferred types remain
 unset until M3; declaration/literal source types already appear in M2 artifacts.
+
+## Semantic API and back-end handoff
+
+`analyze(program)` annotates a parser-produced AST in place and returns
+`SemanticResult(program, symbol_table, global_values)`, or raises `CompilerError`.
+Failed analysis can leave partial annotations; do not lower that AST.
+`compile_frontend(source)` snapshots the successful syntax artifact before
+analysis, returns structured phase results, and exposes `semantic_result` only
+on success. A failed stage has diagnostics and no success artifact; later stages
+are not run. The CLI uses this orchestration for `check` and emits no partial
+success output after errors.
+
+Global symbols and function signatures are collected in source order before
+initializers and function bodies, permitting forward/mutual recursion and global
+references from any function. Parameters and the outer function block share a
+scope. Nested blocks and for loops own new scopes; a for declaration is visible
+only within its clauses/body. Local initializers are checked before declaring
+the new local, so an existing outer name can be used in a shadowing initializer.
+Unreachable statements are still checked. Non-void functions other than main
+must conservatively return through a return statement, a returning block, or
+both branches of an if; loops alone do not guarantee return.
+
+Expressions carry inferred types; declarations/references/calls carry stable
+symbol IDs, and blocks/for loops carry scope IDs. Array bases are typed element
+references usable only in indexing, not scalar values. Function designators are
+usable only as named call targets. Widening is checked here; M4 must emit the
+actual typed TAC conversions for mixed operands, assignments, arguments, and
+returns. The minimum integer's positive literal magnitude is allowed only under
+direct unary minus; M4 must lower that pair as the signed minimum, not create an
+out-of-range positive TAC constant.
+
+Reserved built-ins use `builtin:input`/`builtin:print` IDs and separate metadata;
+the symbol dump contains all user declarations, including closed scopes. The
+semantic JSON exports both `symbols` and `builtins`, preserving the polymorphic
+scalar print signature without inventing a source-language wildcard type.
+
+`constant_eval.py` evaluates type-checked, pure literal/operator expressions.
+It enforces per-operation int32 wrapping and binary32 conversion/rounding, and
+short-circuits logical operators. Whole-expression purity is checked even for
+skipped operands. Global initializers are evaluated before code generation and
+saved as typed `global_values` by symbol ID; omitted globals use typed zero.
+Arrays and omitted locals are zero-initialized by the later execution engines.
+Global constant division/remainder by zero is a semantic error. Local constant
+traps remain runtime errors; pure constant array indices are rejected when out
+of bounds, while dynamic indices require checks in both execution engines.

@@ -4,11 +4,11 @@ Compiler Construction Lab semester project by Mubeen and Ashar. The goal is a
 Mini-C compiler with inspectable lexical, syntax, semantic, TAC, optimization,
 and MIPS outputs, plus a TAC interpreter and dashboard.
 
-**Current status:** M0 core foundation, M1 lexical analysis, and M2 syntax
-analysis are implemented. The CLI exports token tables, AST JSON, and an
-indented AST tree with source-positioned diagnostics. Semantic analysis, later
-compilation phases, execution, and the dashboard remain pending. The available
-suite has 125 passing unittest tests.
+**Current status:** M0 core foundation and the complete front end (M1 lexer,
+M2 parser, M3 semantic analyzer) are implemented. The CLI exports token tables,
+AST JSON/trees, annotated ASTs, and scoped symbol tables with source-positioned
+diagnostics. TAC generation, optimization, MIPS, execution, and the dashboard
+remain pending. The available suite has 192 passing unittest tests.
 
 ## Setup and commands
 
@@ -96,16 +96,53 @@ targets, and return-path errors are deferred to semantic analysis. No program
 execution is available. Parser resource guards limit recursive source constructs
 to 40 and AST depth to 128, reporting a syntax diagnostic on excessive input.
 
+## Validate semantics and inspect symbols
+
+With the package installed:
+
+```bash
+mini-c check examples/semantic_demo.c
+mini-c check examples/semantic_demo.c --format json
+mini-c check examples/semantic_demo.c --format tree
+```
+
+Without installation:
+
+```bash
+PYTHONPATH=src python3 -m mini_c check examples/semantic_demo.c
+PYTHONPATH=src python3 -m unittest tests.unit.test_semantic tests.integration.test_frontend -v
+```
+
+`check` defaults to a symbol table. JSON includes the annotated `ast`, `symbols`,
+typed scalar `global_values`, and `builtins` metadata. Tree output displays type,
+symbol-ID, and scope annotations. Semantic offsets are logical storage slots;
+they are not final MIPS stack addresses. Arrays are tracked by their declared
+size and will be zero-filled by the later execution engines.
+
+The command checks scopes, redeclarations, types, modifiable destinations,
+array sizes/constant indices, calls, argument/return conversions, conservative
+return coverage, and `int main()`. Global initializers must use only literals
+and operators. Computed global constants use int32/binary32 semantics; non-finite
+computed floats are represented by JSON tags rather than invalid JSON numbers.
+
+Use `check -` for stdin. Exit `1` indicates a lexical, syntax, or semantic error;
+exit `2` indicates a file/encoding/usage error. Errors produce no partial success
+output. `compile_frontend(source)` in `mini_c.pipeline` instead returns structured
+phase results, retaining successful upstream artifacts and stopping on failure.
+A successful check does not execute the source or prove it free of runtime
+errors; dynamic bounds, input validity, and local division-by-zero checks belong
+to later execution phases.
+
 ## Repository guide
 
-- `src/mini_c/`: shared foundation, lexer/parser, and reserved later-phase modules.
+- `src/mini_c/`: shared foundation, implemented front end, and reserved back-end modules.
 - `tests/unit/`: executable contract/regression tests.
 - `tests/integration/`: CLI checks; `tests/fixtures/`: source/expected artifacts.
 - `tests/e2e/`: reserved for full compilation/execution tests.
 - `docs/grammar.md`: explicit syntax and precedence.
 - `docs/language_rules.md`: accepted language semantics.
 - `docs/architecture.md`: module, storage, and TAC contracts.
-- `examples/lexer_demo.c`, `examples/parser_demo.c`: token/AST inspection samples; not executable yet.
+- `examples/lexer_demo.c`, `examples/parser_demo.c`, `examples/semantic_demo.c`: front-end demonstrations; not executable yet.
 
 Use `SPECIFICATIONS.md` for scope, `plan.md` for milestone status, and
 `TEST_PLAN.md` for validation gates. Local Codex sessions also use ignored `mubeen.md` for personal context; it is

@@ -132,7 +132,7 @@ class ASTTests(unittest.TestCase):
         self.assertEqual(data["right"]["data_type"], "int")
         self.assertEqual(data["span"]["start"], {"line": 2, "column": 3})
         self.assertEqual(format_tree(expression).splitlines(), [
-            "Binary operator='+'", "  Identifier name='x'", "  Literal value=2",
+            "Binary operator='+' inferred_type=int", "  Identifier name='x' symbol_id=s0", "  Literal value=2",
         ])
 
     def test_all_control_flow_nodes_serialize_as_one_program(self):

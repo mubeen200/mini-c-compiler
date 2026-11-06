@@ -2,7 +2,7 @@
 
 ## Purpose and completion policy
 
-Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite has 125 passing tests under unittest: 29 foundation, 34 lexer unit, 10 lexer CLI, 39 parser unit, and 13 parser CLI tests. M1 and M2 are complete; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite has 192 passing tests under unittest: the prior 125 foundation/lexer/parser tests plus 49 semantic unit and 18 front-end integration tests. M1–M3 are complete; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
 
 Selected runner: `pytest` (not available locally yet). Current tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
 
@@ -105,11 +105,12 @@ For each completed milestone, record date, implementation revision (or file snap
 | pytest runner | Unavailable | Package installation failed; pytest run not performed |
 | M1 lexer and CLI | 44 passed via unittest | 2026-11-06; 34 lexer unit + 10 process-level CLI tests; no failures/skips |
 | M2 parser and CLI | 52 passed via unittest | 2026-11-06; 39 parser unit + 13 CLI tests; no failures/skips |
-| Phases 3–6; UI; acceptance | Not implemented | No later-phase tests executed |
+| M3 semantics/front end | 67 passed via unittest | 2026-11-06; 49 semantic unit + 18 integration tests; no failures/skips |
+| Phases 4–6; UI; acceptance | Not implemented | No back-end tests executed |
 
 ## Revision 1 contract regression checklist
 
-Implement these expectations in the corresponding phases. Primitive conversion/wrapping/division/rounding checks exist; whole-program expectations remain pending:
+Implement these expectations in the corresponding phases. Primitive and complete front-end checks exist; runtime behavior and back-end expectations remain pending:
 
 - Widening succeeds; narrowing and boolean/numeric assignment fail. Int/float increment succeeds; char/bool increment fails.
 - Check int32 wrapping, `INT_MIN / -1`, signed remainder, binary32 rounding, signed zero, infinity/NaN behavior, and zero-division diagnostics.
@@ -154,3 +155,26 @@ setuptools and reinstalled it into `.venv` with `--no-index --no-deps
 explicitly exercised the source tree. Separately, the installed `mini-c parse`
 matched the hand-authored JSON/tree fixtures and exact syntax diagnostic/exit
 status. Confirmed imports came from `.venv`. `git diff --check` passed.
+
+### M3 validation record — 2026-11-06
+
+Snapshot: uncommitted M3 analyzer, constant evaluator, pipeline, annotated
+rendering, CLI, examples, and independent fixtures. Python 3.12.3.
+`PYTHONPATH=src python3 -m unittest discover -s tests -q`: 192 passed,
+0 failed, 0 skipped. The 67 new tests include complete scalar conversion and
+binary-operator matrices (subcases, not extra test counts), lexical/syntax error
+preservation, semantic rejection/annotation cases, stable IDs, all demo programs,
+source-positioned errors, saved symbol-table expectations, global constants,
+strict JSON for float special values, and independent repeated compilations.
+Failures retain only successful upstream artifacts; semantic failures expose no
+back-end handoff. Runtime safety and actual program output are not validated by
+these front-end tests. Pytest and simulators remain unverified.
+
+The M3 wheel built without downloads using system setuptools and was reinstalled
+into `.venv` (`--no-index --no-deps --force-reinstall`).
+`.venv/bin/python -m unittest discover -s tests -q`: 192 passed, 0 failed/skipped;
+unit tests imported the installed package and CLI integration subprocesses
+explicitly used the source tree. Separate installed `mini-c check` smoke tests
+passed table/tree/JSON exports, saved symbol/global-value expectations, and the
+exact semantic diagnostic/exit status. Confirmed installed module imports and
+`git diff --check` passed. No pytest or simulator result is claimed.

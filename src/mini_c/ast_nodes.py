@@ -153,6 +153,10 @@ def format_tree(node: ASTNode, depth: int = 0) -> str:
         label += f" array_size={node.array_size}"
     if isinstance(node, FunctionDeclaration):
         label += f" return_type={node.return_type.value}"
+    for attribute in ("inferred_type", "symbol_id", "scope_id"):
+        value = getattr(node, attribute, None)
+        if value is not None:
+            label += f" {attribute}={value}"
     lines = ["  " * depth + label]
     lines.extend(format_tree(child, depth + 1) for child in child_nodes(node))
     return "\n".join(lines)

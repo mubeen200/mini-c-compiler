@@ -1,12 +1,12 @@
 # Test Map and Current Evidence
 
-## Executable foundation, lexer, and parser suites
+## Executable front-end suites
 
 Run `PYTHONPATH=src python3 -m unittest discover -s tests -v` from the root.
 The same `unittest.TestCase` tests are compatible with `python -m pytest` once
 the development dependency is installed. No separate reduced fallback suite
-is used. Current suite: 125 tests (29 foundation, 34 lexer unit, 10 lexer CLI,
-39 parser unit, 13 parser CLI),
+is used. Current suite: 192 tests (the prior 125 foundation/lexer/parser tests,
+49 semantic unit tests, and 18 front-end/CLI integration tests),
 including conversion matrices, invalid declarations, numeric sign combinations,
 operand errors, scanner boundary cases, and process-level diagnostic checks.
 
@@ -21,8 +21,12 @@ error fixtures, stdout/stderr, exit codes, file/stdin input, and input failures.
 `unit/test_parser.py` asserts tree shapes, grammar categories, binding rules,
 spans, invalid syntax, and resource bounds. `integration/test_parser_cli.py`
 checks hand-authored AST/tree/error fixtures, source/CLI integration, and
-export behavior near resource limits. Semantic AST traversal, execution, and
-UI behavior remain pending.
+export behavior near resource limits. `unit/test_semantic.py` covers scoped
+AST validation and annotations, complete scalar conversion/operator matrices,
+constant globals, calls/returns, l-values, arrays, and rejection rules.
+`integration/test_frontend.py` checks failure boundaries, retained upstream
+artifacts, CLI exports, independent fixtures, and repeated runs. Back-end
+execution and UI behavior remain pending.
 
 ## Feature-to-suite map
 
@@ -31,24 +35,24 @@ Detailed scenarios and acceptance gates live in `TEST_PLAN.md`.
 
 | Requirement | Planned suites | Current status |
 | --- | --- | --- |
-| Types, literals, escapes, numeric limits | lexer, semantic, VM, MIPS | Numeric/type primitives and lexical literals tested; semantic/runtime checks pending |
+| Types, literals, escapes, numeric limits | lexer, semantic, VM, MIPS | Numeric/type primitives, lexical literals, semantic typing/constant checks pass; runtime pending |
 | Identifiers, comments, directives, positions | lexer | Scanner and source-position tests pass |
 | All operators and longest match | lexer, parser | Scanning, maximal munch, precedence, and operator tree-shape tests pass |
 | Precedence, associativity, nearest else | parser | Parser structure/binding tests pass |
-| Globals, scalars, fixed 1D arrays | semantic, TAC, VM, MIPS | Symbol/storage primitives tested; phases pending |
-| Scopes, shadowing, duplicates, reserved names | semantic | Symbol-table behavior tested; traversal pending |
-| Assignment, compound assignment, pre/post effects | semantic, TAC, VM, optimizer, MIPS | Contracts defined; execution tests pending |
-| If/else-if/else, while, for, return | parser, semantic, TAC, VM, MIPS | Grammar and node export tested; semantic/runtime checks pending |
-| Signatures, forward calls, recursion, main | semantic, VM, MIPS | Symbol signatures tested; phase behavior pending |
-| Widening, l-values, return-path checks | semantic | Conversion matrix tested; AST checks pending |
+| Globals, scalars, fixed 1D arrays | semantic, TAC, VM, MIPS | Declaration, storage, type, and static bounds checks pass; lowering/runtime pending |
+| Scopes, shadowing, duplicates, reserved names | semantic | Scoped traversal, shadowing, duplicates, reserved names, and lifetime tests pass |
+| Assignment, compound assignment, pre/post effects | semantic, TAC, VM, optimizer, MIPS | Type/l-value annotations tested; lowering/execution pending |
+| If/else-if/else, while, for, return | parser, semantic, TAC, VM, MIPS | Grammar, return coverage, and type checks pass; execution pending |
+| Signatures, forward calls, recursion, main | semantic, VM, MIPS | Signatures, forward/recursive calls, arguments, returns, and main checked; runtime pending |
+| Widening, l-values, return-path checks | semantic | Complete conversion matrices and AST l-value/return-path checks pass |
 | Input/output, invalid input, EOF | VM, MIPS, end-to-end | Pending |
-| Zero initialization and bounds checks | semantic, TAC, VM, MIPS | Limits tested; initialization/bounds execution pending |
+| Zero initialization and bounds checks | semantic, TAC, VM, MIPS | Static bounds, limits, and default global values tested; initialization/dynamic bounds execution pending |
 | Folding, propagation, algebra, dead code | optimizer, integration | Pending |
 | Frame layout, register pressure, float operations | MIPS, simulator | Pending |
 | All artifact tables, AST, logs, assembly | phase exports, integration, UI | Foundation exports tested; full artifacts pending |
-| Excluded syntax and invalid source diagnostics | lexer, parser, semantic | Lexical/syntax rejection fixtures pass; semantic rejection pending |
+| Excluded syntax and invalid source diagnostics | lexer, parser, semantic | All front-end rejection phases and diagnostic fixtures pass |
 | Runtime safety and execution limits | VM, MIPS, UI | Pending |
-| Phase transitions and original/optimized equivalence | integration, end-to-end | Pending |
+| Phase transitions and original/optimized equivalence | integration, end-to-end | Front-end success/failure transitions pass; TAC equivalence pending |
 | Dashboard loading, views, exports, stale state | UI | Pending |
 
 Keep valid/invalid fixtures minimal and name them after the behavior they prove.

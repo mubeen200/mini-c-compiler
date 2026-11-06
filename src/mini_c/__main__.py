@@ -10,17 +10,20 @@ from mini_c.ast_nodes import format_tree
 from mini_c.compiler_types import CompilerError
 from mini_c.lexer import format_token_table, token_rows, tokenize
 from mini_c.parser import parse_tokens
+from mini_c.pipeline import compile_frontend
+from mini_c.semantic import format_symbol_table
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Mini-C token and AST inspection; semantic analysis and execution are not yet available."
+        description="Mini-C front-end inspection; code generation and execution are not yet available."
     )
     parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command")
     for command, description, formats in (
         ("lex", "Inspect a Mini-C source token stream", ("table", "json")),
         ("parse", "Inspect a Mini-C abstract syntax tree", ("tree", "json")),
+        ("check", "Validate semantics and inspect annotated AST/symbols", ("table", "json", "tree")),
     ):
         command_parser = subparsers.add_parser(command, help=description)
         command_parser.add_argument("source", help="UTF-8 source file, or - to read stdin")
@@ -37,11 +40,23 @@ def main(argv: list[str] | None = None) -> int:
         else:
             with Path(arguments.source).open(encoding="utf-8", newline="") as stream:
                 source = stream.read()
-        tokens = tokenize(source)
-        if arguments.command == "lex":
+        if arguments.command == "check":
+            front = compile_frontend(source)
+            if not front.succeeded:
+                raise CompilerError(front.diagnostics[0])
+            result = front.semantic_result
+            if arguments.format == "json":
+                output = json.dumps(result.to_dict(), indent=2, allow_nan=False)
+            elif arguments.format == "tree":
+                output = format_tree(result.program)
+            else:
+                output = format_symbol_table(result.symbol_table)
+        elif arguments.command == "lex":
+            tokens = tokenize(source)
             output = (json.dumps(token_rows(tokens), indent=2, allow_nan=False)
                       if arguments.format == "json" else format_token_table(tokens))
         else:
+            tokens = tokenize(source)
             program = parse_tokens(tokens)
             output = (json.dumps(program.to_dict(), indent=2, allow_nan=False)
                       if arguments.format == "json" else format_tree(program))
