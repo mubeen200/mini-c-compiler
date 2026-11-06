@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -10,7 +11,9 @@ from mini_c.ast_nodes import format_tree
 from mini_c.compiler_types import CompilerError
 from mini_c.lexer import format_token_table, token_rows, tokenize
 from mini_c.parser import parse_tokens
-from mini_c.pipeline import compile_frontend, compile_optimized, compile_to_tac
+from mini_c.pipeline import compile_frontend, compile_mips, compile_optimized, compile_to_tac
+from mini_c.codegen_mips import generate_mips
+from mini_c.mips_simulator import run_mars
 from mini_c.semantic import format_symbol_table
 from mini_c.tac_format import format_quadruples, format_tac
 from mini_c.optimizer import format_optimization, format_optimization_log
@@ -29,7 +32,7 @@ def _read_text(path: str) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Mini-C inspection and bounded TAC execution; MIPS generation is not yet available."
+        description="Mini-C compilation, bounded TAC execution, and optional MARS execution."
     )
     parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command")
@@ -41,10 +44,24 @@ def main(argv: list[str] | None = None) -> int:
         ("optimize", "Compare original/optimized TAC and rule logs", ("comparison", "json", "text", "quadruples", "log")),
         ("run", "Execute original or optimized TAC", ("text", "json")),
         ("compare", "Compare original/optimized execution on identical input", ("text", "json")),
+        ("mips", "Export MIPS assembly or target metadata", ("asm", "json")),
+        ("mars", "Execute generated MIPS in an external MARS JAR", ("text", "json")),
     ):
         command_parser = subparsers.add_parser(command, help=description)
         command_parser.add_argument("source", help="UTF-8 source file, or - to read stdin")
         command_parser.add_argument("--format", choices=formats, default=formats[0])
+        if command in {"mips", "mars"}:
+            command_parser.add_argument("--original", action="store_true", help="Generate from original TAC")
+        if command == "mips":
+            command_parser.add_argument("--output", help="Write artifact to this file instead of stdout")
+        if command == "mars":
+            inputs = command_parser.add_mutually_exclusive_group()
+            inputs.add_argument("--input", help="Buffered integer input text")
+            inputs.add_argument("--input-file", help="Runtime input file, or - for stdin")
+            command_parser.add_argument("--mars-jar", help="MARS JAR path (defaults to MARS_JAR)")
+            command_parser.add_argument("--max-steps", type=int, default=2_000_000)
+            command_parser.add_argument("--timeout", type=float, default=15)
+            command_parser.add_argument("--no-delayed-branches", action="store_true")
         if command in {"run", "compare"}:
             inputs = command_parser.add_mutually_exclusive_group()
             inputs.add_argument("--input", help="Buffered runtime input text (one integer per line)")
@@ -58,6 +75,11 @@ def main(argv: list[str] | None = None) -> int:
     if arguments.command is None:
         parser.print_help()
         return 0
+    if arguments.command == "mars":
+        if arguments.source == "-" and arguments.input_file == "-":
+            parser.error("Source and runtime input cannot both read stdin")
+        if arguments.max_steps <= 0 or not math.isfinite(arguments.timeout) or arguments.timeout <= 0:
+            parser.error("Simulator step limit and timeout must be positive")
     if arguments.command in {"run", "compare"}:
         if arguments.source == "-" and arguments.input_file == "-":
             parser.error("Source and runtime input cannot both read stdin")
@@ -68,7 +90,32 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(str(error))
     try:
         source = _read_text(arguments.source)
-        if arguments.command in {"run", "compare"}:
+        if arguments.command in {"mips", "mars"}:
+            compilation = compile_to_tac(source) if arguments.original else compile_mips(source)
+            if not compilation.succeeded:
+                raise CompilerError(compilation.diagnostics[0])
+            program = compilation.tac_program if arguments.original else compilation.optimized_program
+            if arguments.command == "mars":
+                input_text = _read_text(arguments.input_file) if arguments.input_file is not None else (arguments.input or "")
+                result = run_mars(program, input_text, jar_path=arguments.mars_jar,
+                                  max_steps=arguments.max_steps, timeout=arguments.timeout,
+                                  delayed_branches=not arguments.no_delayed_branches)
+                if arguments.format == "json":
+                    print(json.dumps(result.to_dict(), indent=2, allow_nan=False))
+                else:
+                    sys.stdout.write(result.stdout)
+                if result.diagnostic:
+                    print(result.diagnostic, file=sys.stderr)
+                if result.status == "simulator_error":
+                    sys.stderr.write(result.simulator_stderr)
+                return (0 if result.succeeded else 2 if result.status == "unavailable" else
+                        3 if result.status in {"resource_limit", "inconclusive"} else 1)
+            artifact = generate_mips(program) if arguments.original else compilation.mips_artifact
+            output = artifact.assembly if arguments.format == "asm" else json.dumps(artifact.to_dict(), indent=2)
+            if arguments.output:
+                Path(arguments.output).write_text(output, encoding="utf-8")
+                return 0
+        elif arguments.command in {"run", "compare"}:
             input_text = _read_text(arguments.input_file) if arguments.input_file is not None else (arguments.input or "")
             if arguments.command == "compare":
                 comparison = compare_runs(source, input_text, limits=limits)

@@ -8,11 +8,11 @@ source-language types, and phase results. `ast_nodes.py` owns concrete nodes;
 `numeric.py` defines integer wrapping/division and binary32 rounding. There is
 one definition per type; front-end and back-end modules import these contracts.
 
-Planned pipeline: source → lexer → parser → semantic analysis → TAC lowering →
+Implemented pipeline: source → lexer → parser → semantic analysis → TAC lowering →
 optimization → MIPS. Original and optimized TAC both feed the VM for equivalence
 testing. The pipeline retains completed upstream artifacts and stops downstream
 work after any failure. Runtime is an execution stage, not a seventh compilation
-phase. All three front-end phases are implemented. `compile_frontend` orchestrates them and preserves upstream artifacts; TAC lowering/validation and local optimization are implemented; the TAC VM is implemented; MIPS remains a placeholder. CLI `lex`/`parse` stop at their respective phases, while `check` uses the complete front end and `tac` continues through phase 4 and `optimize` through phase 5. `run` and `compare` execute TAC separately; no MIPS artifact is implied.
+phase. All three front-end phases are implemented. `compile_frontend` orchestrates them and preserves upstream artifacts; TAC lowering/validation and local optimization are implemented; the TAC VM and MIPS backend are implemented. `compile_mips` retains all six phase artifacts; `mips` exports assembly/metadata and `mars` executes it with an external JAR. CLI `lex`/`parse` stop at their respective phases, while `check` uses the complete front end and `tac` continues through phase 4 and `optimize` through phase 5. `run` and `compare` execute TAC separately; no MIPS artifact is implied.
 
 AST source spans are start-inclusive/end-exclusive and one-based. Characters
 are represented by ASCII integer codes with `DataType.CHAR`, never Python
@@ -33,7 +33,7 @@ declaration validity, name resolution, and storage allocation.
 
 Semantic offsets are non-negative logical byte offsets, four-byte aligned.
 Global storage and each function have independent offset spaces. No slot reuse
-is attempted. The MIPS backend later maps IDs to frame/global addresses and
+is attempted. The MIPS backend maps IDs to frame/global addresses and
 adds saved registers, return addresses, parameter locations, and spills. Do not
 interpret semantic offsets as final `$fp` offsets. Array elements use four bytes.
 Parameter storage does not count toward the 64 KiB declared-local limit.
@@ -79,9 +79,9 @@ these operand meanings consistent across both execution engines.
 Python 3.12.3 is available. The foundation has no third-party runtime dependency.
 The selected pytest runner is pinned in the development extra; standard-library
 unittest also runs the foundation suite when package installation is unavailable.
-Streamlit is deferred until UI integration. MARS and QtSPIM are not yet verified;
-versions, delay-slot settings, invocation, and target integration tests remain
-required before target acceptance. No simulator or UI success is claimed here.
+Streamlit is deferred until UI integration. MARS 4.5 runs headlessly with
+explicit delay slots and finite harness limits. Actual QtSPIM compatibility
+checks remain pending. See `mips.md` for commands, runtime checks, and limits.
 
 ## Lexer API and CLI
 
@@ -223,11 +223,11 @@ The optimizer must preserve calls, input, printing, bounds/division traps, and
 their ordering; it cannot assume every temporary has a single definition. Keep
 parameter headers and frame metadata consistent. Every transformed program must
 pass `validate_tac`; structural validation alone is not equivalence validation.
-Original/optimized VM execution is now checked by the runtime corpus; real target comparison remains pending.
+Original/optimized VM execution is now checked by the runtime corpus; real MARS comparison is covered by the target corpus; QtSPIM checks remain pending.
 
 ### Target calling convention selected for M6
 
-The MIPS emitter will pass every scalar argument in a four-byte stack slot,
+The MIPS emitter passes every scalar argument in a four-byte stack slot,
 including float bit patterns, in parameter order. The caller reserves an
 argument area rounded up to eight bytes, stores argument i at `4*i($sp)`, calls,
 and reclaims that area after return. The entry wrapper must align the initial
@@ -241,12 +241,12 @@ that local area; arrays use ascending element addresses. Temporary spill slots
 follow declared storage. All live values have frame storage across calls;
 `$t0`–`$t9` are caller-saved scratch registers. Integer/char/bool results use
 `$v0`; float results use `$f0`. Epilogues restore the saved frame and return
-address. Delay slots will use explicit no-ops for simulator compatibility.
+address. Delay slots use explicit no-ops for simulator compatibility.
 
 The VM mirrors parameter order, fresh activation storage, and typed return
-values, without implementing physical registers. This is a documented target
-plan, not an assembled or tested MIPS implementation; M6 must validate it with
-recursion, float calls, local arrays, and register-pressure tests.
+values, without implementing physical registers. The target corpus exercises
+this convention with actual MARS recursion, float calls, local arrays, large
+offsets, and register pressure. Actual QtSPIM runs remain pending.
 
 ## M5 optimization contract
 
@@ -355,5 +355,20 @@ The VM shares numeric primitives with constant evaluation and optimization, so
 comparison alone cannot expose shared bugs. End-to-end tests additionally use
 hand-authored expected outputs/returns and independent mathematical/state
 models. M4 execution and M5 equivalence gates pass for that documented corpus.
-M6 target completion still requires actual MIPS generation and simulator runs;
+M6 target generation and MARS execution are implemented; QtSPIM compatibility remains pending;
 the VM checkpoint does not satisfy target validation.
+
+
+## MIPS backend interfaces
+
+`codegen_mips.generate_mips(program, options=...)` returns a `MIPSArtifact` with
+assembly, frame offsets, and TAC-to-source/assembly maps. Invalid TAC raises
+`ValueError`; target storage failures produce code-generation diagnostics.
+`mips_runtime.py` emits the standalone input/error/report routines.
+`pipeline.compile_mips` stops on earlier errors and preserves five successful
+phase artifacts if target generation fails. Runtime is separate from compilation.
+
+`mips_simulator.run_mars` accepts a caller-supplied JAR or `MARS_JAR`, starts a
+bounded subprocess without a shell, and returns a structured `MARSResult`. It
+distinguishes language errors, target resource limits, simulator errors, missing
+setup, and incomplete execution. `docs/mips.md` documents the target contract.

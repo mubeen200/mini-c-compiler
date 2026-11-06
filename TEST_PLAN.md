@@ -2,7 +2,7 @@
 
 ## Purpose and completion policy
 
-Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite has 392 passing tests under unittest: the prior 298 tests plus 31 VM unit, 40 end-to-end, and 23 runner integration tests. M4 execution and M5 equivalence gates pass on the independent VM corpus; M6 MIPS/target validation remains pending; later-phase suites and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
+Verify each compilation phase, its exported artifacts, and complete program behavior against `SPECIFICATIONS.md` and the approved language rules from M0 in `plan.md`. Language contract revision 1 is accepted under Mubeen's delegation and incorporated into specification section 6. The current suite contains 440 tests: the prior 392 plus 20 MIPS unit, 10 target CLI, and 18 real-MARS methods. M4/M5 VM and MARS corpus gates pass; QtSPIM compatibility, UI, pytest runner, and coverage measurements remain pending. See `tests/README.md` for the feature-to-suite map.
 
 Selected runner: `pytest` (not available locally yet). Current tests use `unittest.TestCase` and also run without third-party packages via `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Organize tests under `tests/unit/`, `tests/integration/`, and `tests/e2e/`, with input fixtures under `tests/fixtures/valid/` and `tests/fixtures/invalid/`. Use descriptive names such as `test_post_increment_preserves_old_value` and `invalid_assignment_target.c`. Keep expected stdout, diagnostics, input, and relevant artifacts beside fixtures or in explicit test data.
 
@@ -109,11 +109,12 @@ For each completed milestone, record date, implementation revision (or file snap
 | M4 TAC generation | Structural and VM corpus gates passed | Original TAC matches independent program outcomes/order/error cases |
 | M5 local optimization | Structural and VM corpus gates passed | Original/optimized results match independent expectations and runtime diagnostics |
 | M6 VM checkpoint | 94 new tests passed | 31 unit + 40 end-to-end + 23 integration; complete current suite 392/392 |
-| M6 MIPS target; UI; acceptance | Pending | No real target or UI checks yet |
+| M6 MIPS/MARS | Passed | 48 added methods: 20 unit + 10 CLI + 18 actual simulator methods |
+| QtSPIM; UI; acceptance | Pending | MARS evidence does not establish QtSPIM/UI acceptance |
 
 ## Revision 1 contract regression checklist
 
-Implement these expectations in the corresponding phases. Front-end and VM execution checks exist for these rules; MIPS/target behavior remains pending:
+Implement these expectations in the corresponding phases. Front-end, VM, and MARS execution checks exist for these rules; QtSPIM validation remains pending:
 
 - Widening succeeds; narrowing and boolean/numeric assignment fail. Int/float increment succeeds; char/bool increment fails.
 - Check int32 wrapping, `INT_MIN / -1`, signed remainder, binary32 rounding, signed zero, infinity/NaN behavior, and zero-division diagnostics.
@@ -269,3 +270,41 @@ CLI checks passed original/optimized execution of the saved runtime demo, typed
 JSON return, equivalent comparison, and exact runtime diagnostic with retained
 partial stdout. Installed module imports and `git diff --check` passed. No
 MIPS, simulator, pytest, or UI success is implied by this VM checkpoint.
+
+### M6 MIPS/MARS validation record — 2026-11-06
+
+- Primary simulator: MARS 4.5; Java headless invocation, pseudo instructions
+  enabled, explicit `nop` delay slots. Both enabled and disabled delayed-branch
+  settings execute successfully. `docs/mips.md` records exact invocations.
+- `unit/test_mips.py`: 20 methods validate six-phase artifacts/failure retention,
+  deterministic maps/frame offsets, large addressing, storage limits, invalid
+  IR/options, delay slots, and simulator report/error/timeout handling.
+- `integration/test_mips_cli.py`: 10 methods cover assembly/JSON/file/original
+  exports, failure preservation, missing setup, stdin conflicts, invalid limits,
+  and file errors.
+- `e2e/test_mips_execution.py`: 18 methods assemble and execute original and
+  optimized programs in actual MARS. Expected stdout, return values, consumed
+  input, fatal diagnostics, and source spans are independently checked and
+  compared with VM results. Includes all demos, recursion/local arrays, 20
+  arguments, typed returns, side effects, signed division/overflow, dynamic
+  floats and NaN comparisons, signed zero/subnormals, buffer boundaries, input
+  errors, large frames, and distinct resource/inconclusive statuses.
+- Float comparison parses decimal output and rounds to binary32, requiring equal
+  bits (zero ULP tolerance), including zero signs. Canonical NaN/infinity text
+  and integer/bool/character output remain exact. No broad absolute tolerance
+  hides underflow or zero errors.
+- Full command: `MARS_JAR=/absolute/path/to/Mars4_5.jar PYTHONPATH=src python3 -m unittest discover -s tests -q`.
+  Without the JAR, 18 simulator methods skip and target acceptance is unproven.
+- Actual QtSPIM runs remain pending. No coverage percentage, pytest execution,
+  or UI success is claimed. No original specifications were changed.
+
+- Final full source run: **440/440 passed, 0 failed, 0 skipped** in 97.331
+  seconds, with `MARS_JAR` set. Environment: Python 3.12.3, OpenJDK 1.8.0_504,
+  MARS 4.5.
+- Built the wheel offline under `/tmp/mini-c-m6-mips-wheels`, reinstalled into
+  `.venv`, and confirmed imports resolve to installed `site-packages`. Installed
+  CLI checks passed six-phase API, assembly/JSON/original exports, actual MARS
+  demo output/return/input counts, and exact division-error stderr/partial stdout.
+- `git diff --check` passes. No required project files are ignored; personal
+  context, generated output, virtual environment, and simulator JARs stay out
+  of tracked changes. `AGENTS.md` and `SPECIFICATIONS.md` are unchanged.

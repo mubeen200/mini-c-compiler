@@ -4,12 +4,11 @@ Compiler Construction Lab semester project by Mubeen and Ashar. The goal is a
 Mini-C compiler with inspectable lexical, syntax, semantic, TAC, optimization,
 and MIPS outputs, plus a TAC interpreter and dashboard.
 
-**Current status:** M0 core foundation, phases M1–M5, and the TAC VM portion
-of M6 are implemented. Programs can execute original or optimized TAC with
-typed I/O, arrays, calls, recursion, and controlled runtime failures. The suite
-has 392 passing unittest tests. M4 execution and M5 equivalence gates pass on
-the documented test corpus. M6 remains incomplete: MIPS generation and real
-simulator validation are next; the dashboard is also pending.
+**Current status:** all six compilation phases and the TAC VM are implemented.
+MIPS runs in MARS 4.5, with original/optimized target output checked against
+independent expectations and VM behavior. The suite contains 440 tests, including
+18 real-simulator tests enabled by `MARS_JAR`. QtSPIM compatibility validation
+and the Streamlit dashboard remain pending.
 
 ## Setup and commands
 
@@ -168,7 +167,7 @@ conversion instructions; logical operators use branches for short-circuiting.
 
 The IR validator checks types, labels, calls, frame ownership, reachable return
 paths, and definite temporary assignment. These checks do not replace execution
-tests. VM comparison is available with `compare`; MIPS comparison remains pending.
+tests. VM comparison is available with `compare`; the real-MARS corpus also compares both TAC variants.
 Errors retain the existing exit codes: `1` compiler diagnostic, `2` input/usage
 error. Invalid source produces no partial TAC success artifact.
 
@@ -207,7 +206,7 @@ propagation is attempted. Both input and output IR must pass validation.
 
 Optimization does not execute the program. Use `compare` to check original/optimized behavior for supplied input, including
 output, return values, consumed input, and runtime failures. The VM test corpus
-passes this gate; actual MIPS comparison remains pending. Compile diagnostics still return `1` with stderr only;
+passes this gate; actual the real-MARS corpus also compares both TAC variants. Compile diagnostics still return `1` with stderr only;
 file/encoding/usage errors return `2`. `compile_optimized(source)` provides the
 structured five-phase result for application integration.
 
@@ -269,7 +268,7 @@ supports cooperative cancellation and live stdout callbacks for later UI use.
 
 ## Repository guide
 
-- `src/mini_c/`: shared foundation, front end, TAC lowering/validation, local optimizer, TAC VM, runner APIs, and reserved MIPS/UI modules.
+- `src/mini_c/`: shared foundation, front end, TAC lowering/validation, local optimizer, TAC VM, MIPS backend/runtime, runner APIs, and reserved UI module.
 - `tests/unit/`: executable contract/regression tests.
 - `tests/integration/`: CLI checks; `tests/fixtures/`: source/expected artifacts.
 - `tests/e2e/`: independently expected source execution and optimization-equivalence tests.
@@ -281,5 +280,20 @@ supports cooperative cancellation and live stdout callbacks for later UI use.
 Use `SPECIFICATIONS.md` for scope, `plan.md` for milestone status, and
 `TEST_PLAN.md` for validation gates. Local Codex sessions also use ignored `mubeen.md` for personal context; it is
 not required to build or contribute. Generated artifacts belong in ignored `output/`; `.venv/` is ignored.
-MIPS simulators and Streamlit setup will be documented when those components
-are introduced. No simulator or third-party runtime is needed for the current tests.
+See [MIPS setup and execution](docs/mips.md) for assembly exports, MARS commands,
+and target validation. Tests without `MARS_JAR` skip the 18 simulator methods;
+they do not prove target acceptance. Streamlit setup remains pending.
+
+## MIPS example
+
+```bash
+export MARS_JAR=/absolute/path/to/Mars4_5.jar
+PYTHONPATH=src python3 -m mini_c mars examples/runtime_demo.c --input 5
+mkdir -p output
+PYTHONPATH=src python3 -m mini_c mips examples/runtime_demo.c --output output/runtime_demo.asm
+MARS_JAR="$MARS_JAR" PYTHONPATH=src python3 -m unittest discover -s tests -q
+```
+
+Expected stdout is `120`, `24`, `6`, and `150`, each on its own line. Use
+`--format json` with `mars` to inspect return value `150` and one consumed input
+line. The JAR belongs outside version control.

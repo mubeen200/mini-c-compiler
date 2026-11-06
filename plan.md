@@ -18,11 +18,18 @@ Build **Mini C Compiler with Complete Compilation Phases** for the Compiler Cons
 - [x] M4: Implement TAC generation; structural and VM execution corpus gates pass.
 - [x] M5: Implement local optimization; structural and VM equivalence corpus gates pass.
 - [x] M6 VM checkpoint: typed execution, runtime safety, and M4/M5 runtime corpus checks.
-- [ ] M6 target checkpoint: MIPS generation and real simulator validation (phase 6 remains incomplete).
+- [x] M6 MARS checkpoint: MIPS generation and real primary-simulator validation.
+- [ ] M6 compatibility follow-up: actual QtSPIM runs (phase 6 compatibility gate remains open).
 - [ ] M7: Integrate dashboard and demonstration workflow.
 - [ ] M8: Complete acceptance testing and handover.
 
-The M0 core foundation, phases M1–M5, and the VM portion of M6 are implemented, with 392 passing tests (298 earlier plus 31 VM unit, 40 end-to-end, and 23 runner integration tests). M4 execution and M5 equivalence gates pass on independently checked VM cases. MIPS and simulator validation remain pending; M6 is not complete. Later phase modules remain descriptive placeholders. The available suite passes via unittest; pytest installation and simulator environment checks remain outstanding. An unchecked item is pending, not partially complete. Check an item only after its deliverable exists and its corresponding `TEST_PLAN.md` gate passes. Record commands, results, and remaining limitations in the work log below. If blocked, record the blocker and continue only independent work. Do not claim unavailable simulator checks passed.
+The core foundation, all six compiler phases, and TAC VM are implemented. The
+440-test suite includes 20 MIPS unit, 10 target CLI, and 18 real-MARS methods
+beyond the 392-test VM checkpoint. MARS 4.5 validates original and optimized
+assembly against independent outputs and VM behavior. Actual QtSPIM compatibility
+and pytest installation remain open; M6 compatibility is not complete. The UI
+remains a placeholder. Check an item only after its deliverable and corresponding
+`TEST_PLAN.md` gate pass; record unavailable checks honestly.
 
 ## Responsibilities and proposed organization
 
@@ -56,7 +63,7 @@ docs/
 examples/
 ```
 
-Use one definition for each shared type; avoid duplicate AST or symbol classes and circular imports. Keep generated artifacts in an ignored output directory. Selected tooling: Python, `pytest`, Streamlit, an installable package, MARS as primary simulator, and QtSPIM compatibility checks. Python 3.12.3 is available via `python3`; dependency and simulator setup remain pending.
+Use one definition for each shared type; avoid duplicate AST or symbol classes and circular imports. Keep generated artifacts in an ignored output directory. Selected tooling: Python, `pytest`, Streamlit, an installable package, MARS as primary simulator, and QtSPIM compatibility checks. Python 3.12.3 is available via `python3`; pytest/UI dependency setup and QtSPIM validation remain pending; MARS 4.5 is verified.
 
 ## M0 — Decisions, grammar, and shared foundation
 
@@ -113,11 +120,13 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 ## M6 — MIPS generation and TAC execution
 
 - [x] Implement the TAC VM with typed values, arrays, call frames, recursion, built-ins, runtime diagnostics, limits, and cancellation.
-- [ ] Implement MIPS data/text output, labels, integer and floating-point operations, conversions, syscalls, and stack frames.
-- [ ] Preserve live values across calls and handle register pressure beyond `$t0`–`$t9`; use appropriate floating-point registers for float operations.
+- [x] Implement MIPS data/text output, labels, integer and floating-point operations, conversions, syscalls, and stack frames.
+- [x] Preserve live values across calls and handle register pressure beyond `$t0`–`$t9`; use appropriate floating-point registers for float operations.
 - [x] Execute both original and optimized TAC through the VM; pass the documented M4/M5 execution/equivalence corpus with independent expectations.
-- [ ] Assemble and run generated code using the selected simulator(s); compare with approved expectations and VM behavior.
-- [ ] Pass the target/VM and full pipeline gates, including recursive calls with local arrays.
+- [x] Assemble/run original and optimized code in MARS 4.5 against independent expectations and VM behavior.
+- [ ] Validate actual QtSPIM compatibility; MARS results alone do not close this gate.
+- [x] Pass the MARS target/VM and six-phase compilation gates, including recursion with local arrays.
+- [ ] Close the remaining QtSPIM compatibility gate before declaring all M6 acceptance complete.
 
 ## M7 — Dashboard and integration
 
@@ -137,21 +146,22 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 
 ## Next action and work log
 
-**Next:** finish M6 with MIPS generation and simulator setup/verification. Implement the documented calling convention, typed arithmetic/conversions, I/O parsing, bounds/arithmetic checks, register/frame preservation, and assembly export. Assemble/run generated programs and compare real target output with independent expectations and VM behavior. M0 core deliverables are ready; pytest installation and simulator version/settings verification remain open environment tasks, independently of front-end development. Mubeen delegated the missing choices; no further approval round is needed for revision 1. The specified feature set is substantial, particularly float support across both execution engines, so avoid optional extensions.
+**Next:** M7 dashboard integration can proceed using `compile_mips`, runner APIs, and existing exports. Preserve all six artifacts, handle input/run limits, invalidate stale results, and expose assembly downloads. Actual QtSPIM validation remains a separate M6 follow-up when that simulator is available. pytest installation also remains outstanding. No further language approval is needed for revision 1.
 
 | Work item | Status | Evidence / next step |
 | --- | --- | --- |
 | Planning documents | Complete | `plan.md`, `TEST_PLAN.md`; current foundation evidence below |
 | Local context and language-rule draft | Complete | `mubeen.md`, `docs/language_rules.md`, specification section 6; finalized under user delegation |
 | M0 core | Implemented and tested | Grammar, package, shared contracts, architecture, test map; 29/29 unittest tests pass |
-| M0 environment | Pending | pytest install could not obtain package; MARS/QtSPIM versions/settings not verified |
+| M0 environment | Partial | MARS 4.5 verified with delayed branching on/off; pytest install and QtSPIM remain pending |
 | M1 lexer | Complete | 34 lexer unit + 10 CLI integration tests pass, plus all 29 foundation tests |
 | M2 parser | Complete | 39 parser unit + 13 parser CLI tests pass; M2 suite 125/125 |
 | M3 semantics/front end | Complete | 49 semantic unit + 18 integration tests pass; M3 suite 192/192 |
 | M4 TAC generation | Structural and VM corpus gates passed | Operator/order/control-flow execution has independent expected results |
 | M5 local optimization | Structural and VM corpus gates passed | Original/optimized executions match independent outcomes, including errors/input use |
 | M6 VM checkpoint | Passed | 31 unit + 40 end-to-end + 23 integration tests; full suite 392/392 |
-| M6 MIPS/target checkpoint | Pending | No generated assembly or real simulator validation yet |
+| M6 MARS checkpoint | Passed | MIPS backend, target runtime, six-phase exports, actual original/optimized MARS runs |
+| M6 QtSPIM compatibility | Pending | Simulator unavailable; no actual compatibility claim |
 
 ### Foundation evidence — 2026-11-06
 
@@ -221,3 +231,24 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 - Seeded runtime subcases: 53 input pairs for an independently modelled wrapping integer function, plus 35 effectful programs with independent scalar/array/input/output state models. Original and optimized executions match expectations; shared VM comparison is not the only oracle.
 - Runtime safety tests include 1,200 finite recursive levels, call/step/memory/output/input limits, memory reclamation, cancellation/live-output hooks, and defensive array checks. Limited comparisons are inconclusive, not equivalence successes.
 - Built VM checkpoint wheel under `/tmp/mini-c-m6-vm-wheels`; installed checks are recorded in `TEST_PLAN.md`. M6 stays open for MIPS/target validation. No specifications or original feature scope changed.
+
+### M6 MIPS/MARS evidence — 2026-11-06
+
+- Replaced the target placeholder with validated TAC-to-MIPS emission, deterministic
+  frame/global allocation, integer/binary32 operations, typed calls/returns,
+  explicit delay slots, source maps, and assembly/JSON exports.
+- Added standalone input parsing, bounds/zero checks, source diagnostics, and
+  target stack/input limits. Added six-phase `compile_mips`, `mips` export CLI,
+  and bounded external `mars` execution with structured completion reports.
+- MARS 4.5 runs through Java headlessly. Real tests exercise both TAC variants,
+  all demos, recursive local arrays, 20 live arguments, side-effect ordering,
+  float subnormals/NaNs/infinities/signed zero, integer limits, malformed/range/EOF
+  input, CR/LF/CRLF, large offsets, buffer boundaries, and resource failures.
+- Commands and simulator settings are documented in `docs/mips.md`; JARs stay
+  outside the repository. MARS results do not imply QtSPIM acceptance.
+- Specifications and AGENTS.md are unchanged. No commit/push performed by Codex.
+
+- Final full source run: **440/440 passed, 0 failures/skips** (97.331 seconds)
+  with real MARS enabled. Wheel build/reinstallation and separate installed
+  six-phase API, assembly/original/JSON export, MARS success, and exact runtime
+  failure checks passed. Git whitespace/ignore/tracking audit passed.

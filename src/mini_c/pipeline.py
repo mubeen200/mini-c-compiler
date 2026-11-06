@@ -9,6 +9,7 @@ from mini_c.semantic import SemanticResult, analyze
 from mini_c.icg_tac import generate_tac
 from mini_c.tac import TACProgram
 from mini_c.optimizer import OptimizationResult, optimize_tac
+from mini_c.codegen_mips import MIPSArtifact, MIPSOptions, generate_mips
 
 
 @dataclass(frozen=True)
@@ -99,3 +100,29 @@ def compile_optimized(source: str) -> OptimizationCompilationResult:
         phase = PhaseResult(Phase.OPTIMIZATION, diagnostics=(error.diagnostic,))
         return OptimizationCompilationResult(compilation.phases + (phase,), compilation.semantic_result,
                                              compilation.tac_program)
+
+
+@dataclass(frozen=True)
+class MIPSCompilationResult(OptimizationCompilationResult):
+    mips_artifact: MIPSArtifact | None = None
+
+    @property
+    def succeeded(self) -> bool:
+        return self.mips_artifact is not None
+
+
+def compile_mips(source: str, *, options: MIPSOptions | None = None) -> MIPSCompilationResult:
+    """Compile all six phases; execution remains a separate operation."""
+    compilation = compile_optimized(source)
+    if not compilation.succeeded:
+        return MIPSCompilationResult(compilation.phases, compilation.semantic_result,
+                                     compilation.tac_program, compilation.optimization_result)
+    try:
+        artifact = generate_mips(compilation.optimized_program, options=options)
+        phase = PhaseResult(Phase.CODE_GENERATION, artifact.to_dict())
+        return MIPSCompilationResult(compilation.phases + (phase,), compilation.semantic_result,
+                                     compilation.tac_program, compilation.optimization_result, artifact)
+    except CompilerError as error:
+        phase = PhaseResult(Phase.CODE_GENERATION, diagnostics=(error.diagnostic,))
+        return MIPSCompilationResult(compilation.phases + (phase,), compilation.semantic_result,
+                                     compilation.tac_program, compilation.optimization_result)
