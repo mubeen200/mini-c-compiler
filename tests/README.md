@@ -5,10 +5,15 @@
 Run `PYTHONPATH=src python3 -m unittest discover -s tests -v` from the root.
 The same `unittest.TestCase` tests are compatible with `python -m pytest` once
 the development dependency is installed. No separate reduced fallback suite
-is used. Current suite: 556 tests (524 at the acceptance checkpoint plus
-eight SPIM unit, five CLI, and nineteen native-target methods),
+is used. Current suite: 557 tests (524 at the acceptance checkpoint plus
+eight SPIM unit, five CLI, nineteen native-target methods, and one cross-platform
+export regression),
 including conversion matrices, invalid declarations, numeric sign combinations,
 operand errors, scanner boundary cases, and process-level diagnostic checks.
+
+The [2026-11-07 audit](../docs/test_audit.md) records 538 passed and 19 MARS-only
+skips with Streamlit and native SPIM enabled, plus the export newline/hash fix
+and the remaining manual checks.
 
 `unit/test_foundation.py` covers source spans, error formatting, token table
 contracts, phase-result state, type conversion rules, numeric boundaries, AST

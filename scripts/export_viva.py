@@ -23,8 +23,11 @@ def main(argv=None):
     parser.add_argument("--output-dir", type=Path, default=Path("output/viva"))
     args = parser.parse_args(argv)
     try:
-        source = (ROOT / "examples/viva_demo.c").read_text(encoding="utf-8")
-        inputs = (ROOT / "examples/viva_demo.input.txt").read_text(encoding="utf-8")
+        # Keep physical newlines for byte-exact exports and verification hashes.
+        source_bytes = (ROOT / "examples/viva_demo.c").read_bytes()
+        input_bytes = (ROOT / "examples/viva_demo.input.txt").read_bytes()
+        source = source_bytes.decode("utf-8")
+        inputs = input_bytes.decode("utf-8")
         expected = json.loads((ROOT / "examples/viva_demo.expected.json").read_text(encoding="utf-8"))
         compilation = compile_mips(source)
         if not compilation.succeeded:
@@ -43,13 +46,13 @@ def main(argv=None):
             executions[label] = result.to_dict()
         verification = {
             "compiler_version": __version__, "python_version": platform.python_version(),
-            "source_sha256": hashlib.sha256(source.encode()).hexdigest(),
-            "input_sha256": hashlib.sha256(inputs.encode()).hexdigest(),
+            "source_sha256": hashlib.sha256(source_bytes).hexdigest(),
+            "input_sha256": hashlib.sha256(input_bytes).hexdigest(),
             "expected": expected, "executions": executions,
             "target_execution": "Not run by this exporter; use the actual simulator tests",
         }
         files = {item.name: item.data for item in make_downloads(compilation, source) if item.name != "artifacts.zip"}
-        files["input.txt"] = inputs.encode()
+        files["input.txt"] = input_bytes
         files["expected_stdout.txt"] = expected["stdout"].encode()
         files["expected.json"] = (json.dumps(expected, indent=2) + "\n").encode()
         files["verification.json"] = (json.dumps(verification, indent=2) + "\n").encode()

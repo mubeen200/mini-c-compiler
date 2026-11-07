@@ -8,7 +8,7 @@ and MIPS outputs, plus a TAC interpreter and dashboard.
 MIPS runs in MARS 4.5 and native SPIM 8.0, with original/optimized output checked against
 independent expectations and VM behavior. A Streamlit dashboard now connects
 all six phases, live TAC execution, comparisons, and artifact downloads. Twenty-three
-actual Streamlit interaction tests pass. The suite contains 556 methods; real
+actual Streamlit interaction tests pass. The suite contains 557 methods; real
 MARS checks require `MARS_JAR` and UI checks require the optional UI extra.
 QtSPIM compatibility and manual browser/final acceptance remain pending.
 
