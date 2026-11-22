@@ -5,7 +5,6 @@ from dataclasses import replace
 import io
 import json
 import time
-from types import SimpleNamespace
 import unittest
 import zipfile
 
@@ -15,7 +14,6 @@ from mini_c.dashboard import (
 )
 from mini_c.runner import ComparisonOutcome
 from mini_c.tac_vm import ExecutionLimits, ExecutionStatus
-from mini_c.ui_dashboard import _load_upload
 
 
 class DashboardTests(unittest.TestCase):
@@ -241,26 +239,12 @@ class DashboardTests(unittest.TestCase):
             if item.mime == "application/json":
                 json.loads(item.data)
 
-    def test_upload_callback_replaces_editor_and_invalidates_artifacts(self):
+    def test_decoded_upload_replaces_source_and_invalidates_artifacts(self):
         workspace = self.workspace()
-        state = SimpleNamespace(workspace=workspace, upload=io.BytesIO(b"int main(){return 9;}"),
-                                source=workspace.source, load_error=None, action_error=None)
-        _load_upload(SimpleNamespace(session_state=state))
-        self.assertEqual(state.source, "int main(){return 9;}")
-        self.assertEqual(workspace.source, state.source)
+        workspace.set_source(read_document(b"int main(){return 9;}"))
+        self.assertEqual(workspace.source, "int main(){return 9;}")
         self.assertIsNone(workspace.compilation)
         self.assertEqual(workspace.downloads, ())
-        self.assertIsNone(state.load_error)
-
-    def test_bad_upload_clears_artifacts_and_preserves_editable_source(self):
-        workspace = self.workspace()
-        state = SimpleNamespace(workspace=workspace, upload=io.BytesIO(b"\xff"),
-                                source=workspace.source, load_error=None, action_error=None)
-        _load_upload(SimpleNamespace(session_state=state))
-        self.assertEqual(state.source, DEFAULT_SOURCE)
-        self.assertIsNone(workspace.compilation)
-        self.assertEqual(workspace.downloads, ())
-        self.assertIn("UTF-8", state.load_error)
 
     def test_snapshot_tree_distinguishes_pre_post_and_array_size(self):
         workspace = self.workspace("int main(){int a[2];int i=0;print(i++);print(++i);}")

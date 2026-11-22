@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Mini-C Compiler Workspace</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-background":"#191c1e","tertiary-container":"#5e6e85","tertiary-fixed-dim":"#b7c8e1","outline":"#737686","primary":"#004ac6","tertiary":"#46566c","on-primary-container":"#eeefff","inverse-surface":"#2d3133","on-primary":"#ffffff","tertiary-fixed":"#d3e4fe","on-secondary-fixed":"#131b2e","on-surface":"#191c1e","surface-bright":"#f7f9fb","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","primary-fixed":"#dbe1ff","error-container":"#ffdad6","on-secondary-fixed-variant":"#3f465c","on-error-container":"#93000a","on-primary-fixed":"#00174b","secondary-fixed-dim":"#bec6e0","background":"#f7f9fb","surface-container-highest":"#e0e3e5","surface-container":"#eceef0","secondary-fixed":"#dae2fd","primary-fixed-dim":"#b4c5ff","on-tertiary-fixed":"#0b1c30","primary-container":"#2563eb","on-secondary-container":"#5c647a","surface":"#f7f9fb","on-surface-variant":"#434655","on-secondary":"#ffffff","inverse-on-surface":"#eff1f3","error":"#ba1a1a","surface-container-high":"#e6e8ea","on-tertiary-container":"#e9f0ff","secondary-container":"#dae2fd","inverse-primary":"#b4c5ff","on-tertiary-fixed-variant":"#38485d","on-primary-fixed-variant":"#003ea8","surface-dim":"#d8dadc","surface-variant":"#e0e3e5","surface-tint":"#0053db","outline-variant":"#c3c6d7","surface-container-low":"#f2f4f6","on-error":"#ffffff","secondary":"#565e74"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"0.75rem","space-xs":"0.25rem","gutter":"1rem","space-2xl":"2rem","margin":"1rem","margin-mobile":"0.75rem","space-xl":"1.5rem","space-lg":"1rem","space-sm":"0.5rem","gutter-compact":"0.5rem"},"fontFamily":{"headline-lg":["Inter"],"code-lg":["JetBrains Mono"],"body-md":["Inter"],"body-sm":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"label-sm":["Inter"],"code-md":["JetBrains Mono"],"code-sm":["JetBrains Mono"],"headline-md":["Inter"],"body-lg":["Inter"]},"fontSize":{"headline-lg":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.02em","fontWeight":"600"}],"code-lg":["0.875rem",{"lineHeight":"1.5rem","letterSpacing":"0em","fontWeight":"400"}],"body-md":["0.875rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"body-sm":["0.8125rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-sm":["1rem",{"lineHeight":"1.5rem","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.02em","fontWeight":"600"}],"label-sm":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0.04em","fontWeight":"500"}],"code-md":["0.8125rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"code-sm":["0.75rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-md":["1.25rem",{"lineHeight":"1.75rem","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["0.9375rem",{"lineHeight":"1.5rem","letterSpacing":"-0.005em","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/60 shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="max-w-[1440px] mx-auto px-6 h-14 flex items-center justify-between gap-4"><div class="flex items-center gap-3"><img alt="Mini-C Gear Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBuSJGupHaQqxBPRQgepM0skX07T2xOtcIBSOeOBHRuWFQKkNTj2SlPGrVNZJYul_BzF-3uEFwY2vVE_k34zFOoqis3gaAINqBBIGd8enSsWv621JhZfonldB8EHJ3Tld1mtwFq5Saa6kz4PhVMkPBDPsSuP_e-HvzRp4ZQkbs7lfw2WonEpSipHPOBfOqslcJ-OY98rltwy4sh6W-yfswcWh8orexUHxobvEtyOEBG"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">Mini-C Compiler</span><span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/50">v1.2 CS420</span></div><div class="hidden md:flex items-center gap-2"><button class="h-9 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/60 flex items-center gap-2 font-label-md text-label-md transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-primary">code_blocks</span><span class="font-code-sm text-code-sm text-on-surface">factorial.mc (Recursive Factorial)</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span></button></div><div class="flex items-center gap-3"><nav class="hidden lg:flex items-center gap-5 mr-1" data-active-classes="text-primary font-semibold"><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-workbench" href="#">Workbench</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="pipeline-diagnostics" href="#">Diagnostics</a><a aria-current="page" class="transition-colors text-primary font-semibold" data-path="ast-explorer" href="#">AST Explorer</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="mips-virtual-machine" href="#">MIPS VM</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-documentation" href="#">Docs</a></nav><a class="w-9 h-9 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="compiler-settings" href="#" title="Compiler Settings"><span class="material-symbols-outlined text-[20px]">tune</span></a><button class="h-9 px-3.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-[0_1px_2px_rgba(37,99,235,0.2)] hover:bg-primary transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">play_arrow</span><span>Compile</span><kbd class="px-1.5 py-0.5 rounded bg-on-primary/20 text-on-primary font-code-sm text-code-sm uppercase tracking-wide">⌘B</kbd></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between gap-3 overflow-x-auto"><div class="flex items-center gap-2"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider pr-1">Pipeline:</span><div class="flex items-center gap-1.5"><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>1. Tokens</span></a><a class="h-7 px-2.5 rounded-md border border-primary-fixed bg-secondary-fixed text-primary font-label-sm text-label-sm flex items-center gap-1.5 font-semibold" data-path="ast-explorer" href="#"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span>2. Syntax (AST)</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="pipeline-diagnostics" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>3. Semantics</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>4. TAC</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>5. Optimize</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="mips-virtual-machine" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>6. MIPS</span></a></div></div><div class="flex items-center gap-2"><button class="h-7 px-2.5 rounded-md bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/60 flex items-center gap-1.5 font-label-sm text-label-sm transition-colors" type="button"><span class="material-symbols-outlined text-[14px] text-primary">terminal</span><span>Run</span></button></div></div></div></header><main class="w-full max-w-[1440px] mx-auto px-6 pt-24 pb-8 flex-1 bg-surface"><div class="flex flex-col w-full">
+<!-- Section Header & Controls -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+<div>
+<div class="flex items-center gap-2.5">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-semibold">Syntax tree</h1>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-primary font-label-sm text-label-sm font-semibold">AST Graph View</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">How your code is structured · Abstract Syntax Tree generated by LALR(1) Parser</p>
+</div>
+<!-- Toolbar controls -->
+<div class="flex flex-wrap items-center gap-3">
+<!-- Search input -->
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2.5 text-[18px] text-on-surface-variant pointer-events-none">search</span>
+<input class="h-9 w-48 md:w-56 pl-8 pr-7 rounded-lg bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/70 font-code-sm text-code-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all" id="nodeSearchInput" placeholder="Search nodes... /" type="text"/>
+<kbd class="absolute right-2 px-1 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-sm text-[10px] pointer-events-none">/</kbd>
+</div>
+<!-- Segmented View Switcher -->
+<div class="flex items-center p-1 rounded-lg bg-surface-container text-on-surface-variant">
+<button class="flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface-container-lowest text-on-surface font-label-md text-label-md font-semibold shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">account_tree</span>
+<span>Graph</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1 rounded-md text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">data_object</span>
+<span>Code</span>
+</button>
+</div>
+<!-- Export SVG Action -->
+<button class="h-9 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface shadow-sm font-label-md text-label-md flex items-center gap-1.5 transition-colors" title="Export High-Resolution Vector" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">file_download</span>
+<span>Export SVG</span>
+</button>
+</div>
+</div>
+<!-- Legend & Diagnostic Metric Strip -->
+<div class="flex flex-wrap items-center justify-between gap-3 p-2.5 mb-3 rounded-xl bg-surface-container-low">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold mr-1">Categories:</span>
+<!-- Declarations -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-fixed/50 text-on-primary-fixed font-label-sm text-label-sm font-medium">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span>Declarations</span>
+</div>
+<!-- Statements -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fef3c7] text-[#92400e] font-label-sm text-label-sm font-medium">
+<span class="w-2 h-2 rounded-full bg-[#f59e0b]"></span>
+<span>Statements</span>
+</div>
+<!-- Expressions -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#dcfce7] text-[#166534] font-label-sm text-label-sm font-medium">
+<span class="w-2 h-2 rounded-full bg-[#16a34a]"></span>
+<span>Expressions</span>
+</div>
+<!-- Leaves / Literals -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f3e8ff] text-[#6b21a8] font-label-sm text-label-sm font-medium">
+<span class="w-2 h-2 rounded-full bg-[#9333ea]"></span>
+<span>Leaves / Literals</span>
+</div>
+</div>
+<!-- Tree Metrics -->
+<div class="flex items-center gap-3 font-code-sm text-code-sm text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-primary">hub</span><strong>42</strong> nodes</span>
+<span class="text-outline-variant">·</span>
+<span>Depth: <strong class="text-on-surface">5</strong></span>
+<span class="text-outline-variant">·</span>
+<span>Root: <strong class="text-on-surface">Program</strong></span>
+<span class="text-outline-variant">·</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-[11px] font-semibold">Strict Mini-C</span>
+</div>
+</div>
+<!-- Interactive Canvas Main Card -->
+<div class="relative w-full h-[660px] rounded-xl bg-surface-container-lowest shadow-md overflow-hidden flex select-none">
+<!-- Graph Canvas Background Layer -->
+<div class="relative flex-1 h-full overflow-hidden cursor-grab active:cursor-grabbing" id="viewportCanvas" style="background-image: radial-gradient(#c3c6d7 1px, transparent 1px); background-size: 24px 24px;">
+<!-- Zoom/Pan Canvas Surface -->
+<div class="absolute inset-0 w-[1400px] h-[800px] transform-gpu origin-top-left transition-transform duration-75" id="graphLayer">
+<!-- SVG Curved Connectors -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="activeBranchGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#004ac6" stop-opacity="0.9"></stop>
+<stop offset="100%" stop-color="#2563eb" stop-opacity="1"></stop>
+</lineargradient>
+<filter height="140%" id="activeGlow" width="140%" x="-20%" y="-20%">
+<fedropshadow dx="0" dy="2" flood-color="#2563eb" flood-opacity="0.35" stddeviation="4"></fedropshadow>
+</filter>
+</defs>
+<!-- Root -> FunctionDecl factorial -->
+<path d="M 520 68 C 520 95, 520 100, 520 128" fill="none" stroke="#737686" stroke-opacity="0.4" stroke-width="2"></path>
+<!-- FunctionDecl factorial -> ParamList (Left) -->
+<path d="M 470 182 C 470 215, 270 210, 270 248" fill="none" stroke="#737686" stroke-opacity="0.4" stroke-width="2"></path>
+<!-- FunctionDecl factorial -> CompoundStmt (Right) -->
+<path d="M 570 182 C 570 215, 750 210, 750 248" fill="none" stroke="#737686" stroke-opacity="0.4" stroke-width="2"></path>
+<!-- ParamList -> ParamDecl n -->
+<path d="M 270 300 C 270 325, 270 330, 270 358" fill="none" stroke="#737686" stroke-opacity="0.4" stroke-width="2"></path>
+<!-- CompoundStmt -> IfStmt -->
+<path d="M 700 302 C 700 330, 560 335, 560 368" fill="none" stroke="#737686" stroke-opacity="0.4" stroke-width="2"></path>
+<!-- CompoundStmt -> ReturnStmt (Active Parent Branch) -->
+<path d="M 800 302 C 800 330, 930 335, 930 368" fill="none" stroke="#004ac6" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- IfStmt -> BinaryOp <= (Cond) -->
+<path d="M 510 424 C 510 450, 440 455, 440 488" fill="none" stroke="#737686" stroke-dasharray="4 3" stroke-opacity="0.4" stroke-width="1.8"></path>
+<!-- IfStmt -> ReturnStmt 1 (Then) -->
+<path d="M 610 424 C 610 450, 650 455, 650 488" fill="none" stroke="#737686" stroke-opacity="0.4" stroke-width="1.8"></path>
+<!-- ReturnStmt -> Selected BinaryOp * -->
+<path d="M 930 424 C 930 450, 930 455, 930 488" fill="none" filter="url(#activeGlow)" stroke="#004ac6" stroke-linecap="round" stroke-width="3"></path>
+<!-- Selected BinaryOp * -> Left Leaf: Identifier n -->
+<path d="M 870 544 C 870 572, 810 575, 810 608" fill="none" stroke="#004ac6" stroke-linecap="round" stroke-width="2"></path>
+<!-- Selected BinaryOp * -> Right Branch: CallExpr factorial -->
+<path d="M 990 544 C 990 572, 1050 575, 1050 608" fill="none" stroke="#004ac6" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+<!-- ================= LEVEL 1: ROOT ================= -->
+<div class="absolute left-[445px] top-[20px] z-10">
+<div class="w-[150px] p-2.5 rounded-xl bg-surface-container-lowest shadow-md hover:shadow-lg transition-all group cursor-pointer flex flex-col items-center">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="px-1.5 py-0.2 rounded bg-primary text-on-primary font-label-sm text-[10px] uppercase font-bold tracking-wider">ROOT</span>
+<span class="font-label-sm text-label-sm font-semibold text-primary">Program</span>
+</div>
+<span class="font-code-sm text-[11px] text-on-surface-variant font-medium">factorial.mc</span>
+</div>
+</div>
+<!-- ================= LEVEL 2 ================= -->
+<div class="absolute left-[410px] top-[128px] z-10">
+<div class="w-[220px] p-3 rounded-xl bg-surface-container-lowest shadow-md hover:shadow-lg transition-all group cursor-pointer">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm font-semibold">FunctionDecl</span>
+<span class="font-code-sm text-[11px] text-[#16a34a] font-semibold bg-[#dcfce7] px-1.5 py-0.5 rounded">int</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-code-md text-code-md font-semibold text-on-surface">factorial</span>
+<span class="font-code-sm text-[11px] text-on-surface-variant">(int n)</span>
+</div>
+</div>
+</div>
+<!-- ================= LEVEL 3 ================= -->
+<!-- ParamList -->
+<div class="absolute left-[190px] top-[248px] z-10">
+<div class="w-[160px] p-2.5 rounded-xl bg-surface-container-lowest shadow-md hover:shadow-lg transition-all cursor-pointer">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">ParamList</span>
+</div>
+<span class="font-code-sm text-[11px] text-on-surface-variant">arity: 1 param</span>
+</div>
+</div>
+<!-- CompoundStmt -->
+<div class="absolute left-[660px] top-[248px] z-10">
+<div class="w-[180px] p-2.5 rounded-xl bg-surface-container-lowest shadow-md hover:shadow-lg transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1">
+<span class="px-2 py-0.5 rounded-full bg-[#fef3c7] text-[#92400e] font-label-sm text-label-sm font-semibold">CompoundStmt</span>
+<span class="font-code-sm text-[11px] text-on-surface-variant">{ 2 stmts }</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant">Function body scope</span>
+</div>
+</div>
+<!-- ================= LEVEL 4 ================= -->
+<!-- ParamDecl n -->
+<div class="absolute left-[185px] top-[358px] z-10">
+<div class="w-[170px] p-2.5 rounded-xl bg-surface-container-lowest shadow-md hover:shadow-lg transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1">
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed/60 text-primary font-label-sm text-[11px] font-semibold">ParamDecl</span>
+<span class="font-code-sm text-[11px] text-[#16a34a] font-semibold">int</span>
+</div>
+<div class="font-code-sm text-code-sm text-on-surface font-semibold">Identifier: n</div>
+</div>
+</div>
+<!-- IfStmt -->
+<div class="absolute left-[475px] top-[368px] z-10">
+<div class="w-[170px] p-2.5 rounded-xl bg-surface-container-lowest shadow-md hover:shadow-lg transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1">
+<span class="px-2 py-0.5 rounded bg-[#fef3c7] text-[#92400e] font-label-sm text-[11px] font-semibold">IfStmt</span>
+<span class="font-code-sm text-[10px] text-on-surface-variant">line 3</span>
+</div>
+<span class="font-code-sm text-[11px] text-on-surface">Base condition</span>
+</div>
+</div>
+<!-- ReturnStmt (Outer) -->
+<div class="absolute left-[845px] top-[368px] z-10">
+<div class="w-[170px] p-2.5 rounded-xl bg-surface-container-lowest shadow-md hover:shadow-lg transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1">
+<span class="px-2 py-0.5 rounded bg-[#fef3c7] text-[#92400e] font-label-sm text-[11px] font-semibold">ReturnStmt</span>
+<span class="font-code-sm text-[10px] text-primary font-semibold">active line 6</span>
+</div>
+<span class="font-code-sm text-[11px] text-on-surface">return n * fact...</span>
+</div>
+</div>
+<!-- ================= LEVEL 5 ================= -->
+<!-- Cond: BinaryOp <= -->
+<div class="absolute left-[360px] top-[488px] z-10">
+<div class="w-[160px] p-2 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-0.5">
+<span class="px-1.5 py-0.5 rounded bg-[#dcfce7] text-[#166534] font-label-sm text-[10px] font-semibold">BinaryOp</span>
+<span class="font-code-sm text-code-sm font-bold text-primary">&lt;=</span>
+</div>
+<div class="font-code-sm text-[11px] text-on-surface-variant">Left: n, Right: 1</div>
+</div>
+</div>
+<!-- Then: ReturnStmt 1 -->
+<div class="absolute left-[585px] top-[488px] z-10">
+<div class="w-[130px] p-2 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-0.5">
+<span class="px-1.5 py-0.5 rounded bg-[#fef3c7] text-[#92400e] font-label-sm text-[10px] font-semibold">Return</span>
+<span class="font-code-sm text-code-sm font-bold text-[#6b21a8]">1</span>
+</div>
+<span class="font-code-sm text-[10px] text-on-surface-variant">IntLiteral: 1</span>
+</div>
+</div>
+<!-- SELECTED NODE: BinaryOp * -->
+<div class="absolute left-[830px] top-[488px] z-20">
+<div class="w-[200px] p-3 rounded-xl bg-surface-container-lowest shadow-xl ring-2 ring-primary ring-offset-2 transform -translate-y-0.5 transition-all cursor-pointer relative">
+<!-- Pulsing selection badge -->
+<div class="absolute -top-2.5 -right-2 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[10px] font-bold tracking-wide shadow-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-primary animate-ping"></span>
+<span>SELECTED</span>
+</div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-2 py-0.5 rounded-full bg-[#dcfce7] text-[#166534] font-label-sm text-label-sm font-semibold">BinaryOp</span>
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-primary font-code-sm text-code-sm font-bold">*</span>
+</div>
+<div class="flex items-baseline justify-between">
+<div class="font-code-md text-code-md font-bold text-on-surface">n * factorial(..)</div>
+<span class="font-code-sm text-[11px] text-[#16a34a] font-semibold">int</span>
+</div>
+<div class="mt-1.5 pt-1.5 bg-surface-container-low/50 rounded p-1 flex items-center justify-between text-on-surface-variant font-code-sm text-[10px]">
+<span>TAC: t0 = n * t1</span>
+<span class="text-primary font-medium">L6:C14</span>
+</div>
+</div>
+</div>
+<!-- ================= LEVEL 6 ================= -->
+<!-- Identifier n (Leaf) -->
+<div class="absolute left-[735px] top-[608px] z-10">
+<div class="w-[150px] p-2.5 rounded-xl bg-[#f8fafc] shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1">
+<span class="px-1.5 py-0.5 rounded bg-[#f3e8ff] text-[#6b21a8] font-label-sm text-[10px] font-semibold">Leaf Identifier</span>
+<span class="font-code-sm text-[10px] text-on-surface-variant">L6:C12</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-code-md text-code-md font-bold text-on-surface">n</span>
+<span class="font-code-sm text-[11px] text-secondary">sym: local</span>
+</div>
+</div>
+</div>
+<!-- CallExpr factorial(n - 1) with collapsed subtree badge -->
+<div class="absolute left-[955px] top-[608px] z-10">
+<div class="w-[210px] p-2.5 rounded-xl bg-surface-container-lowest shadow-md hover:shadow-lg transition-all group cursor-pointer">
+<div class="flex items-center justify-between mb-1">
+<span class="px-2 py-0.5 rounded-full bg-[#dcfce7] text-[#166534] font-label-sm text-[10px] font-semibold">CallExpr</span>
+<!-- Collapsed subtree pill badge -->
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-primary font-label-sm text-[11px] font-bold flex items-center gap-1 shadow-xs hover:bg-primary hover:text-on-primary transition-colors" title="Click to expand subtree (ArgList, BinaryOp -, IntLiteral 1)">
+<span>+3</span>
+<span class="material-symbols-outlined text-[13px]">unfold_more</span>
+</span>
+</div>
+<div class="font-code-sm text-code-sm font-semibold text-on-surface truncate">factorial(n - 1)</div>
+<span class="font-code-sm text-[10px] text-on-surface-variant mt-0.5 block">Subtree collapsed · Click to expand</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Details Panel (Sliding in / docked from right) -->
+<aside class="w-[310px] h-full bg-surface-container-lowest shadow-xl flex flex-col z-30 transition-all duration-300" id="inspectorDrawer">
+<!-- Drawer Header -->
+<div class="h-12 px-4 flex items-center justify-between bg-surface-container-low/70">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">info</span>
+<span class="font-label-md text-label-md text-on-surface uppercase tracking-wider font-semibold">Node Inspector</span>
+<span class="px-1.5 py-0.2 rounded bg-[#dcfce7] text-[#166534] font-label-sm text-[10px] font-bold">BinaryOp</span>
+</div>
+<button class="w-6 h-6 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" id="closeDrawerBtn" title="Close Panel">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Drawer Content Body -->
+<div class="flex-1 overflow-y-auto p-4 space-y-4">
+<!-- Focused Entity Banner -->
+<div class="p-3 rounded-lg bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Selected Construct</span>
+<div class="font-code-md text-headline-sm font-bold text-on-surface mt-0.5 flex items-center gap-2">
+<span>BinaryOp (*)</span>
+<span class="w-2 h-2 rounded-full bg-[#16a34a]"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Multiplication of identifier and recursive call expression.</p>
+</div>
+<!-- Detailed Attributes Table -->
+<div class="space-y-2.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Attributes &amp; Metadata</span>
+<div class="rounded-lg bg-surface-container-lowest divide-y divide-outline-variant/30 text-body-sm">
+<div class="flex items-center justify-between p-2">
+<span class="text-on-surface-variant">Category</span>
+<span class="font-semibold text-on-surface">Expression (Arithmetic)</span>
+</div>
+<div class="flex items-center justify-between p-2">
+<span class="text-on-surface-variant">Source Span</span>
+<span class="font-code-sm text-code-sm font-semibold text-primary">Line 6, Col 14</span>
+</div>
+<div class="flex items-center justify-between p-2">
+<span class="text-on-surface-variant">Operator</span>
+<span class="font-code-sm text-code-sm font-bold text-on-surface">* (MULT)</span>
+</div>
+<div class="flex items-center justify-between p-2">
+<span class="text-on-surface-variant">Child Nodes</span>
+<span class="font-semibold text-on-surface">2 (Identifier, CallExpr)</span>
+</div>
+<div class="flex items-center justify-between p-2">
+<span class="text-on-surface-variant">Resolved Type</span>
+<span class="px-2 py-0.5 rounded bg-[#dcfce7] text-[#166534] font-code-sm text-[11px] font-bold">int (signed 32-bit)</span>
+</div>
+<div class="flex items-center justify-between p-2">
+<span class="text-on-surface-variant">Constant Eval</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant italic">false (dynamic)</span>
+</div>
+<div class="flex items-center justify-between p-2">
+<span class="text-on-surface-variant">Subtree Size</span>
+<span class="font-code-sm text-code-sm font-semibold text-on-surface">5 total nodes</span>
+</div>
+</div>
+</div>
+<!-- TAC Representation Preview Card -->
+<div class="p-3 rounded-lg bg-surface-container">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold uppercase tracking-wider flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary">memory</span>
+<span>Intermediate Representation</span>
+</span>
+<span class="font-code-sm text-[10px] text-secondary font-semibold">3-Address Code</span>
+</div>
+<div class="p-2 rounded bg-surface-container-lowest font-code-sm text-code-sm text-on-surface space-y-1">
+<div class="text-on-surface-variant">// Lowered Three-Address Code:</div>
+<div class="font-semibold text-primary">t1 = call factorial, 1</div>
+<div class="font-bold text-on-surface bg-secondary-fixed/50 px-1 py-0.5 rounded">t0 = n * t1</div>
+<div class="text-on-surface-variant">return t0</div>
+</div>
+</div>
+<!-- Quick actions -->
+<div class="pt-2 flex flex-col gap-2">
+<button class="w-full h-8 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary font-label-md text-label-md flex items-center justify-center gap-2 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">code</span>
+<span>Focus in Source Editor</span>
+</button>
+<button class="w-full h-8 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center justify-center gap-2 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">flowchart</span>
+<span>Inspect TAC Lowering</span>
+</button>
+</div>
+</div>
+</aside>
+<!-- Canvas Floating Overlays: Minimap (Bottom-Left) -->
+<div class="absolute bottom-4 left-4 z-20 flex items-end gap-3 pointer-events-auto">
+<div class="w-[130px] h-[85px] rounded-lg bg-surface-container-lowest/90 backdrop-blur-md shadow-md p-1.5 flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-[10px] text-on-surface-variant uppercase font-semibold">Minimap</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+</div>
+<!-- Miniature Wireframe Tree Representation -->
+<div class="relative w-full h-11 bg-surface-container-low rounded overflow-hidden">
+<!-- Tree dots -->
+<div class="absolute top-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary"></div>
+<div class="absolute top-3.5 left-1/2 -translate-x-1/2 w-2 h-1.5 rounded-full bg-primary"></div>
+<div class="absolute top-6 left-5 w-1.5 h-1.5 rounded-full bg-outline"></div>
+<div class="absolute top-6 left-16 w-2 h-1.5 rounded-full bg-[#f59e0b]"></div>
+<div class="absolute top-8 left-14 w-1.5 h-1.5 rounded-full bg-[#dcfce7]"></div>
+<div class="absolute top-8 left-20 w-2 h-1.5 rounded-full bg-primary"></div>
+<!-- Visible viewport window box -->
+<div class="absolute top-4 left-8 w-14 h-6 rounded bg-primary-fixed/30 ring-1 ring-primary pointer-events-none"></div>
+</div>
+</div>
+<span class="hidden sm:inline-block font-label-sm text-label-sm text-on-surface-variant bg-surface-container-lowest/80 backdrop-blur-sm px-2.5 py-1 rounded-md shadow-sm">
+        Scroll to zoom · Drag to pan · Space to reset
+      </span>
+</div>
+<!-- Canvas Floating Controls: Zoom & View (Bottom-Right) -->
+<div class="absolute bottom-4 right-[324px] z-20 pointer-events-auto">
+<div class="h-9 px-1 rounded-lg bg-surface-container-lowest/95 backdrop-blur-md shadow-md flex items-center gap-0.5 text-on-surface">
+<button class="w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" id="zoomOutBtn" title="Zoom Out (Ctrl -)">
+<span class="material-symbols-outlined text-[17px]">remove</span>
+</button>
+<span class="px-2 font-code-sm text-code-sm font-semibold text-on-surface select-none" id="zoomPercentage">100%</span>
+<button class="w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" id="zoomInBtn" title="Zoom In (Ctrl +)">
+<span class="material-symbols-outlined text-[17px]">add</span>
+</button>
+<div class="w-[1px] h-4 bg-outline-variant/60 mx-1"></div>
+<button class="w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" id="fitScreenBtn" title="Fit to Screen">
+<span class="material-symbols-outlined text-[17px]">fit_screen</span>
+</button>
+<button class="w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" id="centerRootBtn" title="Center on Root">
+<span class="material-symbols-outlined text-[17px]">filter_center_focus</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Micro Inline Script for Interactive Canvas Pan, Zoom, and Inspector Toggle -->
+<script>
+    (function initAstExplorer() {
+      const graphLayer = document.getElementById('graphLayer');
+      const viewportCanvas = document.getElementById('viewportCanvas');
+      const zoomInBtn = document.getElementById('zoomInBtn');
+      const zoomOutBtn = document.getElementById('zoomOutBtn');
+      const zoomPercentage = document.getElementById('zoomPercentage');
+      const fitScreenBtn = document.getElementById('fitScreenBtn');
+      const centerRootBtn = document.getElementById('centerRootBtn');
+      const inspectorDrawer = document.getElementById('inspectorDrawer');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+      let scale = 1.0;
+      let panX = 0;
+      let panY = 0;
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+
+      function updateTransform() {
+        if (!graphLayer) return;
+        graphLayer.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+        if (zoomPercentage) {
+          zoomPercentage.textContent = Math.round(scale * 100) + '%';
+        }
+      }
+
+      // Drag / Pan Canvas
+      if (viewportCanvas) {
+        viewportCanvas.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button') || e.target.closest('#inspectorDrawer')) return;
+          isDragging = true;
+          startX = e.clientX - panX;
+          startY = e.clientY - panY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          panX = e.clientX - startX;
+          panY = e.clientY - startY;
+          updateTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+          isDragging = false;
+        });
+
+        // Wheel Zoom
+        viewportCanvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const zoomFactor = e.deltaY < 0 ? 1.08 : 0.92;
+          scale = Math.min(Math.max(0.4, scale * zoomFactor), 2.2);
+          updateTransform();
+        }, { passive: false });
+      }
+
+      // Button controls
+      if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', () => {
+          scale = Math.min(scale + 0.15, 2.2);
+          updateTransform();
+        });
+      }
+
+      if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', () => {
+          scale = Math.max(scale - 0.15, 0.4);
+          updateTransform();
+        });
+      }
+
+      if (fitScreenBtn) {
+        fitScreenBtn.addEventListener('click', () => {
+          scale = 0.85;
+          panX = 30;
+          panY = 10;
+          updateTransform();
+        });
+      }
+
+      if (centerRootBtn) {
+        centerRootBtn.addEventListener('click', () => {
+          scale = 1.0;
+          panX = -200;
+          panY = 20;
+          updateTransform();
+        });
+      }
+
+      // Toggle drawer
+      if (closeDrawerBtn && inspectorDrawer) {
+        closeDrawerBtn.addEventListener('click', () => {
+          inspectorDrawer.classList.toggle('hidden');
+        });
+      }
+
+      // Hotkey Space for Reset
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+          e.preventDefault();
+          scale = 1.0;
+          panX = 0;
+          panY = 0;
+          updateTransform();
+        }
+      });
+    })();
+  </script>
+</div></main><footer class="w-full border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-secondary">school</span><span>Compiler Construction Lab · Mubeen &amp; Ashar</span></div><div class="flex items-center gap-4"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#16A34A]"></span><span>Ready</span></div><span class="text-outline-variant">|</span><span class="font-code-sm text-code-sm text-secondary">Target: MIPS32 R2</span></div></div></footer></body></html>

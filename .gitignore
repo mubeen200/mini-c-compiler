@@ -8,6 +8,10 @@ htmlcov/
 build/
 dist/
 output/
+node_modules/
+playwright-report/
+test-results/
+src/mini_c/dashboard_static/
 .agents/
 .codex/
 .aws/

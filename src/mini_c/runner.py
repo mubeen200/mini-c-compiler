@@ -87,6 +87,11 @@ def compare_runs(source: str, input_text: str = "", *, limits: ExecutionLimits |
     shared, so independently expected outputs remain necessary test evidence.
     """
     compilation = compile_optimized(source)
+    return compare_compilation(compilation, input_text, limits=limits, cancelled=cancelled)
+
+
+def compare_compilation(compilation, input_text: str, *, limits=None, cancelled=None):
+    """Compare the original and optimized TAC retained by a compilation."""
     if not compilation.succeeded:
         return ExecutionComparison(compilation, ComparisonOutcome.COMPILE_ERROR, None, None)
     original = execute_tac(compilation.tac_program, input_text, limits=limits, cancelled=cancelled)

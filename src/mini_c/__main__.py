@@ -1,10 +1,8 @@
 """Local compiler artifacts and bounded TAC execution."""
 
 import argparse
-import importlib.util
 import json
 import math
-import subprocess
 from pathlib import Path
 import sys
 
@@ -38,9 +36,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command")
-    dashboard_parser = subparsers.add_parser("dashboard", help="Launch the Streamlit dashboard")
+    dashboard_parser = subparsers.add_parser("dashboard", help="Launch the React dashboard")
     dashboard_parser.add_argument("--host", default="127.0.0.1")
     dashboard_parser.add_argument("--port", type=int, default=8501)
+    dashboard_parser.add_argument("--api-only", action="store_true", help="Serve the API for Vite development")
     for command, description, formats in (
         ("lex", "Inspect a Mini-C source token stream", ("table", "json")),
         ("parse", "Inspect a Mini-C abstract syntax tree", ("tree", "json")),
@@ -87,16 +86,16 @@ def main(argv: list[str] | None = None) -> int:
     if arguments.command == "dashboard":
         if not 1 <= arguments.port <= 65535:
             parser.error("Dashboard port must be between 1 and 65535")
-        if importlib.util.find_spec("streamlit") is None:
-            print("[Setup Error]: Install the dashboard with: python -m pip install '.[ui]'", file=sys.stderr)
-            return 2
-        command = [sys.executable, "-m", "streamlit", "run", str(Path(__file__).with_name("ui_dashboard.py")),
-                   "--server.address", arguments.host, "--server.port", str(arguments.port),
-                   "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+        from mini_c.dashboard_server import serve_dashboard
+
         try:
-            return subprocess.run(command, check=False).returncode
+            serve_dashboard(arguments.host, arguments.port, api_only=arguments.api_only)
         except KeyboardInterrupt:
             return 0
+        except OSError as error:
+            print(f"[Setup Error]: {error}", file=sys.stderr)
+            return 2
+        return 0
     if arguments.command in {"mars", "spim"}:
         if arguments.source == "-" and arguments.input_file == "-":
             parser.error("Source and runtime input cannot both read stdin")

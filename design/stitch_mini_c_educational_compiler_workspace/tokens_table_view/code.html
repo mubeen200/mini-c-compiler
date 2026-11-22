@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Mini-C Compiler Workspace</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-background":"#191c1e","tertiary-container":"#5e6e85","tertiary-fixed-dim":"#b7c8e1","outline":"#737686","primary":"#004ac6","tertiary":"#46566c","on-primary-container":"#eeefff","inverse-surface":"#2d3133","on-primary":"#ffffff","tertiary-fixed":"#d3e4fe","on-secondary-fixed":"#131b2e","on-surface":"#191c1e","surface-bright":"#f7f9fb","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","primary-fixed":"#dbe1ff","error-container":"#ffdad6","on-secondary-fixed-variant":"#3f465c","on-error-container":"#93000a","on-primary-fixed":"#00174b","secondary-fixed-dim":"#bec6e0","background":"#f7f9fb","surface-container-highest":"#e0e3e5","surface-container":"#eceef0","secondary-fixed":"#dae2fd","primary-fixed-dim":"#b4c5ff","on-tertiary-fixed":"#0b1c30","primary-container":"#2563eb","on-secondary-container":"#5c647a","surface":"#f7f9fb","on-surface-variant":"#434655","on-secondary":"#ffffff","inverse-on-surface":"#eff1f3","error":"#ba1a1a","surface-container-high":"#e6e8ea","on-tertiary-container":"#e9f0ff","secondary-container":"#dae2fd","inverse-primary":"#b4c5ff","on-tertiary-fixed-variant":"#38485d","on-primary-fixed-variant":"#003ea8","surface-dim":"#d8dadc","surface-variant":"#e0e3e5","surface-tint":"#0053db","outline-variant":"#c3c6d7","surface-container-low":"#f2f4f6","on-error":"#ffffff","secondary":"#565e74"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"0.75rem","space-xs":"0.25rem","gutter":"1rem","space-2xl":"2rem","margin":"1rem","margin-mobile":"0.75rem","space-xl":"1.5rem","space-lg":"1rem","space-sm":"0.5rem","gutter-compact":"0.5rem"},"fontFamily":{"headline-lg":["Inter"],"code-lg":["JetBrains Mono"],"body-md":["Inter"],"body-sm":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"label-sm":["Inter"],"code-md":["JetBrains Mono"],"code-sm":["JetBrains Mono"],"headline-md":["Inter"],"body-lg":["Inter"]},"fontSize":{"headline-lg":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.02em","fontWeight":"600"}],"code-lg":["0.875rem",{"lineHeight":"1.5rem","letterSpacing":"0em","fontWeight":"400"}],"body-md":["0.875rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"body-sm":["0.8125rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-sm":["1rem",{"lineHeight":"1.5rem","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.02em","fontWeight":"600"}],"label-sm":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0.04em","fontWeight":"500"}],"code-md":["0.8125rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"code-sm":["0.75rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-md":["1.25rem",{"lineHeight":"1.75rem","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["0.9375rem",{"lineHeight":"1.5rem","letterSpacing":"-0.005em","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/60 shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="max-w-[1440px] mx-auto px-6 h-14 flex items-center justify-between gap-4"><div class="flex items-center gap-3"><img alt="Mini-C Gear Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBuSJGupHaQqxBPRQgepM0skX07T2xOtcIBSOeOBHRuWFQKkNTj2SlPGrVNZJYul_BzF-3uEFwY2vVE_k34zFOoqis3gaAINqBBIGd8enSsWv621JhZfonldB8EHJ3Tld1mtwFq5Saa6kz4PhVMkPBDPsSuP_e-HvzRp4ZQkbs7lfw2WonEpSipHPOBfOqslcJ-OY98rltwy4sh6W-yfswcWh8orexUHxobvEtyOEBG"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">Mini-C Compiler</span><span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/50">v1.2 CS420</span></div><div class="hidden md:flex items-center gap-2"><button class="h-9 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/60 flex items-center gap-2 font-label-md text-label-md transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-primary">code_blocks</span><span class="font-code-sm text-code-sm text-on-surface">factorial.mc (Recursive Factorial)</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span></button></div><div class="flex items-center gap-3"><nav class="hidden lg:flex items-center gap-5 mr-1" data-active-classes="text-primary font-semibold"><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-workbench" href="#">Workbench</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="pipeline-diagnostics" href="#">Diagnostics</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="ast-explorer" href="#">AST Explorer</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="mips-virtual-machine" href="#">MIPS VM</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-documentation" href="#">Docs</a></nav><a class="w-9 h-9 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="compiler-settings" href="#" title="Compiler Settings"><span class="material-symbols-outlined text-[20px]">tune</span></a><button class="h-9 px-3.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-[0_1px_2px_rgba(37,99,235,0.2)] hover:bg-primary transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">play_arrow</span><span>Compile</span><kbd class="px-1.5 py-0.5 rounded bg-on-primary/20 text-on-primary font-code-sm text-code-sm uppercase tracking-wide">⌘B</kbd></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between gap-3 overflow-x-auto"><div class="flex items-center gap-2"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider pr-1">Pipeline:</span><div class="flex items-center gap-1.5"><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>1. Tokens</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="ast-explorer" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>2. Syntax (AST)</span></a><a class="h-7 px-2.5 rounded-md border border-primary-fixed bg-secondary-fixed text-primary font-label-sm text-label-sm flex items-center gap-1.5 font-semibold" data-path="pipeline-diagnostics" href="#"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span>3. Semantics</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>4. TAC</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>5. Optimize</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="mips-virtual-machine" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>6. MIPS</span></a></div></div><div class="flex items-center gap-2"><button class="h-7 px-2.5 rounded-md bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/60 flex items-center gap-1.5 font-label-sm text-label-sm transition-colors" type="button"><span class="material-symbols-outlined text-[14px] text-primary">terminal</span><span>Run</span></button></div></div></div></header><main class="w-full max-w-[1440px] mx-auto px-6 pt-24 pb-8 flex-1 bg-surface"><div class="flex flex-col w-full">
+<!-- Subtle decorative ambient radial glow -->
+<div class="relative w-full">
+<div class="absolute -top-10 left-1/3 w-96 h-36 bg-gradient-to-br from-primary-fixed-dim/20 via-secondary-container/10 to-transparent blur-3xl pointer-events-none -z-10"></div>
+<!-- Top Control & Context Header -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6">
+<div class="space-y-1">
+<div class="flex items-center gap-3">
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Tokens</h1>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
+            Lexical Phase
+          </span>
+</div>
+<p class="font-body-md text-body-md text-secondary">
+          How the compiler reads your code as meaningful pieces
+        </p>
+</div>
+<!-- Toolbar Right Actions -->
+<div class="flex flex-wrap items-center gap-3">
+<!-- View Archetype Switcher -->
+<div class="inline-flex p-1 rounded-lg bg-surface-container shadow-sm">
+<button class="px-3 py-1 rounded-md text-secondary hover:text-on-surface font-label-md text-label-md transition-colors flex items-center gap-1.5" title="Switch to Graph Visualizer" type="button">
+<span class="material-symbols-outlined text-[15px]">bubble_chart</span>
+<span>Visual</span>
+</button>
+<button class="px-3 py-1 rounded-md bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm transition-all flex items-center gap-1.5 cursor-default" type="button">
+<span class="material-symbols-outlined text-[15px] text-primary">view_list</span>
+<span class="font-semibold">Table</span>
+</button>
+</div>
+<!-- Token Summary Pill -->
+<div class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm flex items-center gap-2 shadow-sm">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-semibold text-on-surface">86 tokens</span>
+<span class="text-outline">·</span>
+<span>5 categories</span>
+</div>
+<!-- Filter Search Box -->
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2.5 text-[18px] text-secondary pointer-events-none">search</span>
+<input class="h-9 pl-8 pr-8 w-60 lg:w-72 bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-sm text-body-sm rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all" id="tokenFilterInput" placeholder="Filter tokens by name or type... /" type="text"/>
+<kbd class="absolute right-2 px-1.5 py-0.5 rounded bg-surface-container text-secondary font-code-sm text-code-sm text-[10px]">
+            /
+          </kbd>
+</div>
+<!-- Category Dropdown Filter -->
+<div class="relative">
+<select class="h-9 pl-3 pr-8 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm focus:outline-none cursor-pointer appearance-none" id="categorySelector">
+<option value="ALL">All Categories ▼</option>
+<option value="KEYWORD">Keywords (9)</option>
+<option value="IDENTIFIER">Identifiers (24)</option>
+<option value="LITERAL">Literals (12)</option>
+<option value="OPERATOR">Operators (16)</option>
+<option value="PUNCTUATION">Punctuation (25)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-2.5 text-[16px] text-secondary pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Lexer Metrics Ribbon (Bento Micro Strip) -->
+<div class="grid grid-cols-2 md:grid-cols-5 gap-3 pb-6">
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Keywords</p>
+<p class="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5">9</p>
+</div>
+<div class="w-8 h-8 rounded-lg bg-primary-fixed/60 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">key</span>
+</div>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Identifiers</p>
+<p class="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5">24</p>
+</div>
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+</div>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Operators</p>
+<p class="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5">16</p>
+</div>
+<div class="w-8 h-8 rounded-lg bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-[18px]">calculate</span>
+</div>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Literals</p>
+<p class="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5">12</p>
+</div>
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">tag</span>
+</div>
+</div>
+<div class="col-span-2 md:col-span-1 p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Punctuation</p>
+<p class="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5">25</p>
+</div>
+<div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[18px]">data_array</span>
+</div>
+</div>
+</div>
+<!-- Main Token Table Card Container -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Data Table Scroll Container -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left border-collapse" id="tokensTable">
+<thead>
+<tr class="bg-surface-container-low text-secondary font-label-md text-label-md uppercase tracking-wider h-11 select-none">
+<th class="py-2 px-4 w-16 text-center font-semibold" scope="col">#</th>
+<th class="py-2 px-4 w-40 font-semibold" scope="col">Type</th>
+<th class="py-2 px-4 font-semibold" scope="col">Lexeme</th>
+<th class="py-2 px-4 w-48 font-semibold" scope="col">Literal Value</th>
+<th class="py-2 px-4 w-28 font-semibold" scope="col">Line</th>
+<th class="py-2 px-4 w-28 font-semibold" scope="col">Column</th>
+<th class="py-2 px-4 w-32 font-semibold text-right" scope="col">Length / Bytes</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 font-body-sm text-body-sm text-on-surface" id="tokenRows">
+<!-- Row 1 -->
+<tr class="h-11 bg-surface-container-lowest hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">1</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-primary-fixed text-on-primary-fixed">KEYWORD</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-primary">int</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 2</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 1</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">3 B</td>
+</tr>
+<!-- Row 2 -->
+<tr class="h-11 bg-surface-container-low/30 hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">2</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-[#DCFCE7] text-[#16A34A]">IDENTIFIER</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-on-surface">factorial</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 2</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 5</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">9 B</td>
+</tr>
+<!-- Row 3 -->
+<tr class="h-11 bg-surface-container-lowest hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">3</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-surface-container-high text-secondary">PUNCTUATION</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-on-surface">(</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 2</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 14</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 4 -->
+<tr class="h-11 bg-surface-container-low/30 hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">4</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-primary-fixed text-on-primary-fixed">KEYWORD</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-primary">int</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 2</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 15</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">3 B</td>
+</tr>
+<!-- Row 5 -->
+<tr class="h-11 bg-surface-container-lowest hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">5</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-[#DCFCE7] text-[#16A34A]">IDENTIFIER</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-on-surface">n</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 2</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 19</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 6 -->
+<tr class="h-11 bg-surface-container-low/30 hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">6</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-surface-container-high text-secondary">PUNCTUATION</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-on-surface">)</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 2</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 20</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 7 -->
+<tr class="h-11 bg-surface-container-lowest hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">7</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-surface-container-high text-secondary">PUNCTUATION</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-on-surface">{</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 2</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 22</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 8 -->
+<tr class="h-11 bg-surface-container-low/30 hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">8</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-primary-fixed text-on-primary-fixed">KEYWORD</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-primary">if</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 3</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 5</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">2 B</td>
+</tr>
+<!-- Row 9 -->
+<tr class="h-11 bg-surface-container-lowest hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">9</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-surface-container-high text-secondary">PUNCTUATION</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-on-surface">(</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 3</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 8</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 10 -->
+<tr class="h-11 bg-surface-container-low/30 hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">10</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-[#DCFCE7] text-[#16A34A]">IDENTIFIER</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-on-surface">n</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 3</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 9</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 11 -->
+<tr class="h-11 bg-surface-container-lowest hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">11</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-secondary-fixed text-on-secondary-fixed">OPERATOR</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-primary">&lt;=</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 3</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 11</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">2 B</td>
+</tr>
+<!-- Row 12 -->
+<tr class="h-11 bg-surface-container-low/30 hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">12</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-[#FEF3C7] text-[#D97706]">LITERAL</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-[#D97706]">1</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-on-surface font-semibold">1 <span class="text-secondary font-normal">(int)</span></td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 3</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 14</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 13 -->
+<tr class="h-11 bg-surface-container-lowest hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">13</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-surface-container-high text-secondary">PUNCTUATION</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-on-surface">)</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 3</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 15</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 14 -->
+<tr class="h-11 bg-surface-container-low/30 hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">14</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-primary-fixed text-on-primary-fixed">KEYWORD</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-primary">return</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 4</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 9</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">6 B</td>
+</tr>
+<!-- Row 15 -->
+<tr class="h-11 bg-surface-container-lowest hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">15</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-[#FEF3C7] text-[#D97706]">LITERAL</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-[#D97706]">1</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-on-surface font-semibold">1 <span class="text-secondary font-normal">(int)</span></td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 4</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 16</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 16 -->
+<tr class="h-11 bg-surface-container-low/30 hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">16</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-surface-container-high text-secondary">PUNCTUATION</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-on-surface">;</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 4</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 17</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 17 -->
+<tr class="h-11 bg-surface-container-lowest hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">17</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-surface-container-high text-secondary">PUNCTUATION</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-on-surface">}</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 5</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 5</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 18 -->
+<tr class="h-11 bg-surface-container-low/30 hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">18</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-primary-fixed text-on-primary-fixed">KEYWORD</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-primary">return</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 6</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 5</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">6 B</td>
+</tr>
+<!-- Row 19 -->
+<tr class="h-11 bg-surface-container-lowest hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">19</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-[#DCFCE7] text-[#16A34A]">IDENTIFIER</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-on-surface">n</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 6</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 12</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 20 -->
+<tr class="h-11 bg-surface-container-low/30 hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">20</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-secondary-fixed text-on-secondary-fixed">OPERATOR</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-primary">*</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 6</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 14</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">1 B</td>
+</tr>
+<!-- Row 21 -->
+<tr class="h-11 bg-surface-container-lowest hover:bg-surface-container-low/70 transition-colors group">
+<td class="py-2 px-4 text-center font-code-sm text-code-sm text-secondary">21</td>
+<td class="py-2 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-[#DCFCE7] text-[#16A34A]">IDENTIFIER</span>
+</td>
+<td class="py-2 px-4 font-code-md text-code-md font-semibold text-on-surface">factorial</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-outline">—</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Ln 6</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-secondary">Col 16</td>
+<td class="py-2 px-4 font-code-sm text-code-sm text-right text-secondary">9 B</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination & Action Footer Bar -->
+<div class="px-5 py-3.5 bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-3 text-secondary font-label-sm text-label-sm select-none">
+<div class="flex items-center gap-3">
+<span class="text-on-surface font-semibold">Showing 1–21 of 86 tokens</span>
+<span class="text-outline">·</span>
+<span>Buffer: UTF-8 (248 bytes)</span>
+</div>
+<div class="flex items-center gap-4">
+<!-- Quick Export Action -->
+<button class="h-8 px-3 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors shadow-sm flex items-center gap-1.5 font-label-md text-label-md" id="exportBtn" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">download</span>
+<span>Export CSV</span>
+</button>
+<!-- Numeric Pagination Control -->
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-secondary hover:text-on-surface hover:bg-surface-container shadow-sm flex items-center justify-center transition-colors disabled:opacity-40" disabled="" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-primary-container text-on-primary font-semibold shadow-sm flex items-center justify-center" type="button">
+              1
+            </button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-secondary hover:text-on-surface hover:bg-surface-container shadow-sm flex items-center justify-center transition-colors" type="button">
+              2
+            </button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-secondary hover:text-on-surface hover:bg-surface-container shadow-sm flex items-center justify-center transition-colors" type="button">
+              3
+            </button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-secondary hover:text-on-surface hover:bg-surface-container shadow-sm flex items-center justify-center transition-colors" type="button">
+              4
+            </button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-secondary hover:text-on-surface hover:bg-surface-container shadow-sm flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+    // Lightweight interactive search and filter
+    const searchInput = document.getElementById('tokenFilterInput');
+    const categorySelector = document.getElementById('categorySelector');
+    const rows = document.querySelectorAll('#tokenRows tr');
+
+    function filterTable() {
+      const query = (searchInput.value || '').toLowerCase().trim();
+      const selectedCat = categorySelector.value;
+
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const typeBadge = row.querySelector('td:nth-child(2)')?.textContent.trim();
+        const matchesQuery = !query || text.includes(query);
+        const matchesCat = selectedCat === 'ALL' || typeBadge === selectedCat;
+
+        if (matchesQuery && matchesCat) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', filterTable);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchInput) {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+    }
+
+    if (categorySelector) {
+      categorySelector.addEventListener('change', filterTable);
+    }
+
+    // CSV Download trigger simulator
+    const exportBtn = document.getElementById('exportBtn');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        const rowsData = [
+          ["Index", "Type", "Lexeme", "Value", "Line", "Column", "Bytes"]
+        ];
+        rows.forEach(r => {
+          if (r.style.display !== 'none') {
+            const cols = Array.from(r.querySelectorAll('td')).map(td => td.innerText.replace(/\n/g, ' ').trim());
+            rowsData.push(cols);
+          }
+        });
+        const csvContent = "data:text/csv;charset=utf-8," + rowsData.map(e => e.join(",")).join("\n");
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "factorial_tokens.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+    }
+  </script>
+</div></main><footer class="w-full border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-secondary">school</span><span>Compiler Construction Lab · Mubeen &amp; Ashar</span></div><div class="flex items-center gap-4"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#16A34A]"></span><span>Ready</span></div><span class="text-outline-variant">|</span><span class="font-code-sm text-code-sm text-secondary">Target: MIPS32 R2</span></div></div></footer></body></html>

@@ -6,11 +6,9 @@ and MIPS outputs, plus a TAC interpreter and dashboard.
 
 **Current status:** all six compilation phases and the TAC VM are implemented.
 MIPS runs in MARS 4.5 and native SPIM 8.0, with original/optimized output checked against
-independent expectations and VM behavior. A Streamlit dashboard now connects
-all six phases, live TAC execution, comparisons, and artifact downloads. Twenty-three
-actual Streamlit interaction tests pass. The suite contains 557 methods; real
-MARS checks require `MARS_JAR` and UI checks require the optional UI extra.
-QtSPIM compatibility and manual browser/final acceptance remain pending.
+independent expectations and VM behavior. The React dashboard connects all six
+phases, live TAC execution, comparisons, and artifact downloads. Real MARS
+checks require `MARS_JAR`. QtSPIM compatibility remains open.
 
 ## Setup and commands
 
@@ -270,7 +268,8 @@ supports cooperative cancellation and live stdout callbacks for later UI use.
 
 ## Repository guide
 
-- `src/mini_c/`: shared foundation, front end, TAC lowering/validation, local optimizer, TAC VM, MIPS backend/runtime, runner APIs, and Streamlit presentation/state modules.
+- `src/mini_c/`: compiler phases, TAC VM, MIPS backend and simulator adapters, and the dashboard API.
+- `frontend/`: React dashboard, Vite build, and Playwright browser tests.
 - `tests/unit/`: executable contract/regression tests.
 - `tests/integration/`: CLI checks; `tests/fixtures/`: source/expected artifacts.
 - `tests/e2e/`: independently expected source execution and optimization-equivalence tests.
@@ -284,7 +283,7 @@ Use `SPECIFICATIONS.md` for scope, `plan.md` for milestone status, and
 not required to build or contribute. Generated artifacts belong in ignored `output/`; `.venv/` is ignored.
 See [MIPS setup and execution](docs/mips.md) for assembly exports, MARS commands,
 and target validation. Tests without `MARS_JAR` skip the 19 simulator methods;
-they do not prove target acceptance. Streamlit setup is documented below.
+they do not prove target acceptance.
 
 ## MIPS example
 
@@ -300,23 +299,28 @@ Expected stdout is `120`, `24`, `6`, and `150`, each on its own line. Use
 `--format json` with `mars` to inspect return value `150` and one consumed input
 line. The JAR belongs outside version control.
 
-## Streamlit dashboard
+## React dashboard
 
-```bash
-source .venv/bin/activate
-python -m pip install -e '.[ui,dev]'
+From the repository root, with Python 3.12+ and either Node.js 20.19+ (20.x)
+or Node.js 22.12+:
+
+```sh
+python -m pip install -e '.[dev]'
+npm ci --prefix frontend
+npm run build --prefix frontend
 python -m mini_c dashboard
 ```
 
-Open **http://127.0.0.1:8501**. Load an example or UTF-8 source file, select
-**Compile**, inspect the six phase tabs, then **Run** or **Compare**. Supply
+Open **http://127.0.0.1:8501**. The workspace opens with a compiled factorial
+example. Load another example or UTF-8 source file, inspect the six phases,
+then select **Run** or **Compare**. Select **Compile** after editing. Supply
 runtime integers in the input box; **Stop** cancels active execution. Downloads
 include individual artifacts, an all-artifact ZIP, stdout, and execution JSON.
 Source/input/settings changes invalidate outdated results.
 
-The UI extra pins Streamlit 1.51.0; compiler commands still work without it.
-Use `PYTHONPATH=src .venv/bin/python -m mini_c dashboard` to run directly from
-source after installing the UI dependency. See [dashboard usage and limits](docs/dashboard.md).
+Python serves the built React assets and API on the same local address. See
+[dashboard usage and development](docs/dashboard.md) and
+[design implementation notes](docs/react-dashboard-implementation.md).
 
 ## Editing mistakes and diagnostics
 
@@ -341,7 +345,7 @@ after updating the installed compiler so imported modules use the new version.
   a run matrix; actual QtSPIM behavior remains unverified.
 
 ```bash
-python -m pip install -e '.[ui,dev]' -c requirements-tested.txt
+python -m pip install -e '.[dev]'
 python -m pip check
 python scripts/export_viva.py
 python -m mini_c compare examples/viva_demo.c --input-file examples/viva_demo.input.txt
@@ -353,10 +357,9 @@ before writing `output/viva/viva_bundle.zip`. Input `4` prints `10`, `21`, `51`,
 input, expected results, all phase artifacts, assembly, and verification hashes.
 Generated output stays ignored. Actual target execution is verified separately.
 
-A fresh isolated environment with the tested dependencies passes the full
-automated suite. `requirements-tested.txt` records the observed Linux/WSL Python
-dependency versions; it is a reproducibility aid, not a claim of cross-platform
-validation. Final sign-off still requires the open manual and QtSPIM checks.
+`requirements-tested.txt` records the Linux/WSL environment used for the
+historical Python audit. The React browser test instructions live in
+[dashboard verification](docs/react-dashboard-verification.md).
 
 ## Native SPIM execution
 

@@ -100,7 +100,7 @@ VM runs need configurable instruction/call-depth limits and cancellation, report
 5. **Conservative return checks:** use simple AST analysis rather than proving arbitrary loop termination.
 6. **Binary32 floats:** retain required float support across VM and MIPS, including signed zero and special values; optimize floats conservatively rather than applying unsafe algebraic identities.
 
-Select Python, pytest, Streamlit, and MARS as the primary simulator; retain QtSPIM compatibility checks. Python 3.12.3 is available locally via `python3`; dependency and simulator versions still need setup verification. Document simulator delay-slot settings and supported instructions in the execution harness.
+Use Python and pytest for the compiler, React for the dashboard, and MARS as the primary simulator. The simulator harness documents supported instructions and delay-slot settings. The project retains QtSPIM compatibility checks.
 
 These decisions were made under Mubeen's explicit delegation, not inferred from silence. No further approval is needed for revision 1. Unrelated future scope expansion or removal of original required features remains outside that delegation.
 

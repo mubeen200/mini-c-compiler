@@ -5,7 +5,7 @@
 “We built an educational Mini-C compiler in Python. It exposes tokens, syntax
 and annotated trees, scoped symbols, typed three-address code, optimization
 changes, and MIPS assembly. A separate TAC interpreter executes programs inside
-our Streamlit dashboard. Actual MARS and native SPIM runs check the target output independently.”
+our React dashboard. Actual MARS and native SPIM runs check the target output independently.”
 
 This is a documented C subset: scalar types, fixed 1D arrays, control flow,
 functions/recursion, and simple I/O. Do not describe it as a full C compiler.

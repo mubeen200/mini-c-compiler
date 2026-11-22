@@ -11,7 +11,7 @@ import zipfile
 from mini_c.compiler_types import Phase
 from mini_c.optimizer import format_optimization_log
 from mini_c.pipeline import compile_mips
-from mini_c.runner import compare_runs
+from mini_c.runner import compare_compilation
 from mini_c.tac_format import format_tac
 from mini_c.tac_vm import ExecutionLimits, execute_tac
 
@@ -163,26 +163,26 @@ class JobSnapshot:
 
 
 class ExecutionJob:
-    """A per-session worker; it never calls Streamlit or mutates session state."""
+    """A worker with its own cancellation signal and output snapshot."""
 
-    def __init__(self, compilation, source, input_text, mode, limits):
+    def __init__(self, compilation, input_text, mode, limits):
         self.mode = mode
         self._cancelled = Event()
         self._lock = Lock()
         self._stdout = []
         self._result = None
         self._error = None
-        self._thread = Thread(target=self._run, args=(compilation, source, input_text, limits), daemon=True)
+        self._thread = Thread(target=self._run, args=(compilation, input_text, limits), daemon=True)
         self._thread.start()
 
     def _append(self, chunk):
         with self._lock:
             self._stdout.append(chunk)
 
-    def _run(self, compilation, source, input_text, limits):
+    def _run(self, compilation, input_text, limits):
         try:
             if self.mode == "compare":
-                result = compare_runs(source, input_text, limits=limits, cancelled=self._cancelled.is_set)
+                result = compare_compilation(compilation, input_text, limits=limits, cancelled=self._cancelled.is_set)
             else:
                 program = compilation.optimized_program if self.mode == "optimized" else compilation.tac_program
                 result = execute_tac(program, input_text, limits=limits,
@@ -261,6 +261,6 @@ class DashboardSession:
         if self.job is not None and self.job.running:
             raise ValueError("Stop the current execution before starting another")
         self.clear_execution()
-        self.job = ExecutionJob(self.compilation, self.source, self.input_text,
+        self.job = ExecutionJob(self.compilation, self.input_text,
                                 "compare" if compare else self.mode, self.limits)
         return self.job

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Mini-C Compiler Workspace</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-background":"#191c1e","tertiary-container":"#5e6e85","tertiary-fixed-dim":"#b7c8e1","outline":"#737686","primary":"#004ac6","tertiary":"#46566c","on-primary-container":"#eeefff","inverse-surface":"#2d3133","on-primary":"#ffffff","tertiary-fixed":"#d3e4fe","on-secondary-fixed":"#131b2e","on-surface":"#191c1e","surface-bright":"#f7f9fb","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","primary-fixed":"#dbe1ff","error-container":"#ffdad6","on-secondary-fixed-variant":"#3f465c","on-error-container":"#93000a","on-primary-fixed":"#00174b","secondary-fixed-dim":"#bec6e0","background":"#f7f9fb","surface-container-highest":"#e0e3e5","surface-container":"#eceef0","secondary-fixed":"#dae2fd","primary-fixed-dim":"#b4c5ff","on-tertiary-fixed":"#0b1c30","primary-container":"#2563eb","on-secondary-container":"#5c647a","surface":"#f7f9fb","on-surface-variant":"#434655","on-secondary":"#ffffff","inverse-on-surface":"#eff1f3","error":"#ba1a1a","surface-container-high":"#e6e8ea","on-tertiary-container":"#e9f0ff","secondary-container":"#dae2fd","inverse-primary":"#b4c5ff","on-tertiary-fixed-variant":"#38485d","on-primary-fixed-variant":"#003ea8","surface-dim":"#d8dadc","surface-variant":"#e0e3e5","surface-tint":"#0053db","outline-variant":"#c3c6d7","surface-container-low":"#f2f4f6","on-error":"#ffffff","secondary":"#565e74"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"0.75rem","space-xs":"0.25rem","gutter":"1rem","space-2xl":"2rem","margin":"1rem","margin-mobile":"0.75rem","space-xl":"1.5rem","space-lg":"1rem","space-sm":"0.5rem","gutter-compact":"0.5rem"},"fontFamily":{"headline-lg":["Inter"],"code-lg":["JetBrains Mono"],"body-md":["Inter"],"body-sm":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"label-sm":["Inter"],"code-md":["JetBrains Mono"],"code-sm":["JetBrains Mono"],"headline-md":["Inter"],"body-lg":["Inter"]},"fontSize":{"headline-lg":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.02em","fontWeight":"600"}],"code-lg":["0.875rem",{"lineHeight":"1.5rem","letterSpacing":"0em","fontWeight":"400"}],"body-md":["0.875rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"body-sm":["0.8125rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-sm":["1rem",{"lineHeight":"1.5rem","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.02em","fontWeight":"600"}],"label-sm":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0.04em","fontWeight":"500"}],"code-md":["0.8125rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"code-sm":["0.75rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-md":["1.25rem",{"lineHeight":"1.75rem","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["0.9375rem",{"lineHeight":"1.5rem","letterSpacing":"-0.005em","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/60 shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="max-w-[1440px] mx-auto px-6 h-14 flex items-center justify-between gap-4"><div class="flex items-center gap-3"><img alt="Mini-C Gear Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBuSJGupHaQqxBPRQgepM0skX07T2xOtcIBSOeOBHRuWFQKkNTj2SlPGrVNZJYul_BzF-3uEFwY2vVE_k34zFOoqis3gaAINqBBIGd8enSsWv621JhZfonldB8EHJ3Tld1mtwFq5Saa6kz4PhVMkPBDPsSuP_e-HvzRp4ZQkbs7lfw2WonEpSipHPOBfOqslcJ-OY98rltwy4sh6W-yfswcWh8orexUHxobvEtyOEBG"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">Mini-C Compiler</span><span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/50">v1.2 CS420</span></div><div class="hidden md:flex items-center gap-2"><button class="h-9 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/60 flex items-center gap-2 font-label-md text-label-md transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-primary">code_blocks</span><span class="font-code-sm text-code-sm text-on-surface">factorial.mc (Recursive Factorial)</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span></button></div><div class="flex items-center gap-3"><nav class="hidden lg:flex items-center gap-5 mr-1" data-active-classes="text-primary font-semibold"><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-workbench" href="#">Workbench</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="pipeline-diagnostics" href="#">Diagnostics</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="ast-explorer" href="#">AST Explorer</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="mips-virtual-machine" href="#">MIPS VM</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-documentation" href="#">Docs</a></nav><a class="w-9 h-9 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="compiler-settings" href="#" title="Compiler Settings"><span class="material-symbols-outlined text-[20px]">tune</span></a><button class="h-9 px-3.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-[0_1px_2px_rgba(37,99,235,0.2)] hover:bg-primary transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">play_arrow</span><span>Compile</span><kbd class="px-1.5 py-0.5 rounded bg-on-primary/20 text-on-primary font-code-sm text-code-sm uppercase tracking-wide">⌘B</kbd></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between gap-3 overflow-x-auto"><div class="flex items-center gap-2"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider pr-1">Pipeline:</span><div class="flex items-center gap-1.5"><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>1. Tokens</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="ast-explorer" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>2. Syntax (AST)</span></a><a class="h-7 px-2.5 rounded-md border border-primary-fixed bg-secondary-fixed text-primary font-label-sm text-label-sm flex items-center gap-1.5 font-semibold" data-path="pipeline-diagnostics" href="#"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span>3. Semantics</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>4. TAC</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>5. Optimize</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="mips-virtual-machine" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>6. MIPS</span></a></div></div><div class="flex items-center gap-2"><button class="h-7 px-2.5 rounded-md bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/60 flex items-center gap-1.5 font-label-sm text-label-sm transition-colors" type="button"><span class="material-symbols-outlined text-[14px] text-primary">terminal</span><span>Run</span></button></div></div></div></header><main class="w-full max-w-[1440px] mx-auto px-6 pt-24 pb-8 flex-1 bg-surface"><div class="flex flex-col w-full space-y-6">
+<!-- Pipeline Stepper Synchronization -->
+<script>
+    (function syncPipelineNav() {
+      const headerNav = document.querySelector('header .border-t');
+      if (!headerNav) return;
+      
+      const tokenLink = headerNav.querySelector('a[data-path="compiler-workbench"]');
+      const semanticsLink = headerNav.querySelector('a[data-path="pipeline-diagnostics"]');
+      
+      if (tokenLink) {
+        tokenLink.className = "h-7 px-2.5 rounded-md border border-primary-fixed bg-secondary-fixed text-primary font-label-sm text-label-sm flex items-center gap-1.5 font-semibold";
+        const dot = tokenLink.querySelector('span');
+        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-primary animate-pulse";
+      }
+      
+      if (semanticsLink) {
+        semanticsLink.className = "h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low text-secondary font-label-sm text-label-sm flex items-center gap-1.5 font-normal hover:text-on-surface";
+        const dot = semanticsLink.querySelector('span');
+        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-outline";
+      }
+    })();
+  </script>
+<!-- Section 1: Page Header with Controls & Search -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-outline-variant/40">
+<div class="flex flex-col space-y-1">
+<div class="flex items-center gap-3">
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-semibold tracking-tight">Tokens</h1>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-medium">Stage 01 · Lexer</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">How the compiler reads your source text as meaningful atomic lexical units</p>
+</div>
+<!-- Actions & Toolbar -->
+<div class="flex flex-wrap items-center gap-3">
+<!-- Search input -->
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2.5 text-[16px] text-on-surface-variant pointer-events-none">search</span>
+<input class="h-9 w-64 pl-8 pr-7 rounded-lg bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/70 font-body-sm text-body-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" placeholder="Filter tokens by name or type... /" type="text"/>
+<kbd class="absolute right-2 px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-sm text-code-sm uppercase select-none">/</kbd>
+</div>
+<!-- Token Count Badge -->
+<div class="h-9 px-3 rounded-lg bg-surface-container-low flex items-center gap-2 font-label-md text-label-md text-on-surface-variant shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-code-sm text-code-sm font-medium text-on-surface">86 tokens</span>
+<span class="text-outline-variant">•</span>
+<span>5 categories</span>
+</div>
+<!-- Segmented View Toggle (Visual vs Table) -->
+<div class="h-9 p-1 rounded-lg bg-surface-container flex items-center shadow-inner">
+<button class="h-7 px-3 rounded-md bg-surface-container-lowest text-primary font-label-md text-label-md font-semibold shadow-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[15px]">visibility</span>
+<span>Visual</span>
+</button>
+<button class="h-7 px-3 rounded-md text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">table_rows</span>
+<span>Table</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Section 2: Legend & Category Breakdown Filter Row -->
+<div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mr-1">Lexeme Type:</span>
+<!-- Keyword -->
+<button class="group flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary-fixed text-primary hover:bg-primary hover:text-on-primary font-label-sm text-label-sm transition-all shadow-sm" type="button">
+<span class="w-2 h-2 rounded-full bg-primary-container group-hover:bg-on-primary"></span>
+<span class="font-medium">Keyword</span>
+<span class="ml-0.5 px-1.5 py-0.2 rounded-full bg-surface-container-lowest/80 text-primary font-code-sm text-code-sm">14</span>
+</button>
+<!-- Identifier -->
+<button class="group flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F0FDF4] text-[#15803D] hover:bg-[#15803D] hover:text-white font-label-sm text-label-sm transition-all shadow-sm" type="button">
+<span class="w-2 h-2 rounded-full bg-[#16A34A] group-hover:bg-white"></span>
+<span class="font-medium">Identifier</span>
+<span class="ml-0.5 px-1.5 py-0.2 rounded-full bg-white/80 text-[#15803D] font-code-sm text-code-sm">28</span>
+</button>
+<!-- Literal -->
+<button class="group flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FEF3C7] text-[#B45309] hover:bg-[#B45309] hover:text-white font-label-sm text-label-sm transition-all shadow-sm" type="button">
+<span class="w-2 h-2 rounded-full bg-[#D97706] group-hover:bg-white"></span>
+<span class="font-medium">Literal</span>
+<span class="ml-0.5 px-1.5 py-0.2 rounded-full bg-white/80 text-[#B45309] font-code-sm text-code-sm">8</span>
+</button>
+<!-- Operator -->
+<button class="group flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF5FF] text-[#7E22CE] hover:bg-[#7E22CE] hover:text-white font-label-sm text-label-sm transition-all shadow-sm" type="button">
+<span class="w-2 h-2 rounded-full bg-[#9333EA] group-hover:bg-white"></span>
+<span class="font-medium">Operator</span>
+<span class="ml-0.5 px-1.5 py-0.2 rounded-full bg-white/80 text-[#7E22CE] font-code-sm text-code-sm">12</span>
+</button>
+<!-- Punctuation -->
+<button class="group flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant hover:bg-on-surface hover:text-surface font-label-sm text-label-sm transition-all shadow-sm" type="button">
+<span class="w-2 h-2 rounded-full bg-outline group-hover:bg-surface"></span>
+<span class="font-medium">Punctuation</span>
+<span class="ml-0.5 px-1.5 py-0.2 rounded-full bg-surface-container-lowest text-on-surface-variant font-code-sm text-code-sm">24</span>
+</button>
+</div>
+<!-- Quick Utilities -->
+<div class="flex items-center gap-2">
+<button class="h-8 px-2.5 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm transition-colors" title="Copy raw token json" type="button">
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">content_copy</span>
+<span>Copy Tokens</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center shadow-sm transition-colors" title="Lexer options" type="button">
+<span class="material-symbols-outlined text-[16px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Section 3: Visual Tokenized Source Code Viewer Card -->
+<div class="rounded-xl bg-surface-container-lowest shadow-md overflow-visible relative">
+<!-- Viewer Card Header Bar -->
+<div class="h-10 px-4 bg-surface-container-low rounded-t-xl flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">data_object</span>
+<span class="font-code-md text-code-md text-on-surface font-semibold tracking-tight">factorial.mc</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">· Lexical Stream View</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-code-sm text-code-sm">UTF-8</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary">speed</span>
+<span>Scan time: <strong class="font-code-sm text-code-sm text-on-surface font-semibold">0.8ms</strong></span>
+</div>
+<span class="text-outline-variant">•</span>
+<div class="flex items-center gap-1.5 text-[#16A34A]">
+<span class="material-symbols-outlined text-[15px]">check_circle</span>
+<span class="font-medium">0 lex errors</span>
+</div>
+<span class="text-outline-variant">•</span>
+<span class="font-code-sm text-code-sm">DFA Max Depth: 4</span>
+</div>
+</div>
+<!-- Code Body with Gutter & Monospace Token Chips -->
+<div class="p-6 font-code-md text-code-md leading-relaxed select-text space-y-2 overflow-x-auto relative">
+<!-- Line 01 -->
+<div class="flex items-center gap-4 group">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">01</span>
+<div class="flex items-center">
+<span class="px-2.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant italic font-code-sm text-code-sm">
+            // Recursive Factorial Implementation in Mini-C (Sample Testbed)
+          </span>
+</div>
+</div>
+<!-- Line 02 -->
+<div class="flex items-center gap-4 group">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">02</span>
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-primary font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_INT (L2:C1)">int</span>
+<span class="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IDENT: factorial (L2:C5)">factorial</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_LPAREN (L2:C14)">(</span>
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-primary font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_INT (L2:C15)">int</span>
+<span class="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IDENT: n (L2:C19)">n</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_RPAREN (L2:C20)">)</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_LBRACE (L2:C22)">{</span>
+</div>
+</div>
+<!-- Line 03 -->
+<div class="flex items-center gap-4 group">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">03</span>
+<div class="flex flex-wrap items-center gap-1.5 pl-6">
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-primary font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IF (L3:C5)">if</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_LPAREN (L3:C8)">(</span>
+<span class="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IDENT: n (L3:C9)">n</span>
+<span class="px-2 py-0.5 rounded-md bg-[#FAF5FF] text-[#7E22CE] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_LE_OP: &lt;= (L3:C11)">&lt;=</span>
+<span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#B45309] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_INT_LITERAL: 1 (L3:C14)">1</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_RPAREN (L3:C15)">)</span>
+</div>
+</div>
+<!-- Line 04 -->
+<div class="flex items-center gap-4 group">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">04</span>
+<div class="flex flex-wrap items-center gap-1.5 pl-12">
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-primary font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_RETURN (L4:C9)">return</span>
+<span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#B45309] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_INT_LITERAL: 1 (L4:C16)">1</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_SEMICOLON (L4:C17)">;</span>
+</div>
+</div>
+<!-- Line 05 -->
+<div class="flex items-center gap-4 group">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">05</span>
+<div class="flex items-center pl-6">
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_RBRACE (L5:C5)">}</span>
+</div>
+</div>
+<!-- Line 06 (WITH HOVERED CHIP & INSPECTION TOOLTIP POPOVER) -->
+<div class="flex items-center gap-4 group relative">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">06</span>
+<div class="flex flex-wrap items-center gap-1.5 pl-6 relative">
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-primary font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_RETURN (L6:C5)">return</span>
+<span class="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IDENT: n (L6:C12)">n</span>
+<span class="px-2 py-0.5 rounded-md bg-[#FAF5FF] text-[#7E22CE] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_MUL_OP: * (L6:C14)">*</span>
+<!-- Explicitly Active / Hovered Chip factorial -->
+<div class="relative inline-block">
+<span class="px-2.5 py-0.5 rounded-md bg-[#DCFCE7] text-[#15803D] font-semibold shadow-md ring-2 ring-primary ring-offset-2 ring-offset-surface-container-lowest cursor-pointer">
+              factorial
+            </span>
+<!-- Tooltip Popover Card -->
+<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-80 bg-surface-container-lowest rounded-xl p-3.5 shadow-2xl z-30 pointer-events-auto">
+<!-- Popover Header -->
+<div class="flex items-center justify-between pb-2 mb-2 border-b border-outline-variant/40">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md font-bold text-on-surface">Token #18</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">· 0x00A4</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] font-label-sm text-label-sm font-semibold tracking-wide">
+                  IDENTIFIER
+                </span>
+</div>
+<!-- Metadata Specs -->
+<div class="space-y-1.5 font-code-sm text-code-sm">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span>Lexeme:</span>
+<span class="font-semibold text-on-surface bg-surface-container-low px-1.5 py-0.2 rounded font-code-sm text-code-sm">"factorial"</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span>Token Type:</span>
+<span class="text-primary font-medium font-code-sm text-code-sm">TOKEN_IDENT (258)</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span>Source Coord:</span>
+<span class="text-on-surface font-code-sm text-code-sm">Line 6, Col 14</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span>Literal Value:</span>
+<span class="text-outline font-code-sm text-code-sm">null (N/A)</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span>Scope Binding:</span>
+<span class="text-[#7E22CE] font-medium font-code-sm text-code-sm">fn_symbol (global)</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span>Byte Span:</span>
+<span class="text-on-surface font-code-sm text-code-sm">[124 .. 133] (9B)</span>
+</div>
+</div>
+<!-- Popover Pointer Arrow -->
+<div class="absolute top-full left-1/2 -translate-x-1/2 w-3 h-3 bg-surface-container-lowest rotate-45 -mt-1.5 shadow-sm"></div>
+</div>
+</div>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_LPAREN (L6:C24)">(</span>
+<span class="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IDENT: n (L6:C25)">n</span>
+<span class="px-2 py-0.5 rounded-md bg-[#FAF5FF] text-[#7E22CE] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_SUB_OP: - (L6:C27)">-</span>
+<span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#B45309] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_INT_LITERAL: 1 (L6:C29)">1</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_RPAREN (L6:C30)">)</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_SEMICOLON (L6:C31)">;</span>
+</div>
+</div>
+<!-- Line 07 -->
+<div class="flex items-center gap-4 group">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">07</span>
+<div class="flex items-center">
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_RBRACE (L7:C1)">}</span>
+</div>
+</div>
+<!-- Line 08 (Blank) -->
+<div class="flex items-center gap-4 group min-h-[1.5rem]">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">08</span>
+<span class="text-on-surface-variant/30 select-none text-label-sm font-label-sm italic"></span>
+</div>
+<!-- Line 09 -->
+<div class="flex items-center gap-4 group">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">09</span>
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-primary font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_INT (L9:C1)">int</span>
+<span class="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IDENT: main (L9:C5)">main</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_LPAREN (L9:C9)">(</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_RPAREN (L9:C10)">)</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_LBRACE (L9:C12)">{</span>
+</div>
+</div>
+<!-- Line 10 -->
+<div class="flex items-center gap-4 group">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">10</span>
+<div class="flex flex-wrap items-center gap-1.5 pl-6">
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-primary font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_INT (L10:C5)">int</span>
+<span class="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IDENT: input (L10:C9)">input</span>
+<span class="px-2 py-0.5 rounded-md bg-[#FAF5FF] text-[#7E22CE] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_ASSIGN: = (L10:C15)">=</span>
+<span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#B45309] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_INT_LITERAL: 5 (L10:C17)">5</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_SEMICOLON (L10:C18)">;</span>
+</div>
+</div>
+<!-- Line 11 -->
+<div class="flex items-center gap-4 group">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">11</span>
+<div class="flex flex-wrap items-center gap-1.5 pl-6">
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-primary font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_INT (L11:C5)">int</span>
+<span class="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IDENT: result (L11:C9)">result</span>
+<span class="px-2 py-0.5 rounded-md bg-[#FAF5FF] text-[#7E22CE] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_ASSIGN: = (L11:C16)">=</span>
+<span class="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IDENT: factorial (L11:C18)">factorial</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_LPAREN (L11:C27)">(</span>
+<span class="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IDENT: input (L11:C28)">input</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_RPAREN (L11:C33)">)</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_SEMICOLON (L11:C34)">;</span>
+</div>
+</div>
+<!-- Line 12 -->
+<div class="flex items-center gap-4 group">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">12</span>
+<div class="flex flex-wrap items-center gap-1.5 pl-6">
+<span class="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IDENT: print_int (L12:C5)">print_int</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_LPAREN (L12:C14)">(</span>
+<span class="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_IDENT: result (L12:C15)">result</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_RPAREN (L12:C21)">)</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_SEMICOLON (L12:C22)">;</span>
+</div>
+</div>
+<!-- Line 13 -->
+<div class="flex items-center gap-4 group">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">13</span>
+<div class="flex flex-wrap items-center gap-1.5 pl-6">
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-primary font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_RETURN (L13:C5)">return</span>
+<span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#B45309] font-medium shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_INT_LITERAL: 0 (L13:C12)">0</span>
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_SEMICOLON (L13:C13)">;</span>
+</div>
+</div>
+<!-- Line 14 -->
+<div class="flex items-center gap-4 group">
+<span class="w-8 text-right font-code-sm text-code-sm text-outline select-none font-medium">14</span>
+<div class="flex items-center">
+<span class="px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shadow-sm hover:scale-105 transition-transform cursor-pointer" title="TOKEN_RBRACE (L14:C1)">}</span>
+</div>
+</div>
+</div>
+<!-- Bottom Inspector Info Bar -->
+<div class="h-9 px-4 bg-surface-container-low/70 rounded-b-xl flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-3">
+<span class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>
+<span>Lexer regular grammar: Flex 2.6.4 compliant</span>
+</span>
+<span class="text-outline-variant">·</span>
+<span>Deterministic Finite Automaton (DFA) transitions: 142</span>
+</div>
+<div class="flex items-center gap-3">
+<span>Cursor: <span class="font-code-sm text-code-sm text-on-surface">Ln 6, Col 14</span></span>
+<span class="text-outline-variant">|</span>
+<button class="text-primary hover:underline font-medium" type="button">View Token Transition Graph →</button>
+</div>
+</div>
+</div>
+<!-- Section 4: Compact Visual Metrics Bento -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+<!-- Token Distribution Micro-Chart -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Lexical Distribution</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">Total: 86</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2.5 flex overflow-hidden gap-0.5 my-2">
+<div class="bg-primary-container h-full" style="width: 16%;" title="Keyword: 16%"></div>
+<div class="bg-[#16A34A] h-full" style="width: 33%;" title="Identifier: 33%"></div>
+<div class="bg-[#D97706] h-full" style="width: 9%;" title="Literal: 9%"></div>
+<div class="bg-[#9333EA] h-full" style="width: 14%;" title="Operator: 14%"></div>
+<div class="bg-outline h-full" style="width: 28%;" title="Punctuation: 28%"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant pt-1">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>Identifiers max</span>
+<span class="font-code-sm text-code-sm">Top: factorial (3x)</span>
+</div>
+</div>
+<!-- Lexer Buffer Status -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Buffer &amp; Lookahead</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-[#16A34A] font-code-sm text-code-sm font-semibold">2-Char Peek</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Resolves compound operators (`&lt;=`, `==`, `!=`) without parser backtrack.</p>
+<div class="flex items-center justify-between font-label-sm text-label-sm pt-2 text-on-surface font-code-sm text-code-sm">
+<span class="text-on-surface-variant">Lookahead character:</span>
+<span class="bg-surface-container px-2 py-0.5 rounded text-primary font-bold">'\0' (EOF)</span>
+</div>
+</div>
+<!-- Next Pipeline Stage Link Card -->
+<div class="p-4 rounded-xl bg-secondary-fixed/50 shadow-sm flex items-center justify-between">
+<div class="space-y-1">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-semibold">Next Stage Ready</span>
+<h3 class="font-headline-sm text-headline-sm text-on-secondary-fixed font-semibold">2. Syntax Analysis (AST)</h3>
+<p class="font-body-sm text-body-sm text-on-secondary-fixed-variant">LALR(1) parser stream awaits 86 verified tokens.</p>
+</div>
+<a class="h-9 px-3.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-1.5 shadow-sm hover:bg-primary transition-colors shrink-0" data-path="ast-explorer" href="#">
+<span>Open AST</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div></main><footer class="w-full border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-secondary">school</span><span>Compiler Construction Lab · Mubeen &amp; Ashar</span></div><div class="flex items-center gap-4"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#16A34A]"></span><span>Ready</span></div><span class="text-outline-variant">|</span><span class="font-code-sm text-code-sm text-secondary">Target: MIPS32 R2</span></div></div></footer></body></html>

@@ -1,5 +1,5 @@
-# Tested dependency snapshot: Python 3.12, Linux/WSL; compiler + ui + dev.
-# Use as constraints with pip install -e '.[ui,dev]' -c requirements-tested.txt.
+# Historical audit snapshot: Python 3.12, Linux/WSL; compiler and former dashboard.
+# Install current Python development dependencies with pip install -e '.[dev]'.
 altair==5.5.0
 attrs==26.1.0
 blinker==1.9.0

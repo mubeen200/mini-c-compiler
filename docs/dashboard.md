@@ -1,104 +1,62 @@
-# Streamlit dashboard
+﻿# React dashboard
 
-## Install and start
+The workspace uses React for the interface and Python for compilation,
+execution, and artifacts. The [implementation notes](react-dashboard-implementation.md)
+map the supplied design screens to live views.
 
-From the repository root, use Python 3.12 or newer:
+## Run locally
 
-```bash
-source .venv/bin/activate
-python -m pip install -e '.[ui,dev]'
+Install Python 3.12+ and Node.js 20.19+ (20.x) or Node.js 22.12+. From the
+repository root:
+
+```sh
+python -m pip install -e ".[dev]"
+npm ci --prefix frontend
+npm run build --prefix frontend
 python -m mini_c dashboard
 ```
 
-Open **http://127.0.0.1:8501**. The launcher binds to the local machine by
-default. Use `--port 8502` if the port is occupied. Without installing the
-project package, set `PYTHONPATH=src` before the Python command; Streamlit
-and its dependencies must still be installed in that interpreter. Windows
-PowerShell uses `.venv\Scripts\Activate.ps1` instead of `source`.
+Open [the workspace](http://127.0.0.1:8501). The command accepts `--host` and
+`--port`. The default loopback address is intended for local development and
+demonstration. To run from source without installing Python dependencies, set
+`PYTHONPATH=src` before the Python command.
 
-The UI extra pins Streamlit 1.51.0. Compiler CLI commands, state/export tests,
-and the TAC VM still work without installing Streamlit. The launcher reports
-an actionable setup error if the optional extra is absent. The project theme
-in `.streamlit/config.toml` is used when starting from the repository root.
+## Use the workspace
 
-## Demonstration workflow
+1. The Factorial example opens compiled with input `5`. Select **Run** for
+   output `120`, or **Compare** to execute both TAC versions on the same input.
+2. Select an example or open a UTF-8 `.c`, `.mc`, or `.txt` file. Compile edited
+   or uploaded source with **Compile** or Control/Command+B.
+3. Follow the status bar through all six phases. Inspect tokens, the AST,
+   symbol scopes, original and optimized TAC, and the assembly source map.
+4. Adjust the execution limits in **Settings**. **Stop** cancels an active run
+   or comparison. The console retains available stdout on runtime errors.
+5. Use **Artifacts** for individual exports or **Download all** for a ZIP.
+   Execution results support separate stdout and JSON downloads.
 
-1. Keep the default factorial source, load a built-in example, or upload a UTF-8
-   `.c`/`.txt` file. Loading replaces the editor and clears previous results.
-2. Edit the source. Press Ctrl+Enter or leave the editor to apply the edit.
-   Supply runtime input separately: one signed decimal integer per line.
-3. Select **Compile**. Inspect six phase statuses and the corresponding tabs:
-   tokens; syntax tree/JSON; symbols/annotated AST; original TAC/quadruples;
-   before/after optimization and rule log; final MIPS/frame/source maps.
-4. Select **Run** to execute the chosen original/optimized TAC. The execution
-   console updates while running. **Stop** requests cooperative cancellation.
-   Runtime errors preserve earlier stdout and show source coordinates.
-5. Select **Compare** to execute both TAC versions with the same buffered input
-   and limits. Inspect separate stdout, return values, counters, and statuses.
-   Matching runtime failures mean equivalent behavior, not completed programs.
-6. Download an artifact or the ZIP bundle. The bundle includes the exact compiled
-   source and only successfully produced phase artifacts. Execution/comparison
-   JSON and stdout downloads appear separately after their corresponding runs.
+Source and input each have a 128 KiB UTF-8 limit. Source edits clear prior
+compilation and execution results. Input, mode, and limit changes retire prior
+execution results. The compiler retains successful phase artifacts on errors.
+The built-in execution engine is the TAC VM. For MIPS execution, use the
+existing [MARS](mips.md) and [SPIM](spim.md) commands.
 
-The default factorial program with input `5` prints `120` and returns `0`.
-The arrays example prints/returns `20`; types/functions prints `66.5`, `true`,
-`C`; optimization with input `4` prints `4`, `8`, `5`. The runtime diagnostic
-example with input `0` prints `7` before reporting division by zero.
+## Develop the frontend
 
-## State and execution behavior
+Start the Python API and the Vite development server in separate terminals:
 
-Source edits clear compilation, downloads, and execution; input/TAC-version/
-limit changes clear execution while preserving compilation. Edits cancel any
-active worker. A retired worker cannot publish into the replacement workspace.
-A failed phase retains successful upstream artifacts and prevents downstream
-execution. Browsing tabs or choosing downloads does not recompile or rerun.
-
-Each browser session owns its workspace and one background worker. Workers use
-VM callbacks/events and never call Streamlit; a fragment polls output every
-250 ms while active. Run and Compare require successful six-phase compilation.
-Compare shows its two outputs on completion; Run streams output during execution.
-Stop is cooperative and checked between VM instructions; compilation itself is
-synchronous. Execution is buffered: it does not prompt interactively for input.
-
-UI source and input each have a 128 KiB UTF-8 limit. Default VM limits are
-100,000 instructions, call depth 256, 262,144 memory words, 100,000 output
-characters, and 4096 characters per input line. Controls allow finite changes
-up to one million instructions/output characters, depth 2000, 1,048,576 words,
-and 65,536 characters per line. Resource limits and cancellation are displayed
-separately from language/runtime errors. Closing a browser is not a cancellation
-API; active workers remain bounded by these limits.
-
-The dashboard executes TAC. Download assembly and use the existing `mars` CLI
-for actual target execution; see [MIPS setup](mips.md). No simulator is required
-to run the dashboard. QtSPIM compatibility remains a separate pending gate.
-
-## Tests and validation
-
-```bash
-python -m unittest tests.unit.test_dashboard tests.integration.test_dashboard_cli tests.integration.test_dashboard_ui -v
-python -m pytest
+```sh
+python -m mini_c dashboard --api-only
 ```
 
-The state/worker tests use the actual compiler and VM, including live chunks,
-cancellation, settings/source invalidation, session isolation, repeated runs,
-input/file limits, and ZIP contents. Real Streamlit `AppTest` checks initial
-state, six artifacts, examples, runs/comparisons, diagnostics, settings, Stop,
-download selection, and stale-output removal. These tests explicitly skip if
-Streamlit is absent; that does not establish UI acceptance. Browser appearance,
-actual upload selection/download clicks, and a viva walkthrough also need manual
-review. No screenshot or browser visual approval is implied by AppTest.
+```sh
+npm run dev --prefix frontend
+```
 
-Implementation references: [Streamlit fragments](https://docs.streamlit.io/1.51.0/develop/api-reference/execution-flow/st.fragment),
-[AppTest](https://docs.streamlit.io/1.51.0/develop/api-reference/app-testing/st.testing.v1.apptest),
-and [download behavior](https://docs.streamlit.io/1.51.0/develop/api-reference/widgets/st.download_button).
+Open the local address printed by Vite. Vite proxies `/api` to the Python server
+at port 8501. The production build places compiled assets under
+`src/mini_c/dashboard_static/` for the dashboard server. Build these assets
+before building a Python wheel intended to include the dashboard. The compiler
+CLI and VM can be installed and run independently of the frontend build.
 
-Current automated evidence: 556 full-suite tests pass in the isolated acceptance environment
-with the UI dependency and real MARS enabled, including 23 AppTest methods. Installed-wheel
-AppTest/CLI checks pass too. A localhost HTTP smoke attempt was blocked before
-server launch by sandbox socket permissions. Start the documented command in a
-normal terminal to complete browser/file-picker/download/visual acceptance.
-
-Mubeen has confirmed that the dashboard opens and its appearance looks good.
-Source upload and actual browser artifact/ZIP download checks have not yet
-been confirmed. Use [the acceptance checklist](acceptance_checklist.md) to record
-those outcomes; automated byte/export tests do not replace browser clicks.
+See [dashboard verification](react-dashboard-verification.md) for test commands
+and expected results.

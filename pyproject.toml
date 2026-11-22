@@ -11,13 +11,15 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest==8.3.5"]
-ui = ["streamlit==1.51.0"]
 
 [project.scripts]
 mini-c = "mini_c.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+mini_c = ["dashboard_static/index.html", "dashboard_static/assets/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

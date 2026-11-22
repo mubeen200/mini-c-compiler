@@ -32,7 +32,9 @@ version; Java and the MARS JAR are separate target-test prerequisites.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[ui,dev]' -c requirements-tested.txt
+python -m pip install -e '.[dev]'
+npm ci --prefix frontend
+npm run build --prefix frontend
 python -m pip check
 export MARS_JAR=/absolute/path/to/Mars4_5.jar
 python -m pytest -q
@@ -47,10 +49,8 @@ acceptance run uses an isolated venv with system-site-packages disabled, origina
 cached dependency wheels, and a rebuilt compiler wheel. It requires no reuse
 of the development environment's imported modules or installed files.
 
-The full suite requires both UI dependencies and `MARS_JAR`. Explicitly skipped
-simulator/UI tests do not count as passing those gates. Local network sockets
-are prohibited in Codex's sandbox; user-side browser review supplies startup
-and appearance evidence. No fresh HTTP/browser success is inferred from AppTest.
+Simulator gates require their external tools. The React browser suite and its
+coverage are documented in [dashboard verification](react-dashboard-verification.md).
 
 ## Three browser file checks
 

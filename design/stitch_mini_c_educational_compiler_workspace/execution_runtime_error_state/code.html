@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Mini-C Compiler Workspace</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-background":"#191c1e","tertiary-container":"#5e6e85","tertiary-fixed-dim":"#b7c8e1","outline":"#737686","primary":"#004ac6","tertiary":"#46566c","on-primary-container":"#eeefff","inverse-surface":"#2d3133","on-primary":"#ffffff","tertiary-fixed":"#d3e4fe","on-secondary-fixed":"#131b2e","on-surface":"#191c1e","surface-bright":"#f7f9fb","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","primary-fixed":"#dbe1ff","error-container":"#ffdad6","on-secondary-fixed-variant":"#3f465c","on-error-container":"#93000a","on-primary-fixed":"#00174b","secondary-fixed-dim":"#bec6e0","background":"#f7f9fb","surface-container-highest":"#e0e3e5","surface-container":"#eceef0","secondary-fixed":"#dae2fd","primary-fixed-dim":"#b4c5ff","on-tertiary-fixed":"#0b1c30","primary-container":"#2563eb","on-secondary-container":"#5c647a","surface":"#f7f9fb","on-surface-variant":"#434655","on-secondary":"#ffffff","inverse-on-surface":"#eff1f3","error":"#ba1a1a","surface-container-high":"#e6e8ea","on-tertiary-container":"#e9f0ff","secondary-container":"#dae2fd","inverse-primary":"#b4c5ff","on-tertiary-fixed-variant":"#38485d","on-primary-fixed-variant":"#003ea8","surface-dim":"#d8dadc","surface-variant":"#e0e3e5","surface-tint":"#0053db","outline-variant":"#c3c6d7","surface-container-low":"#f2f4f6","on-error":"#ffffff","secondary":"#565e74"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"0.75rem","space-xs":"0.25rem","gutter":"1rem","space-2xl":"2rem","margin":"1rem","margin-mobile":"0.75rem","space-xl":"1.5rem","space-lg":"1rem","space-sm":"0.5rem","gutter-compact":"0.5rem"},"fontFamily":{"headline-lg":["Inter"],"code-lg":["JetBrains Mono"],"body-md":["Inter"],"body-sm":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"label-sm":["Inter"],"code-md":["JetBrains Mono"],"code-sm":["JetBrains Mono"],"headline-md":["Inter"],"body-lg":["Inter"]},"fontSize":{"headline-lg":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.02em","fontWeight":"600"}],"code-lg":["0.875rem",{"lineHeight":"1.5rem","letterSpacing":"0em","fontWeight":"400"}],"body-md":["0.875rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"body-sm":["0.8125rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-sm":["1rem",{"lineHeight":"1.5rem","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.02em","fontWeight":"600"}],"label-sm":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0.04em","fontWeight":"500"}],"code-md":["0.8125rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"code-sm":["0.75rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-md":["1.25rem",{"lineHeight":"1.75rem","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["0.9375rem",{"lineHeight":"1.5rem","letterSpacing":"-0.005em","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/60 shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="max-w-[1440px] mx-auto px-6 h-14 flex items-center justify-between gap-4"><div class="flex items-center gap-3"><img alt="Mini-C Gear Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBuSJGupHaQqxBPRQgepM0skX07T2xOtcIBSOeOBHRuWFQKkNTj2SlPGrVNZJYul_BzF-3uEFwY2vVE_k34zFOoqis3gaAINqBBIGd8enSsWv621JhZfonldB8EHJ3Tld1mtwFq5Saa6kz4PhVMkPBDPsSuP_e-HvzRp4ZQkbs7lfw2WonEpSipHPOBfOqslcJ-OY98rltwy4sh6W-yfswcWh8orexUHxobvEtyOEBG"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">Mini-C Compiler</span><span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/50">v1.2 CS420</span></div><div class="hidden md:flex items-center gap-2"><button class="h-9 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/60 flex items-center gap-2 font-label-md text-label-md transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-primary">code_blocks</span><span class="font-code-sm text-code-sm text-on-surface">factorial.mc (Recursive Factorial)</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span></button></div><div class="flex items-center gap-3"><nav class="hidden lg:flex items-center gap-5 mr-1" data-active-classes="text-primary font-semibold"><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-workbench" href="#">Workbench</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="pipeline-diagnostics" href="#">Diagnostics</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="ast-explorer" href="#">AST Explorer</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="mips-virtual-machine" href="#">MIPS VM</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-documentation" href="#">Docs</a></nav><a class="w-9 h-9 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="compiler-settings" href="#" title="Compiler Settings"><span class="material-symbols-outlined text-[20px]">tune</span></a><button class="h-9 px-3.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-[0_1px_2px_rgba(37,99,235,0.2)] hover:bg-primary transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">play_arrow</span><span>Compile</span><kbd class="px-1.5 py-0.5 rounded bg-on-primary/20 text-on-primary font-code-sm text-code-sm uppercase tracking-wide">⌘B</kbd></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between gap-3 overflow-x-auto"><div class="flex items-center gap-2"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider pr-1">Pipeline:</span><div class="flex items-center gap-1.5"><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>1. Tokens</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="ast-explorer" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>2. Syntax (AST)</span></a><a class="h-7 px-2.5 rounded-md border border-primary-fixed bg-secondary-fixed text-primary font-label-sm text-label-sm flex items-center gap-1.5 font-semibold" data-path="pipeline-diagnostics" href="#"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span>3. Semantics</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>4. TAC</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>5. Optimize</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="mips-virtual-machine" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>6. MIPS</span></a></div></div><div class="flex items-center gap-2"><button class="h-7 px-2.5 rounded-md bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/60 flex items-center gap-1.5 font-label-sm text-label-sm transition-colors" type="button"><span class="material-symbols-outlined text-[14px] text-primary">terminal</span><span>Run</span></button></div></div></div></header><main class="w-full max-w-[1440px] mx-auto px-6 pt-24 pb-8 flex-1 bg-surface"><div class="flex flex-col w-full">
+<!-- Interactive Pipeline Active Stepper Override Sync -->
+<div class="w-full bg-surface-container-low rounded-xl px-4 py-2.5 mb-6 shadow-sm flex items-center justify-between gap-3 overflow-x-auto">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider pr-1">Pipeline State:</span>
+<div class="flex items-center gap-1.5 flex-nowrap">
+<span class="h-6 px-2.5 rounded-md bg-surface-container-lowest text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>1. Tokens</span>
+</span>
+<span class="h-6 px-2.5 rounded-md bg-surface-container-lowest text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>2. AST</span>
+</span>
+<span class="h-6 px-2.5 rounded-md bg-surface-container-lowest text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>3. Semantics</span>
+</span>
+<span class="h-6 px-2.5 rounded-md bg-surface-container-lowest text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>4. TAC</span>
+</span>
+<span class="h-6 px-2.5 rounded-md bg-surface-container-lowest text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>5. Optimize</span>
+</span>
+<span class="h-6 px-2.5 rounded-md bg-surface-container-lowest text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>6. MIPS</span>
+</span>
+<span class="h-6 px-2.5 rounded-md bg-error-container text-on-error-container font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm font-semibold ml-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span><span>Target: Run (Stopped)</span>
+</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-code-sm text-code-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-error">error</span>
+<span>SIGFPE at cycle 18</span>
+</span>
+</div>
+</div>
+<!-- Header Section -->
+<div class="w-full flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2.5">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Execution</h1>
+<span class="px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold tracking-wide uppercase">Exception 0x09</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Simulated architectural execution and program runtime output</p>
+</div>
+<!-- Right Controls -->
+<div class="flex flex-wrap items-center gap-2.5">
+<!-- Run / Compare Segmented Control -->
+<div class="bg-surface-container p-1 rounded-lg flex items-center gap-1 shadow-sm">
+<button class="px-3 py-1.5 rounded-md bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm font-semibold flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">play_arrow</span>
+<span>Run</span>
+</button>
+<button class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">compare_arrows</span>
+<span>Compare</span>
+</button>
+</div>
+<!-- TAC Version Toggle -->
+<div class="bg-surface-container p-1 rounded-lg flex items-center gap-1 shadow-sm">
+<button class="px-3 py-1.5 rounded-md bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm font-semibold flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[15px] text-[#16A34A]">bolt</span>
+<span>Optimized</span>
+</button>
+<button class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" type="button">
+<span>Original</span>
+</button>
+</div>
+<!-- Action Buttons -->
+<a class="h-9 px-3.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md shadow-sm flex items-center gap-2 transition-colors" data-path="mips-virtual-machine" href="#">
+<span class="material-symbols-outlined text-[18px] text-primary">bug_report</span>
+<span>Debug in MIPS VM</span>
+</a>
+<button class="h-9 px-4 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-sm hover:bg-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">replay</span>
+<span>Re-run</span>
+<kbd class="px-1.5 py-0.5 rounded bg-on-primary/20 text-on-primary font-code-sm text-code-sm uppercase tracking-wide">⌘R</kbd>
+</button>
+</div>
+</div>
+<!-- CONSOLE CARD (RUNTIME ERROR STATE) -->
+<div class="w-full bg-[#0F172A] text-slate-100 rounded-xl shadow-xl overflow-hidden mb-6 flex flex-col">
+<!-- Slim Halting Striped Progress Bar -->
+<div class="w-full h-1.5 bg-slate-800 relative overflow-hidden">
+<div class="absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-amber-500 via-rose-500 to-amber-500 animate-[pulse_2s_infinite]"></div>
+</div>
+<!-- Console Top Bar -->
+<div class="px-4 py-3 bg-slate-900/90 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-rose-500/80 inline-block"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block"></span>
+</div>
+<div class="h-3.5 w-px bg-slate-700"></div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-slate-400">terminal</span>
+<span class="font-label-md text-label-md text-slate-200 tracking-wide font-medium">Terminal output · stdout / stderr</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 font-label-sm text-label-sm flex items-center gap-1.5 font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+<span>Stopped</span>
+</div>
+<button class="text-slate-400 hover:text-slate-200 p-1 rounded transition-colors" title="Clear console" type="button">
+<span class="material-symbols-outlined text-[16px]">clear_all</span>
+</button>
+</div>
+</div>
+<!-- Monospace Console Body -->
+<div class="p-5 font-code-md text-code-md space-y-2 overflow-x-auto leading-relaxed select-text bg-[#0F172A]">
+<div class="text-slate-400 flex items-baseline gap-2">
+<span class="text-slate-500 select-none">01</span>
+<span><span class="text-sky-400 font-semibold">[mini-c runtime]</span> loading binary '<span class="text-slate-200">test_div.bin</span>' (MIPS32 R2)</span>
+</div>
+<div class="text-slate-400 flex items-baseline gap-2">
+<span class="text-slate-500 select-none">02</span>
+<span><span class="text-sky-400 font-semibold">[mini-c runtime]</span> starting program execution at main (<span class="text-amber-300">0x00400080</span>)</span>
+</div>
+<div class="text-slate-200 flex items-baseline gap-2">
+<span class="text-slate-500 select-none">03</span>
+<span><span class="text-emerald-400 font-semibold">[stdout]</span> 7</span>
+</div>
+<div class="bg-rose-500/15 -mx-5 px-5 py-1.5 rounded flex items-baseline gap-2 shadow-inner">
+<span class="text-rose-400/70 select-none font-bold">04</span>
+<span class="text-rose-300 font-semibold flex items-center gap-2">
+<span class="text-rose-400 font-bold">[stderr]</span> Runtime error · division by zero · line 4, column 12
+        </span>
+</div>
+<div class="text-slate-300 flex items-baseline gap-2 pt-1">
+<span class="text-slate-500 select-none">05</span>
+<span><span class="text-sky-400 font-semibold">[mini-c runtime]</span> exception <span class="text-rose-400 font-bold">0x09</span> (<span class="text-rose-300 font-medium">DivideByZero</span>) at PC <span class="text-amber-300">0x00400094</span>: <span class="text-purple-300 font-semibold">div</span> <span class="text-slate-200">$t0</span>, <span class="text-slate-200">$t1</span></span>
+</div>
+<div class="text-slate-400 flex items-baseline gap-2">
+<span class="text-slate-500 select-none">06</span>
+<span><span class="text-sky-400 font-semibold">[mini-c runtime]</span> execution halted after <span class="text-slate-200 font-semibold">18 cycles</span>. Core dumped.</span>
+</div>
+</div>
+<!-- Terminal Footer Quick Meta -->
+<div class="px-5 py-2.5 bg-slate-900/60 flex flex-wrap items-center justify-between text-slate-400 font-label-sm text-label-sm gap-2">
+<div class="flex items-center gap-3">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-amber-400">warning</span>
+<span>Trap triggered by integer arithmetic unit</span>
+</span>
+<span class="text-slate-600">·</span>
+<span class="font-code-sm text-code-sm text-slate-300">Signal: SIGFPE (Floating Point / Arithmetic Exception)</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="text-slate-300 hover:text-slate-100 flex items-center gap-1 hover:underline transition-all" id="quick-copy-trace-btn" type="button">
+<span class="material-symbols-outlined text-[14px]">content_copy</span>
+<span>Copy output</span>
+</button>
+</div>
+</div>
+</div>
+<!-- METRICS CARDS (Three compact cards below the console) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+<!-- Card 1: Return Value -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-semibold">Return value</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+<span>TERMINATED</span>
+</span>
+</div>
+<div class="flex items-baseline gap-2 my-1">
+<span class="font-headline-lg text-headline-lg text-error font-semibold">136</span>
+<span class="font-code-md text-code-md text-on-surface-variant">(SIGFPE)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Non-zero exit code due to unhandled fatal arithmetic interrupt</p>
+</div>
+<!-- Card 2: Input lines used -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-semibold">Input lines used</span>
+<span class="p-1 rounded-md bg-surface-container text-secondary">
+<span class="material-symbols-outlined text-[16px]">input</span>
+</span>
+</div>
+<div class="flex items-baseline gap-2 my-1">
+<span class="font-headline-lg text-headline-lg text-on-surface font-semibold">1</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">of 1 stdin consumed</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Input stream cleared before division instruction reached</p>
+</div>
+<!-- Card 3: Instructions executed -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-semibold">Instructions executed</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-semibold">
+          18 cycles
+        </span>
+</div>
+<div class="flex items-baseline gap-2 my-1">
+<span class="font-headline-lg text-headline-lg text-on-surface font-semibold">18</span>
+<span class="font-code-sm text-code-sm text-error font-medium">Halted before completion</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Halted execution prior to normal function epilogue</p>
+</div>
+</div>
+<!-- DIAGNOSTIC ACCORDION & ACTION ROW -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden mb-6">
+<!-- Accordion Header -->
+<details class="group select-none" open="">
+<summary class="p-4 bg-surface-container-low/60 hover:bg-surface-container-low cursor-pointer flex items-center justify-between transition-colors list-none">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-error-container text-on-error-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">emergency</span>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+              Stack frame at crash · $t0 = 7, $t1 = 0 · PC = 0x00400094
+            </span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<a class="text-primary hover:text-primary-container font-label-md text-label-md flex items-center gap-1 font-semibold transition-colors" data-path="compiler-workbench" href="#" onclick="event.stopPropagation();">
+<span>Jump to Source Line 4</span>
+<span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</a>
+<span class="material-symbols-outlined text-secondary transition-transform duration-200 group-open:rotate-180">expand_more</span>
+</div>
+</summary>
+<!-- Accordion Content -->
+<div class="p-5 flex flex-col gap-4">
+<!-- Visual Register snapshot -->
+<div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
+<div class="p-2.5 rounded-lg bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-mono">$t0 (numerator)</span>
+<span class="font-code-md text-code-md text-on-surface font-semibold mt-1">0x00000007 (7)</span>
+</div>
+<div class="p-2.5 rounded-lg bg-error-container text-on-error-container flex flex-col ring-1 ring-error/20">
+<span class="font-label-sm text-label-sm uppercase font-mono font-bold">$t1 (denominator)</span>
+<span class="font-code-md text-code-md font-bold mt-1">0x00000000 (0)</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-mono">$pc</span>
+<span class="font-code-md text-code-md text-on-surface font-semibold mt-1">0x00400094</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-mono">$sp (stack ptr)</span>
+<span class="font-code-md text-code-md text-on-surface font-semibold mt-1">0x7FFFFFF0</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-mono">$ra (return)</span>
+<span class="font-code-md text-code-md text-on-surface font-semibold mt-1">0x00400020</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-mono">Cause Reg</span>
+<span class="font-code-md text-code-md text-error font-semibold mt-1">0x00000024</span>
+</div>
+</div>
+<!-- Source Snippet Overlay -->
+<div class="rounded-lg bg-surface-container-low p-4 flex flex-col gap-2">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="font-code-sm text-code-sm font-semibold text-on-surface">Source context: test_div.mc</span>
+<span>Triggered during evaluating expression: <code class="font-code-sm text-code-sm font-semibold text-error">res = a / b;</code></span>
+</div>
+<div class="font-code-md text-code-md text-on-surface space-y-1 bg-surface-container-lowest p-3 rounded-md shadow-sm">
+<div class="text-secondary select-none flex items-center gap-3">
+<span class="w-6 text-right">2</span>
+<span class="text-on-surface-variant">int a = 7;</span>
+</div>
+<div class="text-secondary select-none flex items-center gap-3">
+<span class="w-6 text-right">3</span>
+<span class="text-on-surface-variant">int b = 0;</span>
+</div>
+<div class="bg-error-container/60 -mx-3 px-3 py-0.5 rounded text-on-error-container font-semibold flex items-center gap-3">
+<span class="w-6 text-right text-error select-none">4</span>
+<span>int res = a / b; <span class="text-error font-body-sm text-body-sm font-normal ml-3">← Error: Division by zero trap</span></span>
+</div>
+<div class="text-secondary select-none flex items-center gap-3">
+<span class="w-6 text-right">5</span>
+<span class="text-on-surface-variant">print(res);</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+<button class="h-9 px-3.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-2 transition-colors" id="copy-trace-btn" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">content_copy</span>
+<span id="copy-btn-text">Copy error trace</span>
+</button>
+<button class="h-9 px-3.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md flex items-center gap-2 transition-colors" id="download-log-btn" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">download</span>
+<span>Download crash log</span>
+</button>
+</div>
+</div>
+</details>
+</div>
+</div>
+<script>
+  // Simple micro-interactions for copying and notification
+  const copyTrace = () => {
+    const traceText = `[mini-c runtime] loading binary 'test_div.bin' (MIPS32 R2)\n[mini-c runtime] starting program execution at main (0x00400080)\n[stdout] 7\n[stderr] Runtime error · division by zero · line 4, column 12\n[mini-c runtime] exception 0x09 (DivideByZero) at PC 0x00400094: div $t0, $t1\n[mini-c runtime] execution halted after 18 cycles. Core dumped.`;
+    navigator.clipboard?.writeText(traceText);
+    const copyTextElem = document.getElementById('copy-btn-text');
+    if (copyTextElem) {
+      const original = copyTextElem.innerText;
+      copyTextElem.innerText = 'Copied to clipboard!';
+      setTimeout(() => {
+        copyTextElem.innerText = original;
+      }, 2000);
+    }
+  };
+
+  document.getElementById('copy-trace-btn')?.addEventListener('click', copyTrace);
+  document.getElementById('quick-copy-trace-btn')?.addEventListener('click', copyTrace);
+
+  document.getElementById('download-log-btn')?.addEventListener('click', () => {
+    const blob = new Blob([
+      `=== MINI-C RUNTIME CRASH DUMP ===\nTimestamp: ${new Date().toISOString()}\nTarget: MIPS32 R2\nBinary: test_div.bin\nStatus: TERMINATED (SIGFPE 136)\n\nRegisters:\nPC: 0x00400094\nt0: 0x00000007 (7)\nt1: 0x00000000 (0)\nSP: 0x7FFFFFF0\nRA: 0x00400020\nCause: 0x00000024 (DivideByZero)\n\nTrace:\nline 4, column 12: res = a / b;`
+    ], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'minic_crash_0x00400094.log';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+</script></main><footer class="w-full border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-secondary">school</span><span>Compiler Construction Lab · Mubeen &amp; Ashar</span></div><div class="flex items-center gap-4"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#16A34A]"></span><span>Ready</span></div><span class="text-outline-variant">|</span><span class="font-code-sm text-code-sm text-secondary">Target: MIPS32 R2</span></div></div></footer></body></html>

@@ -1,5 +1,9 @@
 # Test Map and Current Evidence
 
+The React browser suite lives in `frontend/tests/`. See
+[dashboard verification](../docs/react-dashboard-verification.md) for current
+commands and coverage. Streamlit results below describe historical checkpoints.
+
 ## Executable compiler and VM suites
 
 Run `PYTHONPATH=src python3 -m unittest discover -s tests -v` from the root.

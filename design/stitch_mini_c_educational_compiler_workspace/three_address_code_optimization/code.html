@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Mini-C Compiler Workspace</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-background":"#191c1e","tertiary-container":"#5e6e85","tertiary-fixed-dim":"#b7c8e1","outline":"#737686","primary":"#004ac6","tertiary":"#46566c","on-primary-container":"#eeefff","inverse-surface":"#2d3133","on-primary":"#ffffff","tertiary-fixed":"#d3e4fe","on-secondary-fixed":"#131b2e","on-surface":"#191c1e","surface-bright":"#f7f9fb","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","primary-fixed":"#dbe1ff","error-container":"#ffdad6","on-secondary-fixed-variant":"#3f465c","on-error-container":"#93000a","on-primary-fixed":"#00174b","secondary-fixed-dim":"#bec6e0","background":"#f7f9fb","surface-container-highest":"#e0e3e5","surface-container":"#eceef0","secondary-fixed":"#dae2fd","primary-fixed-dim":"#b4c5ff","on-tertiary-fixed":"#0b1c30","primary-container":"#2563eb","on-secondary-container":"#5c647a","surface":"#f7f9fb","on-surface-variant":"#434655","on-secondary":"#ffffff","inverse-on-surface":"#eff1f3","error":"#ba1a1a","surface-container-high":"#e6e8ea","on-tertiary-container":"#e9f0ff","secondary-container":"#dae2fd","inverse-primary":"#b4c5ff","on-tertiary-fixed-variant":"#38485d","on-primary-fixed-variant":"#003ea8","surface-dim":"#d8dadc","surface-variant":"#e0e3e5","surface-tint":"#0053db","outline-variant":"#c3c6d7","surface-container-low":"#f2f4f6","on-error":"#ffffff","secondary":"#565e74"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"0.75rem","space-xs":"0.25rem","gutter":"1rem","space-2xl":"2rem","margin":"1rem","margin-mobile":"0.75rem","space-xl":"1.5rem","space-lg":"1rem","space-sm":"0.5rem","gutter-compact":"0.5rem"},"fontFamily":{"headline-lg":["Inter"],"code-lg":["JetBrains Mono"],"body-md":["Inter"],"body-sm":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"label-sm":["Inter"],"code-md":["JetBrains Mono"],"code-sm":["JetBrains Mono"],"headline-md":["Inter"],"body-lg":["Inter"]},"fontSize":{"headline-lg":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.02em","fontWeight":"600"}],"code-lg":["0.875rem",{"lineHeight":"1.5rem","letterSpacing":"0em","fontWeight":"400"}],"body-md":["0.875rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"body-sm":["0.8125rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-sm":["1rem",{"lineHeight":"1.5rem","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.02em","fontWeight":"600"}],"label-sm":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0.04em","fontWeight":"500"}],"code-md":["0.8125rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"code-sm":["0.75rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-md":["1.25rem",{"lineHeight":"1.75rem","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["0.9375rem",{"lineHeight":"1.5rem","letterSpacing":"-0.005em","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/60 shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="max-w-[1440px] mx-auto px-6 h-14 flex items-center justify-between gap-4"><div class="flex items-center gap-3"><img alt="Mini-C Gear Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBuSJGupHaQqxBPRQgepM0skX07T2xOtcIBSOeOBHRuWFQKkNTj2SlPGrVNZJYul_BzF-3uEFwY2vVE_k34zFOoqis3gaAINqBBIGd8enSsWv621JhZfonldB8EHJ3Tld1mtwFq5Saa6kz4PhVMkPBDPsSuP_e-HvzRp4ZQkbs7lfw2WonEpSipHPOBfOqslcJ-OY98rltwy4sh6W-yfswcWh8orexUHxobvEtyOEBG"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">Mini-C Compiler</span><span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/50">v1.2 CS420</span></div><div class="hidden md:flex items-center gap-2"><button class="h-9 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/60 flex items-center gap-2 font-label-md text-label-md transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-primary">code_blocks</span><span class="font-code-sm text-code-sm text-on-surface">factorial.mc (Recursive Factorial)</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span></button></div><div class="flex items-center gap-3"><nav class="hidden lg:flex items-center gap-5 mr-1" data-active-classes="text-primary font-semibold"><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-workbench" href="#">Workbench</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="pipeline-diagnostics" href="#">Diagnostics</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="ast-explorer" href="#">AST Explorer</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="mips-virtual-machine" href="#">MIPS VM</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-documentation" href="#">Docs</a></nav><a class="w-9 h-9 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="compiler-settings" href="#" title="Compiler Settings"><span class="material-symbols-outlined text-[20px]">tune</span></a><button class="h-9 px-3.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-[0_1px_2px_rgba(37,99,235,0.2)] hover:bg-primary transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">play_arrow</span><span>Compile</span><kbd class="px-1.5 py-0.5 rounded bg-on-primary/20 text-on-primary font-code-sm text-code-sm uppercase tracking-wide">⌘B</kbd></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between gap-3 overflow-x-auto"><div class="flex items-center gap-2"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider pr-1">Pipeline:</span><div class="flex items-center gap-1.5"><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>1. Tokens</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="ast-explorer" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>2. Syntax (AST)</span></a><a class="h-7 px-2.5 rounded-md border border-primary-fixed bg-secondary-fixed text-primary font-label-sm text-label-sm flex items-center gap-1.5 font-semibold" data-path="pipeline-diagnostics" href="#"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span>3. Semantics</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>4. TAC</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>5. Optimize</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="mips-virtual-machine" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>6. MIPS</span></a></div></div><div class="flex items-center gap-2"><button class="h-7 px-2.5 rounded-md bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/60 flex items-center gap-1.5 font-label-sm text-label-sm transition-colors" type="button"><span class="material-symbols-outlined text-[14px] text-primary">terminal</span><span>Run</span></button></div></div></div></header><main class="w-full max-w-[1440px] mx-auto px-6 pt-24 pb-8 flex-1 bg-surface"><div class="flex flex-col w-full">
+<!-- Interactive Optimization Workspace Container -->
+<div class="flex flex-col gap-6 w-full">
+<!-- Secondary Contextual Toolbar / Page Header -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-surface-container-lowest p-5 rounded-xl shadow-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">dynamic_form</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Three-address code</h1>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">IR Intermediate</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant pl-10.5">Simple instructions the optimizer can inspect, rewrite, and fold prior to MIPS codegen.</p>
+</div>
+<!-- Right Action Strip: Segmented View Switcher & Toolbar Actions -->
+<div class="flex flex-wrap items-center gap-3">
+<!-- Segmented Controls for Diff Mode -->
+<div class="flex items-center p-1 rounded-lg bg-surface-container gap-1 shadow-inner">
+<button class="px-3 py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" onclick="setDiffView('original')" type="button">
+            Original
+          </button>
+<button class="px-3 py-1.5 rounded-md font-label-md text-label-md bg-surface-container-lowest text-on-surface shadow-sm font-semibold flex items-center gap-1.5" onclick="setDiffView('side-by-side')" type="button">
+<span class="material-symbols-outlined text-[15px] text-primary">splitscreen</span>
+            Side by side
+          </button>
+<button class="px-3 py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" onclick="setDiffView('quadruples')" type="button">
+            Quadruples
+          </button>
+</div>
+<div class="h-6 w-px bg-surface-container-high hidden sm:block"></div>
+<!-- Metric Badges -->
+<div class="hidden xl:flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-lg text-on-surface-variant font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">memory</span>
+<span>Pass: <strong class="text-on-surface font-semibold">Constant &amp; Dead Code</strong></span>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-1.5">
+<button class="h-9 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-colors shadow-sm" title="Copy Optimized IR" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">content_copy</span>
+<span>Copy IR</span>
+</button>
+<button class="h-9 px-3 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 hover:bg-on-primary-fixed-variant transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[17px]">reorder</span>
+<span>CFG Graph</span>
+</button>
+</div>
+</div>
+</div>
+<!-- MAIN AREA: Side-by-Side Dual-Card TAC Diff View -->
+<div class="relative grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+<!-- LEFT CARD: Original TAC Listing -->
+<div class="flex flex-col bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden min-w-0">
+<!-- Card Header -->
+<div class="h-11 px-4 bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="w-2.5 h-2.5 rounded-full bg-outline"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Original</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">·</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">24 instructions</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-code-sm text-code-sm px-2 py-0.5 rounded bg-surface-container text-secondary">factorial.mc:IR0</span>
+<button class="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container" title="Copy raw lines" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+</div>
+<!-- Code Workspace / Monospace Gutter + Body -->
+<div class="relative p-3 font-code-sm text-code-sm overflow-x-auto select-text leading-relaxed flex flex-col gap-0.5">
+<!-- Line 1 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">1</span>
+<span class="text-secondary italic">// Function factorial(n)</span>
+</div>
+<!-- Line 2 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">2</span>
+<span class="text-primary font-semibold">t0</span>
+<span class="text-on-surface px-1.5">=</span>
+<span class="text-on-surface">n</span>
+<span class="text-primary font-semibold px-1.5">&lt;=</span>
+<span class="text-tertiary">1</span>
+</div>
+<!-- Line 3 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">3</span>
+<span class="text-primary font-semibold">if_false</span>
+<span class="text-on-surface px-1.5">t0</span>
+<span class="text-primary font-semibold">goto</span>
+<span class="ml-1.5 px-1.5 py-0.2 rounded bg-secondary-fixed text-on-secondary-fixed font-semibold">L0</span>
+</div>
+<!-- Line 4 (Redundant assignment) -->
+<div class="flex items-center group py-0.5 px-2 rounded bg-error-container/40 text-on-surface">
+<span class="w-8 text-right pr-4 text-error select-none font-code-sm text-code-sm">4</span>
+<span class="text-on-surface line-through opacity-80"><span class="text-primary font-semibold">t1</span> = 1</span>
+<span class="ml-auto font-label-sm text-label-sm text-error bg-surface-container-lowest px-1.5 py-0.5 rounded shadow-sm">Fold candidate</span>
+</div>
+<!-- Line 5 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">5</span>
+<span class="text-primary font-semibold">return</span>
+<span class="text-on-surface px-1.5">t1</span>
+</div>
+<!-- Line 6 (Dead Code highlight) -->
+<div class="flex items-center group py-0.5 px-2 rounded bg-error-container/60 text-error">
+<span class="w-8 text-right pr-4 text-error select-none font-code-sm text-code-sm font-semibold">6</span>
+<span class="text-error line-through font-semibold">goto L1</span>
+<span class="ml-2 font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-lowest text-error font-medium shadow-sm">Dead Jump (Post-Return)</span>
+</div>
+<!-- Line 7 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">7</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-semibold">L0:</span>
+</div>
+<!-- Line 8 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">8</span>
+<span class="text-primary font-semibold">t2</span>
+<span class="text-on-surface px-1.5">=</span>
+<span class="text-on-surface">n</span>
+<span class="text-primary font-semibold px-1.5">-</span>
+<span class="text-tertiary">1</span>
+</div>
+<!-- Line 9 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">9</span>
+<span class="text-primary font-semibold">param</span>
+<span class="text-on-surface px-1.5">t2</span>
+</div>
+<!-- Line 10 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">10</span>
+<span class="text-primary font-semibold">t3</span>
+<span class="text-on-surface px-1.5">=</span>
+<span class="text-primary font-semibold px-1">call</span>
+<span class="text-on-surface font-semibold">factorial</span><span class="text-on-surface">, 1</span>
+</div>
+<!-- Line 11 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">11</span>
+<span class="text-primary font-semibold">t4</span>
+<span class="text-on-surface px-1.5">=</span>
+<span class="text-on-surface">n</span>
+<span class="text-primary font-semibold px-1.5">*</span>
+<span class="text-on-surface">t3</span>
+</div>
+<!-- Line 12 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">12</span>
+<span class="text-primary font-semibold">return</span>
+<span class="text-on-surface px-1.5">t4</span>
+</div>
+<!-- Line 13 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">13</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-semibold">L1:</span>
+</div>
+<!-- Line 14 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">14</span>
+<span class="text-secondary italic">// Function main()</span>
+</div>
+<!-- Line 15 (Copy Prop target) -->
+<div class="flex items-center group py-0.5 px-2 rounded bg-surface-container-low text-on-surface">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">15</span>
+<span class="text-primary font-semibold">t5</span>
+<span class="text-on-surface px-1.5">=</span>
+<span class="text-tertiary">5</span>
+<span class="ml-auto font-label-sm text-label-sm text-secondary bg-surface-container-lowest px-1.5 py-0.5 rounded shadow-sm">t5 copy</span>
+</div>
+<!-- Line 16 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">16</span>
+<span class="text-primary font-semibold">param</span>
+<span class="text-on-surface px-1.5">t5</span>
+</div>
+<!-- Line 17 (ACTIVE DIFF SOURCE: Constant folding) -->
+<div class="flex items-center group py-1 px-2 rounded bg-error-container text-on-error-container shadow-sm" id="tac-orig-17">
+<span class="w-8 text-right pr-4 text-error select-none font-code-sm text-code-sm font-semibold">17</span>
+<div class="flex items-center gap-1.5">
+<span class="text-on-error-container font-semibold">t6 = 5 * 1</span>
+<span class="line-through text-outline font-normal text-code-sm ml-1">unreduced arithmetic</span>
+</div>
+<div class="ml-auto flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-lowest text-error font-bold shadow-sm">− Folded</span>
+<span class="material-symbols-outlined text-[16px] text-primary">arrow_forward</span>
+</div>
+</div>
+<!-- Line 18 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">18</span>
+<span class="text-primary font-semibold">param</span>
+<span class="text-on-surface px-1.5">t6</span>
+</div>
+</div>
+</div>
+<!-- RIGHT CARD: Optimized TAC Listing -->
+<div class="flex flex-col bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden min-w-0">
+<!-- Card Header with Reduction Pill -->
+<div class="h-11 px-4 bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Optimized</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">·</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">17 instructions</span>
+<span class="ml-1.5 px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold shadow-sm">−29% instructions</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-code-sm text-code-sm px-2 py-0.5 rounded bg-surface-container text-secondary">factorial.mc:OPT</span>
+<button class="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container" title="Copy optimized TAC" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+</div>
+<!-- Optimized Code Listing -->
+<div class="relative p-3 font-code-sm text-code-sm overflow-x-auto select-text leading-relaxed flex flex-col gap-0.5">
+<!-- Line 1 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">1</span>
+<span class="text-secondary italic">// Function factorial(n)</span>
+</div>
+<!-- Line 2 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">2</span>
+<span class="text-primary font-semibold">t0</span>
+<span class="text-on-surface px-1.5">=</span>
+<span class="text-on-surface">n</span>
+<span class="text-primary font-semibold px-1.5">&lt;=</span>
+<span class="text-tertiary">1</span>
+</div>
+<!-- Line 3 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">3</span>
+<span class="text-primary font-semibold">if_false</span>
+<span class="text-on-surface px-1.5">t0</span>
+<span class="text-primary font-semibold">goto</span>
+<span class="ml-1.5 px-1.5 py-0.2 rounded bg-secondary-fixed text-on-secondary-fixed font-semibold">L0</span>
+</div>
+<!-- Line 4 (Optimized Return Constant) -->
+<div class="flex items-center group py-0.5 px-2 rounded bg-secondary-fixed text-on-secondary-fixed font-medium">
+<span class="w-8 text-right pr-4 text-primary select-none font-code-sm text-code-sm font-semibold">4</span>
+<span class="text-primary font-bold">return</span>
+<span class="text-on-surface px-1.5 font-bold">1</span>
+<span class="ml-auto font-label-sm text-label-sm text-primary bg-surface-container-lowest px-1.5 py-0.5 rounded shadow-sm">Constant direct return</span>
+</div>
+<!-- Line 5 (L0, Dead jump line 6 eliminated!) -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">5</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-semibold">L0:</span>
+</div>
+<!-- Line 6 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">6</span>
+<span class="text-primary font-semibold">t2</span>
+<span class="text-on-surface px-1.5">=</span>
+<span class="text-on-surface">n</span>
+<span class="text-primary font-semibold px-1.5">-</span>
+<span class="text-tertiary">1</span>
+</div>
+<!-- Line 7 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">7</span>
+<span class="text-primary font-semibold">param</span>
+<span class="text-on-surface px-1.5">t2</span>
+</div>
+<!-- Line 8 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">8</span>
+<span class="text-primary font-semibold">t3</span>
+<span class="text-on-surface px-1.5">=</span>
+<span class="text-primary font-semibold px-1">call</span>
+<span class="text-on-surface font-semibold">factorial</span><span class="text-on-surface">, 1</span>
+</div>
+<!-- Line 9 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">9</span>
+<span class="text-primary font-semibold">t4</span>
+<span class="text-on-surface px-1.5">=</span>
+<span class="text-on-surface">n</span>
+<span class="text-primary font-semibold px-1.5">*</span>
+<span class="text-on-surface">t3</span>
+</div>
+<!-- Line 10 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">10</span>
+<span class="text-primary font-semibold">return</span>
+<span class="text-on-surface px-1.5">t4</span>
+</div>
+<!-- Line 11 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">11</span>
+<span class="text-secondary italic">// Function main()</span>
+</div>
+<!-- Line 12 (Copy Prop direct immediate) -->
+<div class="flex items-center group py-0.5 px-2 rounded bg-surface-container-low text-on-surface">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">12</span>
+<span class="text-primary font-semibold">param</span>
+<span class="text-tertiary font-bold px-1.5">5</span>
+<span class="ml-auto font-label-sm text-label-sm text-secondary bg-surface-container-lowest px-1.5 py-0.5 rounded shadow-sm">t5 propagated</span>
+</div>
+<!-- Line 13 (ACTIVE DIFF TARGET: Constant folded 5 * 1 -> 5) -->
+<div class="flex items-center group py-1 px-2 rounded bg-primary-fixed text-on-primary-fixed shadow-sm" id="tac-opt-13">
+<span class="w-8 text-right pr-4 text-primary select-none font-code-sm text-code-sm font-semibold">13</span>
+<div class="flex items-center gap-1.5 font-bold">
+<span class="text-primary font-semibold">t6</span>
+<span class="text-on-surface">=</span>
+<span class="text-on-primary-fixed bg-surface-container-lowest px-2 py-0.5 rounded shadow-sm">5</span>
+</div>
+<div class="ml-auto flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-lowest text-primary font-bold shadow-sm">+ Folded from 5 * 1</span>
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+</div>
+</div>
+<!-- Line 14 -->
+<div class="flex items-center group py-0.5 px-2 rounded hover:bg-surface-container-low">
+<span class="w-8 text-right pr-4 text-outline select-none font-code-sm text-code-sm">14</span>
+<span class="text-primary font-semibold">param</span>
+<span class="text-on-surface px-1.5">t6</span>
+</div>
+<!-- Extra spacer line to mirror height -->
+<div class="h-6"></div>
+<div class="h-6"></div>
+<div class="h-6"></div>
+</div>
+</div>
+</div>
+<!-- Optimization Passes & Transformations List -->
+<div class="flex flex-col bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<!-- Section Header -->
+<div class="h-12 px-5 bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-6 h-6 rounded-md bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Optimization passes &amp; transformations</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">4 applied of 9</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cost: <strong class="text-on-surface">O(N) local window</strong></span>
+<button class="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container text-label-sm flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">filter_list</span>
+<span>Filter</span>
+</button>
+</div>
+</div>
+<!-- Passes Table / Rows -->
+<div class="flex flex-col p-2 gap-1.5">
+<!-- Row 1 (ACTIVE / SELECTED STATE - Constant Folding) -->
+<div class="flex flex-col md:flex-row md:items-center justify-between p-3 rounded-lg bg-surface-container-low shadow-sm gap-3 cursor-pointer transition-all">
+<div class="flex items-center gap-3 min-w-0">
+<!-- Active Indicator Dot -->
+<div class="w-2.5 h-2.5 rounded-full bg-primary flex-shrink-0 animate-ping"></div>
+<!-- Pass Badge -->
+<span class="px-2.5 py-1 rounded-md bg-secondary-fixed text-on-secondary-fixed font-label-md text-label-md font-semibold whitespace-nowrap">
+              Constant folding
+            </span>
+<!-- TAC Index Monospace Badge -->
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-code-sm text-primary font-semibold whitespace-nowrap">
+              TAC #17 → #13
+            </span>
+<!-- Plain English Description -->
+<p class="font-body-sm text-body-sm text-on-surface truncate">
+              Evaluated compile-time arithmetic expression <code class="font-code-sm bg-surface-container px-1 py-0.5 rounded text-primary">5 * 1</code> into immediate literal constant <code class="font-code-sm bg-surface-container px-1 py-0.5 rounded text-primary">5</code>.
+            </p>
+</div>
+<div class="flex items-center gap-2 self-end md:self-auto flex-shrink-0">
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">check</span>
+              Active highlight
+            </span>
+</div>
+</div>
+<!-- Row 2: Dead code elimination -->
+<div class="flex flex-col md:flex-row md:items-center justify-between p-3 rounded-lg hover:bg-surface-container-low transition-colors gap-3 cursor-pointer">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-2.5 h-2.5 rounded-full bg-outline flex-shrink-0"></div>
+<span class="px-2.5 py-1 rounded-md bg-error-container text-on-error-container font-label-md text-label-md font-semibold whitespace-nowrap">
+              Dead code elimination
+            </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-low font-code-sm text-code-sm text-on-surface-variant font-medium whitespace-nowrap">
+              TAC #6 [goto L1]
+            </span>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+              Removed unreachable jump instruction immediately succeeding terminal return statement.
+            </p>
+</div>
+<div class="flex items-center gap-2 self-end md:self-auto flex-shrink-0">
+<span class="font-code-sm text-code-sm text-secondary">−4 bytes MIPS</span>
+</div>
+</div>
+<!-- Row 3: Copy propagation -->
+<div class="flex flex-col md:flex-row md:items-center justify-between p-3 rounded-lg hover:bg-surface-container-low transition-colors gap-3 cursor-pointer">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-2.5 h-2.5 rounded-full bg-outline flex-shrink-0"></div>
+<span class="px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold whitespace-nowrap">
+              Copy propagation
+            </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-low font-code-sm text-code-sm text-on-surface-variant font-medium whitespace-nowrap">
+              TAC #15 → #12
+            </span>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+              Replaced temporary register operand <code class="font-code-sm bg-surface-container px-1 py-0.5 rounded text-on-surface">t5</code> directly with immediate literal value <code class="font-code-sm bg-surface-container px-1 py-0.5 rounded text-on-surface">5</code>.
+            </p>
+</div>
+<div class="flex items-center gap-2 self-end md:self-auto flex-shrink-0">
+<span class="font-code-sm text-code-sm text-secondary">Reg saved: $t5</span>
+</div>
+</div>
+<!-- Row 4: Redundant load elimination -->
+<div class="flex flex-col md:flex-row md:items-center justify-between p-3 rounded-lg hover:bg-surface-container-low transition-colors gap-3 cursor-pointer">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-2.5 h-2.5 rounded-full bg-outline flex-shrink-0"></div>
+<span class="px-2.5 py-1 rounded-md bg-secondary-fixed text-on-secondary-fixed font-label-md text-label-md font-semibold whitespace-nowrap">
+              Redundant load elimination
+            </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-low font-code-sm text-code-sm text-on-surface-variant font-medium whitespace-nowrap">
+              TAC #4
+            </span>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+              Collapsed redundant register assignment <code class="font-code-sm bg-surface-container px-1 py-0.5 rounded text-on-surface">t1 = 1</code> into inline return operand.
+            </p>
+</div>
+<div class="flex items-center gap-2 self-end md:self-auto flex-shrink-0">
+<span class="font-code-sm text-code-sm text-secondary">Pass 1 clean</span>
+</div>
+</div>
+</div>
+<!-- Expand / Show all passes Footer Button -->
+<div class="p-3 bg-surface-container-lowest flex items-center justify-center">
+<button class="px-4 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-2 transition-colors" type="button">
+<span>Show all (9) optimizations</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-lowest text-on-surface-variant text-label-sm font-semibold shadow-sm">+5 inactive</span>
+</button>
+</div>
+</div>
+<!-- Optimization Diagnostics & Telemetry Summary -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">compress</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Instruction Density</span>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md text-on-surface font-bold">24 → 17</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">29.1% saved</span>
+</div>
+</div>
+</div>
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">timer</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Optimization Time</span>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md text-on-surface font-bold">1.42 ms</span>
+<span class="font-label-sm text-label-sm text-secondary">2 passes executed</span>
+</div>
+</div>
+</div>
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">developer_board</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">MIPS Registers Allocated</span>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md text-on-surface font-bold">4 temps</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-code-sm">($t0–$t3, $v0)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function setDiffView(viewMode) {
+    const buttons = document.querySelectorAll('[onclick^="setDiffView"]');
+    buttons.forEach(btn => {
+      btn.className = "px-3 py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors";
+    });
+    event.currentTarget.className = "px-3 py-1.5 rounded-md font-label-md text-label-md bg-surface-container-lowest text-on-surface shadow-sm font-semibold flex items-center gap-1.5";
+  }
+</script></main><footer class="w-full border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-secondary">school</span><span>Compiler Construction Lab · Mubeen &amp; Ashar</span></div><div class="flex items-center gap-4"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#16A34A]"></span><span>Ready</span></div><span class="text-outline-variant">|</span><span class="font-code-sm text-code-sm text-secondary">Target: MIPS32 R2</span></div></div></footer></body></html>

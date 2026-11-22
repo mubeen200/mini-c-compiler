@@ -1,5 +1,9 @@
 # Mini-C Compiler: Current Project Context
 
+> This file records the pre-React project snapshot. For current startup
+> commands, interface behavior, and architecture, see the
+> [React dashboard guide](docs/dashboard.md).
+
 ## Project overview
 
 Mini-C Compiler is an educational compiler and interactive compilation workspace built for a university Compiler Construction Lab semester project by Mubeen and Ashar. Its central purpose is to make the compilation process inspectable: a user can write a program, examine each transformation, execute it, compare optimized and original behavior, and download the resulting artifacts.

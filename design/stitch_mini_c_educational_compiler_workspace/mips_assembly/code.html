@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Mini-C Compiler Workspace</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-background":"#191c1e","tertiary-container":"#5e6e85","tertiary-fixed-dim":"#b7c8e1","outline":"#737686","primary":"#004ac6","tertiary":"#46566c","on-primary-container":"#eeefff","inverse-surface":"#2d3133","on-primary":"#ffffff","tertiary-fixed":"#d3e4fe","on-secondary-fixed":"#131b2e","on-surface":"#191c1e","surface-bright":"#f7f9fb","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","primary-fixed":"#dbe1ff","error-container":"#ffdad6","on-secondary-fixed-variant":"#3f465c","on-error-container":"#93000a","on-primary-fixed":"#00174b","secondary-fixed-dim":"#bec6e0","background":"#f7f9fb","surface-container-highest":"#e0e3e5","surface-container":"#eceef0","secondary-fixed":"#dae2fd","primary-fixed-dim":"#b4c5ff","on-tertiary-fixed":"#0b1c30","primary-container":"#2563eb","on-secondary-container":"#5c647a","surface":"#f7f9fb","on-surface-variant":"#434655","on-secondary":"#ffffff","inverse-on-surface":"#eff1f3","error":"#ba1a1a","surface-container-high":"#e6e8ea","on-tertiary-container":"#e9f0ff","secondary-container":"#dae2fd","inverse-primary":"#b4c5ff","on-tertiary-fixed-variant":"#38485d","on-primary-fixed-variant":"#003ea8","surface-dim":"#d8dadc","surface-variant":"#e0e3e5","surface-tint":"#0053db","outline-variant":"#c3c6d7","surface-container-low":"#f2f4f6","on-error":"#ffffff","secondary":"#565e74"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"0.75rem","space-xs":"0.25rem","gutter":"1rem","space-2xl":"2rem","margin":"1rem","margin-mobile":"0.75rem","space-xl":"1.5rem","space-lg":"1rem","space-sm":"0.5rem","gutter-compact":"0.5rem"},"fontFamily":{"headline-lg":["Inter"],"code-lg":["JetBrains Mono"],"body-md":["Inter"],"body-sm":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"label-sm":["Inter"],"code-md":["JetBrains Mono"],"code-sm":["JetBrains Mono"],"headline-md":["Inter"],"body-lg":["Inter"]},"fontSize":{"headline-lg":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.02em","fontWeight":"600"}],"code-lg":["0.875rem",{"lineHeight":"1.5rem","letterSpacing":"0em","fontWeight":"400"}],"body-md":["0.875rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"body-sm":["0.8125rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-sm":["1rem",{"lineHeight":"1.5rem","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.02em","fontWeight":"600"}],"label-sm":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0.04em","fontWeight":"500"}],"code-md":["0.8125rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"code-sm":["0.75rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-md":["1.25rem",{"lineHeight":"1.75rem","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["0.9375rem",{"lineHeight":"1.5rem","letterSpacing":"-0.005em","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/60 shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="max-w-[1440px] mx-auto px-6 h-14 flex items-center justify-between gap-4"><div class="flex items-center gap-3"><img alt="Mini-C Gear Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBuSJGupHaQqxBPRQgepM0skX07T2xOtcIBSOeOBHRuWFQKkNTj2SlPGrVNZJYul_BzF-3uEFwY2vVE_k34zFOoqis3gaAINqBBIGd8enSsWv621JhZfonldB8EHJ3Tld1mtwFq5Saa6kz4PhVMkPBDPsSuP_e-HvzRp4ZQkbs7lfw2WonEpSipHPOBfOqslcJ-OY98rltwy4sh6W-yfswcWh8orexUHxobvEtyOEBG"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">Mini-C Compiler</span><span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/50">v1.2 CS420</span></div><div class="hidden md:flex items-center gap-2"><button class="h-9 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/60 flex items-center gap-2 font-label-md text-label-md transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-primary">code_blocks</span><span class="font-code-sm text-code-sm text-on-surface">factorial.mc (Recursive Factorial)</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span></button></div><div class="flex items-center gap-3"><nav class="hidden lg:flex items-center gap-5 mr-1" data-active-classes="text-primary font-semibold"><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-workbench" href="#">Workbench</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="pipeline-diagnostics" href="#">Diagnostics</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="ast-explorer" href="#">AST Explorer</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="mips-virtual-machine" href="#">MIPS VM</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-documentation" href="#">Docs</a></nav><a class="w-9 h-9 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="compiler-settings" href="#" title="Compiler Settings"><span class="material-symbols-outlined text-[20px]">tune</span></a><button class="h-9 px-3.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-[0_1px_2px_rgba(37,99,235,0.2)] hover:bg-primary transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">play_arrow</span><span>Compile</span><kbd class="px-1.5 py-0.5 rounded bg-on-primary/20 text-on-primary font-code-sm text-code-sm uppercase tracking-wide">⌘B</kbd></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between gap-3 overflow-x-auto"><div class="flex items-center gap-2"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider pr-1">Pipeline:</span><div class="flex items-center gap-1.5"><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>1. Tokens</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="ast-explorer" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>2. Syntax (AST)</span></a><a class="h-7 px-2.5 rounded-md border border-primary-fixed bg-secondary-fixed text-primary font-label-sm text-label-sm flex items-center gap-1.5 font-semibold" data-path="pipeline-diagnostics" href="#"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span>3. Semantics</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>4. TAC</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>5. Optimize</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="mips-virtual-machine" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>6. MIPS</span></a></div></div><div class="flex items-center gap-2"><button class="h-7 px-2.5 rounded-md bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/60 flex items-center gap-1.5 font-label-sm text-label-sm transition-colors" type="button"><span class="material-symbols-outlined text-[14px] text-primary">terminal</span><span>Run</span></button></div></div></div></header><main class="w-full max-w-[1440px] mx-auto px-6 pt-24 pb-8 flex-1 bg-surface"><div class="flex flex-col w-full">
+<!-- Active Pipeline Overwrite / Synchronization Notification Bar -->
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-lg bg-surface-container-low shadow-sm">
+<div class="flex items-center gap-2.5 text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-md text-label-md uppercase tracking-wider text-primary font-semibold">Stage 06 Execution</span>
+<span class="text-outline-variant text-label-sm font-label-sm">•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Three-Address Code successfully lowered to standard MIPS32 assembly</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#16A34A] font-label-sm text-label-sm font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>
+        Verification: 0 Warnings
+      </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-code-sm text-code-sm">
+        ABI: O32 Standard
+      </span>
+</div>
+</div>
+<!-- Stage Subheader Bar -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-3">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">MIPS assembly</h1>
+<span class="px-2.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-code-sm text-code-sm font-medium">Stage 6 (Target)</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">The final target code emission for architectural execution &amp; simulator runtime</p>
+</div>
+<!-- Action Toolset -->
+<div class="flex items-center flex-wrap gap-2.5">
+<!-- Frame Layout Drawer Toggle Button (Closed State) -->
+<button aria-expanded="false" class="h-9 px-3.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center gap-2 font-label-md text-label-md shadow-sm transition-all" id="frameToggleBtn" type="button">
+<span class="material-symbols-outlined text-[17px] text-tertiary">view_sidebar</span>
+<span>Frame layout</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">Closed</span>
+<span class="material-symbols-outlined text-[16px] text-outline-variant transition-transform" id="frameToggleArrow">expand_more</span>
+</button>
+<!-- Quick Register Usage Chip -->
+<div class="h-9 px-3 rounded-lg bg-surface-container-low text-on-surface-variant flex items-center gap-2 font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-[15px] text-primary">memory</span>
+<span class="text-on-surface font-medium">$a0, $v0, $ra, $fp, $sp</span>
+<span class="text-outline text-label-sm font-label-sm">(5 active)</span>
+</div>
+<!-- Copy Action -->
+<button class="h-9 w-9 rounded-lg bg-surface-container-lowest hover:bg-surface-container-low text-on-surface flex items-center justify-center shadow-sm transition-colors" id="copyAsmBtn" title="Copy MIPS code to clipboard" type="button">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+</button>
+<!-- Download Target Assembly Button -->
+<a class="h-9 px-3.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container-low text-on-surface shadow-sm flex items-center gap-2 font-label-md text-label-md transition-colors" download="program.asm" href="data:text/plain;charset=utf-8,.data%0Aprompt%3A%20.asciiz%20%22Result%3A%20%22%0A%0A.text%0A.globl%20main%0A%0Afactorial%3A%0A%20%20%20%20addi%20%24sp%2C%20%24sp%2C%20-8%0A%20%20%20%20sw%20%20%20%24ra%2C%204%28%24sp%29%0A%20%20%20%20sw%20%20%20%24fp%2C%200%28%24sp%29%0A%20%20%20%20move%20%24fp%2C%20%24sp%0A%20%20%20%20sw%20%20%20%24a0%2C%204%28%24fp%29%0A%20%20%20%20slti%20%24t0%2C%20%24a0%2C%202%0A%20%20%20%20beq%20%20%24t0%2C%20%24zero%2C%20L_rec%0A%20%20%20%20li%20%20%20%24v0%2C%201%0A%20%20%20%20j%20%20%20%20L_ret%0AL_rec%3A%0A%20%20%20%20lw%20%20%20%24a0%2C%204%28%24fp%29%0A%20%20%20%20addi%20%24a0%2C%20%24a0%2C%20-1%0A%20%20%20%20jal%20%20factorial%0A%20%20%20%20lw%20%20%20%24t0%2C%204%28%24fp%29%0A%20%20%20%20mul%20%20%24v0%2C%20%24t0%2C%20%24v0%0AL_ret%3A%0A%20%20%20%20move%20%24sp%2C%20%24fp%0A%20%20%20%20lw%20%20%20%24ra%2C%204%28%24sp%29%0A%20%20%20%20lw%20%20%20%24fp%2C%200%28%24sp%29%0A%20%20%20%20addi%20%24sp%2C%20%24sp%2C%208%0A%20%20%20%20jr%20%20%20%24ra%0A%0Amain%3A%0A%20%20%20%20li%20%20%20%24a0%2C%205%0A%20%20%20%20jal%20%20factorial%0A%20%20%20%20move%20%24a0%2C%20%24v0%0A%20%20%20%20li%20%20%20%24v0%2C%201%0A%20%20%20%20syscall%0A%20%20%20%20li%20%20%20%24v0%2C%2010%0A%20%20%20%20syscall">
+<span class="material-symbols-outlined text-[18px] text-primary">download</span>
+<span>Download program.asm</span>
+</a>
+</div>
+</div>
+<!-- Collapsible Frame Layout Drawer Panel (Hidden by default) -->
+<div class="hidden mb-6 p-4 rounded-xl bg-surface-container-lowest shadow-sm transition-all duration-200" id="frameLayoutDrawer">
+<div class="flex items-center justify-between mb-3 pb-2 border-b border-surface-container">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">layers</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Active Activation Record (factorial Stack Frame)</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-code-sm text-code-sm">Offset Base: $fp</span>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface flex items-center p-1 rounded hover:bg-surface-container" id="closeFrameBtn">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-center">
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Offset +4</span>
+<span class="font-code-md text-code-md text-primary font-semibold">$ra (Return Address)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">4 bytes [Saved PC]</span>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Offset +0</span>
+<span class="font-code-md text-code-md text-primary font-semibold">$fp (Old Frame Pointer)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">4 bytes [Dynamic Link]</span>
+</div>
+<div class="p-3 rounded-lg bg-secondary-fixed/50 flex flex-col items-center justify-center">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-semibold">Stack Growth</span>
+<span class="font-code-md text-code-md text-on-secondary-fixed font-bold">$sp = $sp - 8</span>
+<span class="font-body-sm text-body-sm text-on-secondary-fixed-variant">Allocated on Prologue</span>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Parameter Slot</span>
+<span class="font-code-md text-code-md text-on-surface font-semibold">4($fp) stores n</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Preserved across recursion</span>
+</div>
+</div>
+</div>
+<!-- Main Split Layout (35% Left Source / 65% Right Target Assembly) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+<!-- LEFT PANE: Source (Mini-C) -->
+<div class="lg:col-span-4 xl:col-span-4 flex flex-col rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden">
+<!-- Card Header -->
+<div class="h-11 px-4 bg-surface-container-low/70 flex items-center justify-between gap-3 select-none">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[17px] text-tertiary">code</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">Source (Mini-C)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-code-sm text-code-sm font-medium">factorial.mc</span>
+<span class="font-label-sm text-label-sm text-outline">14 lines</span>
+</div>
+</div>
+<!-- Monospace Code Editor View -->
+<div class="p-3 bg-surface-container-lowest overflow-x-auto text-on-surface select-text font-code-md text-code-md leading-relaxed">
+<div class="min-w-full">
+<!-- Line 1 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">1</span>
+<span class="text-tertiary italic">// Recursive factorial compute</span>
+</div>
+<!-- Line 2 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">2</span>
+<span><span class="text-primary font-semibold">int</span> <span class="font-medium">factorial</span>(<span class="text-primary font-semibold">int</span> <span class="text-on-surface">n</span>) {</span>
+</div>
+<!-- Line 3 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">3</span>
+<span class="pl-4"><span class="text-primary font-semibold">if</span> (<span class="text-on-surface">n</span> &lt;= <span class="text-tertiary-container font-semibold">1</span>) {</span>
+</div>
+<!-- Line 4 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">4</span>
+<span class="pl-8"><span class="text-primary font-semibold">return</span> <span class="text-tertiary-container font-semibold">1</span>;</span>
+</div>
+<!-- Line 5 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">5</span>
+<span class="pl-4">}</span>
+</div>
+<!-- Line 6 (ACTIVE LINKED LINE) -->
+<div class="relative flex flex-col my-1 py-1.5 px-1 bg-secondary-fixed/50 rounded-lg group shadow-[inset_3px_0_0_0_#004ac6]">
+<div class="flex items-center">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-primary font-bold select-none">6</span>
+<span class="pl-4 font-semibold text-on-surface">
+<span class="text-primary font-bold">return</span> <span class="text-on-surface">n</span> * <span class="text-primary">factorial</span>(<span class="text-on-surface">n</span> - <span class="text-tertiary-container font-bold">1</span>);
+              </span>
+</div>
+<!-- Linkage Callout Badge -->
+<div class="mt-1.5 ml-12 self-start flex items-center gap-1.5 px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm shadow-sm">
+<span class="material-symbols-outlined text-[13px]">sync_alt</span>
+<span>Mapped to lines 18–22 →</span>
+</div>
+</div>
+<!-- Line 7 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">7</span>
+<span>}</span>
+</div>
+<!-- Line 8 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">8</span>
+<span></span>
+</div>
+<!-- Line 9 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">9</span>
+<span><span class="text-primary font-semibold">int</span> <span class="font-medium">main</span>() {</span>
+</div>
+<!-- Line 10 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">10</span>
+<span class="pl-4"><span class="text-primary font-semibold">int</span> <span class="text-on-surface">val</span>;</span>
+</div>
+<!-- Line 11 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">11</span>
+<span class="pl-4"><span class="text-on-surface">val</span> = <span class="text-primary">factorial</span>(<span class="text-tertiary-container font-semibold">5</span>);</span>
+</div>
+<!-- Line 12 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">12</span>
+<span class="pl-4"><span class="text-primary font-semibold">print</span>(<span class="text-on-surface">val</span>);</span>
+</div>
+<!-- Line 13 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">13</span>
+<span class="pl-4"><span class="text-primary font-semibold">return</span> <span class="text-tertiary-container font-semibold">0</span>;</span>
+</div>
+<!-- Line 14 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">14</span>
+<span>}</span>
+</div>
+</div>
+</div>
+<!-- Card Footer -->
+<div class="px-4 py-2.5 bg-surface-container-low/70 flex items-center justify-between text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-body-sm text-body-sm font-medium text-on-surface">Line 6 of 14</span>
+<span class="text-outline-variant font-body-sm text-body-sm">•</span>
+<span class="font-body-sm text-body-sm text-secondary truncate">Recursive call &amp; multiplication</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">UTF-8</span>
+</div>
+</div>
+<!-- RIGHT PANE: Target Assembly (MIPS32) -->
+<div class="lg:col-span-8 xl:col-span-8 flex flex-col rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden">
+<!-- Card Header with Stage Metadata -->
+<div class="h-11 px-4 bg-surface-container-low/70 flex flex-wrap items-center justify-between gap-3 select-none">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-primary">terminal</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">Target assembly (MIPS32 R2)</span>
+</div>
+<!-- Metadata Chips -->
+<div class="hidden sm:flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-code-sm text-code-sm">
+            Arch: 32-bit Big-Endian
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-code-sm text-code-sm">
+            Calling Conv: O32
+          </span>
+</div>
+</div>
+<!-- Assembly Monospace Inspector -->
+<div class="p-3 bg-surface-container-lowest overflow-x-auto text-on-surface select-text font-code-md text-code-md leading-relaxed">
+<div class="min-w-full">
+<!-- Line 1: .data Directive -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">1</span>
+<span class="font-bold text-tertiary tracking-wide">.data</span>
+</div>
+<!-- Line 2: prompt string -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">2</span>
+<span class="pl-4"><span class="text-on-surface font-semibold">msg_res:</span> <span class="text-tertiary">.asciiz</span> <span class="text-[#16A34A] font-medium">"Result: "</span></span>
+</div>
+<!-- Line 3: blank -->
+<div class="flex items-center py-0.5 select-none">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline">3</span>
+<span></span>
+</div>
+<!-- Line 4: .text Directive -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">4</span>
+<span class="font-bold text-tertiary tracking-wide">.text</span>
+</div>
+<!-- Line 5: .globl main -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">5</span>
+<span class="font-bold text-tertiary">.globl</span> <span class="text-primary font-semibold">main</span>
+</div>
+<!-- Line 6: blank -->
+<div class="flex items-center py-0.5 select-none">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline">6</span>
+<span></span>
+</div>
+<!-- Line 7: factorial: Procedure Label -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">7</span>
+<span class="inline-block px-1.5 py-0.2 rounded bg-surface-container font-semibold text-primary">factorial:</span>
+<span class="pl-4 text-tertiary italic text-code-sm font-code-sm"># Procedure entry point</span>
+</div>
+<!-- Line 8: Prologue - stack allocation -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">8</span>
+<span class="pl-6"><span class="text-primary font-semibold">addi</span>  <span class="text-tertiary font-semibold">$sp</span>, <span class="text-tertiary font-semibold">$sp</span>, <span class="text-tertiary-container">-8</span></span>
+<span class="pl-8 text-tertiary italic text-code-sm font-code-sm"># allocate 8-byte activation record</span>
+</div>
+<!-- Line 9: Save $ra -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">9</span>
+<span class="pl-6"><span class="text-primary font-semibold">sw</span>    <span class="text-tertiary font-semibold">$ra</span>, <span class="text-tertiary-container">4</span>(<span class="text-tertiary font-semibold">$sp</span>)</span>
+<span class="pl-14 text-tertiary italic text-code-sm font-code-sm"># save return address</span>
+</div>
+<!-- Line 10: Save $fp -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">10</span>
+<span class="pl-6"><span class="text-primary font-semibold">sw</span>    <span class="text-tertiary font-semibold">$fp</span>, <span class="text-tertiary-container">0</span>(<span class="text-tertiary font-semibold">$sp</span>)</span>
+<span class="pl-14 text-tertiary italic text-code-sm font-code-sm"># save old frame pointer</span>
+</div>
+<!-- Line 11: Establish new $fp -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">11</span>
+<span class="pl-6"><span class="text-primary font-semibold">move</span>  <span class="text-tertiary font-semibold">$fp</span>, <span class="text-tertiary font-semibold">$sp</span></span>
+<span class="pl-16 text-tertiary italic text-code-sm font-code-sm"># set frame pointer to current stack</span>
+</div>
+<!-- Line 12: Store argument $a0 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">12</span>
+<span class="pl-6"><span class="text-primary font-semibold">sw</span>    <span class="text-tertiary font-semibold">$a0</span>, <span class="text-tertiary-container">4</span>(<span class="text-tertiary font-semibold">$fp</span>)</span>
+<span class="pl-14 text-tertiary italic text-code-sm font-code-sm"># store argument n on stack frame</span>
+</div>
+<!-- Line 13: Base condition check -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">13</span>
+<span class="pl-6"><span class="text-primary font-semibold">slti</span>  <span class="text-tertiary font-semibold">$t0</span>, <span class="text-tertiary font-semibold">$a0</span>, <span class="text-tertiary-container">2</span></span>
+<span class="pl-14 text-tertiary italic text-code-sm font-code-sm"># test n &lt;= 1 (if n &lt; 2)</span>
+</div>
+<!-- Line 14: Branch if false to recursive block -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">14</span>
+<span class="pl-6"><span class="text-primary font-semibold">beq</span>   <span class="text-tertiary font-semibold">$t0</span>, <span class="text-tertiary font-semibold">$zero</span>, <span class="text-on-surface font-semibold">L_rec</span></span>
+<span class="pl-4 text-tertiary italic text-code-sm font-code-sm"># branch if n &gt; 1</span>
+</div>
+<!-- Line 15: Base case return 1 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">15</span>
+<span class="pl-6"><span class="text-primary font-semibold">li</span>    <span class="text-tertiary font-semibold">$v0</span>, <span class="text-tertiary-container">1</span></span>
+<span class="pl-20 text-tertiary italic text-code-sm font-code-sm"># base return value = 1</span>
+</div>
+<!-- Line 16: Jump to epilogue -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">16</span>
+<span class="pl-6"><span class="text-primary font-semibold">j</span>     <span class="text-on-surface font-semibold">L_ret</span></span>
+<span class="pl-24 text-tertiary italic text-code-sm font-code-sm"># jump to function exit</span>
+</div>
+<!-- Line 17: Label L_rec -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">17</span>
+<span class="inline-block px-1.5 py-0.2 rounded bg-surface-container font-semibold text-primary">L_rec:</span>
+<span class="pl-4 text-tertiary italic text-code-sm font-code-sm"># Recursive step branch</span>
+</div>
+<!-- ======================================================== -->
+<!-- SOURCE-TO-ASSEMBLY MAPPING HIGHLIGHT BAND (LINES 18 - 22) -->
+<!-- ======================================================== -->
+<div class="my-1.5 p-2 bg-secondary-fixed/40 rounded-lg shadow-[inset_3px_0_0_0_#004ac6] flex flex-col gap-1">
+<!-- Mapped Badge Header -->
+<div class="flex items-center justify-between pb-1 mb-1 border-b border-secondary-fixed-dim/40">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[13px]">alt_route</span>
+                Mapped from Source Ln 6 · Expression Lowering: n * factorial(n - 1)
+              </span>
+<span class="font-code-sm text-code-sm text-on-secondary-fixed-variant">Instructions: 5 (1-to-Many)</span>
+</div>
+<!-- Line 18: lw $a0, 4($fp) -->
+<div class="flex items-center py-0.5 hover:bg-secondary-fixed/50 rounded transition-colors">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-primary font-bold select-none">18</span>
+<span class="pl-5"><span class="text-primary font-semibold">lw</span>    <span class="text-tertiary font-bold">$a0</span>, <span class="text-tertiary-container font-semibold">4</span>(<span class="text-tertiary font-bold">$fp</span>)</span>
+<span class="pl-14 text-tertiary italic text-code-sm font-code-sm"># reload current n from activation record</span>
+</div>
+<!-- Line 19: addi $a0, $a0, -1 -->
+<div class="flex items-center py-0.5 hover:bg-secondary-fixed/50 rounded transition-colors">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-primary font-bold select-none">19</span>
+<span class="pl-5"><span class="text-primary font-semibold">addi</span>  <span class="text-tertiary font-bold">$a0</span>, <span class="text-tertiary font-bold">$a0</span>, <span class="text-tertiary-container font-semibold">-1</span></span>
+<span class="pl-8 text-tertiary italic text-code-sm font-code-sm"># compute parameter (n - 1) into $a0</span>
+</div>
+<!-- Line 20: jal factorial -->
+<div class="flex items-center py-0.5 hover:bg-secondary-fixed/50 rounded transition-colors">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-primary font-bold select-none">20</span>
+<span class="pl-5"><span class="text-primary font-semibold">jal</span>   <span class="text-primary font-bold">factorial</span></span>
+<span class="pl-14 text-tertiary italic text-code-sm font-code-sm"># recursive call factorial(n - 1)</span>
+</div>
+<!-- Line 21: lw $t0, 4($fp) -->
+<div class="flex items-center py-0.5 hover:bg-secondary-fixed/50 rounded transition-colors">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-primary font-bold select-none">21</span>
+<span class="pl-5"><span class="text-primary font-semibold">lw</span>    <span class="text-tertiary font-bold">$t0</span>, <span class="text-tertiary-container font-semibold">4</span>(<span class="text-tertiary font-bold">$fp</span>)</span>
+<span class="pl-14 text-tertiary italic text-code-sm font-code-sm"># reload original n from stack frame</span>
+</div>
+<!-- Line 22: mul $v0, $t0, $v0 -->
+<div class="flex items-center py-0.5 hover:bg-secondary-fixed/50 rounded transition-colors">
+<span class="w-8 shrink-0 text-right pr-3 font-code-sm text-code-sm text-primary font-bold select-none">22</span>
+<span class="pl-5"><span class="text-primary font-semibold">mul</span>   <span class="text-tertiary font-bold">$v0</span>, <span class="text-tertiary font-bold">$t0</span>, <span class="text-tertiary font-bold">$v0</span></span>
+<span class="pl-8 text-tertiary italic text-code-sm font-code-sm"># $v0 = n * factorial(n - 1)</span>
+</div>
+</div>
+<!-- ======================================================== -->
+<!-- Line 23: Label L_ret -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">23</span>
+<span class="inline-block px-1.5 py-0.2 rounded bg-surface-container font-semibold text-primary">L_ret:</span>
+<span class="pl-4 text-tertiary italic text-code-sm font-code-sm"># Function Epilogue and stack restore</span>
+</div>
+<!-- Line 24: move $sp, $fp -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">24</span>
+<span class="pl-6"><span class="text-primary font-semibold">move</span>  <span class="text-tertiary font-semibold">$sp</span>, <span class="text-tertiary font-semibold">$fp</span></span>
+<span class="pl-16 text-tertiary italic text-code-sm font-code-sm"># collapse frame stack back to $fp</span>
+</div>
+<!-- Line 25: lw $ra, 4($sp) -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">25</span>
+<span class="pl-6"><span class="text-primary font-semibold">lw</span>    <span class="text-tertiary font-semibold">$ra</span>, <span class="text-tertiary-container">4</span>(<span class="text-tertiary font-semibold">$sp</span>)</span>
+<span class="pl-14 text-tertiary italic text-code-sm font-code-sm"># restore caller's return address</span>
+</div>
+<!-- Line 26: lw $fp, 0($sp) -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">26</span>
+<span class="pl-6"><span class="text-primary font-semibold">lw</span>    <span class="text-tertiary font-semibold">$fp</span>, <span class="text-tertiary-container">0</span>(<span class="text-tertiary font-semibold">$sp</span>)</span>
+<span class="pl-14 text-tertiary italic text-code-sm font-code-sm"># restore previous frame pointer</span>
+</div>
+<!-- Line 27: addi $sp, $sp, 8 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">27</span>
+<span class="pl-6"><span class="text-primary font-semibold">addi</span>  <span class="text-tertiary font-semibold">$sp</span>, <span class="text-tertiary font-semibold">$sp</span>, <span class="text-tertiary-container">8</span></span>
+<span class="pl-10 text-tertiary italic text-code-sm font-code-sm"># reclaim 8 bytes stack space</span>
+</div>
+<!-- Line 28: jr $ra -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">28</span>
+<span class="pl-6"><span class="text-primary font-semibold">jr</span>    <span class="text-tertiary font-semibold">$ra</span></span>
+<span class="pl-24 text-tertiary italic text-code-sm font-code-sm"># return to caller</span>
+</div>
+<!-- Line 29: blank -->
+<div class="flex items-center py-0.5 select-none">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline">29</span>
+<span></span>
+</div>
+<!-- Line 30: main entry -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">30</span>
+<span class="inline-block px-1.5 py-0.2 rounded bg-surface-container font-semibold text-primary">main:</span>
+<span class="pl-4 text-tertiary italic text-code-sm font-code-sm"># Program execution begins here</span>
+</div>
+<!-- Line 31: li $a0, 5 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">31</span>
+<span class="pl-6"><span class="text-primary font-semibold">li</span>    <span class="text-tertiary font-semibold">$a0</span>, <span class="text-tertiary-container">5</span></span>
+<span class="pl-20 text-tertiary italic text-code-sm font-code-sm"># pass parameter n = 5</span>
+</div>
+<!-- Line 32: jal factorial -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">32</span>
+<span class="pl-6"><span class="text-primary font-semibold">jal</span>   <span class="text-primary font-semibold">factorial</span></span>
+<span class="pl-14 text-tertiary italic text-code-sm font-code-sm"># invoke recursive factorial</span>
+</div>
+<!-- Line 33: move $a0, $v0 -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">33</span>
+<span class="pl-6"><span class="text-primary font-semibold">move</span>  <span class="text-tertiary font-semibold">$a0</span>, <span class="text-tertiary font-semibold">$v0</span></span>
+<span class="pl-16 text-tertiary italic text-code-sm font-code-sm"># move return result (120) to $a0</span>
+</div>
+<!-- Line 34: li $v0, 1 (print_int) -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">34</span>
+<span class="pl-6"><span class="text-primary font-semibold">li</span>    <span class="text-tertiary font-semibold">$v0</span>, <span class="text-tertiary-container">1</span></span>
+<span class="pl-20 text-tertiary italic text-code-sm font-code-sm"># syscall service 1: print_int</span>
+</div>
+<!-- Line 35: syscall -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">35</span>
+<span class="pl-6"><span class="text-primary font-semibold">syscall</span></span>
+<span class="pl-24 text-tertiary italic text-code-sm font-code-sm"># print integer output</span>
+</div>
+<!-- Line 36: li $v0, 10 (exit) -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">36</span>
+<span class="pl-6"><span class="text-primary font-semibold">li</span>    <span class="text-tertiary font-semibold">$v0</span>, <span class="text-tertiary-container">10</span></span>
+<span class="pl-18 text-tertiary italic text-code-sm font-code-sm"># syscall service 10: exit</span>
+</div>
+<!-- Line 37: syscall exit -->
+<div class="flex items-center py-0.5 hover:bg-surface-container-low/40 rounded transition-colors group">
+<span class="w-9 shrink-0 text-right pr-3 font-code-sm text-code-sm text-outline select-none group-hover:text-on-surface-variant">37</span>
+<span class="pl-6"><span class="text-primary font-semibold">syscall</span></span>
+<span class="pl-24 text-tertiary italic text-code-sm font-code-sm"># terminate cleanly</span>
+</div>
+</div>
+</div>
+<!-- Assembly Card Footer & Statistics -->
+<div class="px-4 py-2.5 bg-surface-container-low/70 flex flex-wrap items-center justify-between gap-3 text-on-surface-variant">
+<div class="flex items-center gap-3">
+<span class="font-body-sm text-body-sm font-medium text-on-surface">37 instructions</span>
+<span class="text-outline-variant font-body-sm text-body-sm">•</span>
+<span class="font-body-sm text-body-sm text-secondary">148 bytes generated code</span>
+<span class="text-outline-variant font-body-sm text-body-sm">•</span>
+<span class="font-body-sm text-body-sm text-secondary">Callee-saved preserved: $fp</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>
+<span class="font-label-sm text-label-sm text-[#16A34A] font-medium">Valid MIPS32 R2 ELF Syntax</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Telemetry & Simulator Compatibility Banner -->
+<div class="mt-6 flex flex-col md:flex-row items-center justify-between gap-4 px-4 py-3 rounded-xl bg-surface-container-low text-on-surface-variant">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[19px] text-primary">verified</span>
+<span class="font-body-md text-body-md text-on-surface">
+        Compatible with common MIPS simulators (<span class="font-medium text-primary">SPIM</span>, <span class="font-medium text-primary">MARS 4.5</span>, and <span class="font-medium text-primary">QtSpim</span>)
+      </span>
+<span class="hidden lg:inline text-outline-variant">•</span>
+<span class="hidden lg:inline font-body-sm text-body-sm text-secondary">Fully verified target emission with clean return semantics.</span>
+</div>
+<!-- Simulator Quick Actions -->
+<div class="flex items-center gap-3 shrink-0">
+<a class="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-colors" data-path="mips-virtual-machine" href="#">
+<span class="material-symbols-outlined text-[15px]">terminal</span>
+<span>Launch in MIPS VM</span>
+</a>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" onclick="alert('Program execution verified. Stack balances safely at exit.');" type="button">
+        Verify Stack Balance
+      </button>
+</div>
+</div>
+<!-- Micro-interactions Script -->
+<script>
+    (function() {
+      // Toggle Frame Layout Drawer
+      const toggleBtn = document.getElementById('frameToggleBtn');
+      const drawer = document.getElementById('frameLayoutDrawer');
+      const closeBtn = document.getElementById('closeFrameBtn');
+      const arrow = document.getElementById('frameToggleArrow');
+
+      function setFrameOpen(open) {
+        if (!drawer) return;
+        if (open) {
+          drawer.classList.remove('hidden');
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            const stateText = toggleBtn.querySelector('.text-label-sm');
+            if (stateText) stateText.textContent = 'Active';
+          }
+          if (arrow) arrow.classList.add('rotate-180');
+        } else {
+          drawer.classList.add('hidden');
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            const stateText = toggleBtn.querySelector('.text-label-sm');
+            if (stateText) stateText.textContent = 'Closed';
+          }
+          if (arrow) arrow.classList.remove('rotate-180');
+        }
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function() {
+          const isClosed = drawer.classList.contains('hidden');
+          setFrameOpen(isClosed);
+        });
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function() {
+          setFrameOpen(false);
+        });
+      }
+
+      // Copy Assembly to Clipboard
+      const copyBtn = document.getElementById('copyAsmBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function() {
+          const asmCode = `.data\\nmsg_res: .asciiz "Result: "\\n\\n.text\\n.globl main\\n\\nfactorial:\\n    addi  $sp, $sp, -8\\n    sw    $ra, 4($sp)\\n    sw    $fp, 0($sp)\\n    move  $fp, $sp\\n    sw    $a0, 4($fp)\\n    slti  $t0, $a0, 2\\n    beq   $t0, $zero, L_rec\\n    li    $v0, 1\\n    j     L_ret\\nL_rec:\\n    lw    $a0, 4($fp)\\n    addi  $a0, $a0, -1\\n    jal   factorial\\n    lw    $t0, 4($fp)\\n    mul   $v0, $t0, $v0\\nL_ret:\\n    move  $sp, $fp\\n    lw    $ra, 4($sp)\\n    lw    $fp, 0($sp)\\n    addi  $sp, $sp, 8\\n    jr    $ra\\n\\nmain:\\n    li    $a0, 5\\n    jal   factorial\\n    move  $a0, $v0\\n    li    $v0, 1\\n    syscall\\n    li    $v0, 10\\n    syscall`;
+          navigator.clipboard.writeText(asmCode).then(() => {
+            const icon = copyBtn.querySelector('.material-symbols-outlined');
+            if (icon) {
+              icon.textContent = 'done';
+              setTimeout(() => { icon.textContent = 'content_copy'; }, 2000);
+            }
+          }).catch(() => {
+            alert('MIPS code copied to clipboard!');
+          });
+        });
+      }
+
+      // Update Pipeline Stepper in Global Header to reflect Stage 6 Active State
+      try {
+        const pipelineLinks = document.querySelectorAll('header .max-w-\\[1440px\\] div div a');
+        if (pipelineLinks && pipelineLinks.length >= 6) {
+          // Reset previous active stages
+          pipelineLinks.forEach((el, index) => {
+            const dot = el.querySelector('span:first-child');
+            if (index < 5) {
+              // Stages 1-5 passed
+              el.className = 'h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors';
+              if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-[#16A34A]';
+            } else if (index === 5) {
+              // Stage 6 active
+              el.className = 'h-7 px-2.5 rounded-md border border-primary-fixed bg-secondary-fixed text-primary font-label-sm text-label-sm flex items-center gap-1.5 font-semibold shadow-sm';
+              if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-primary animate-pulse';
+            }
+          });
+        }
+      } catch (e) {
+        // Safe fallback
+      }
+    })();
+  </script>
+</div></main><footer class="w-full border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-secondary">school</span><span>Compiler Construction Lab · Mubeen &amp; Ashar</span></div><div class="flex items-center gap-4"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#16A34A]"></span><span>Ready</span></div><span class="text-outline-variant">|</span><span class="font-code-sm text-code-sm text-secondary">Target: MIPS32 R2</span></div></div></footer></body></html>

@@ -108,6 +108,6 @@ The detailed normative contract is [Mini-C Language Rules](docs/language_rules.m
 - **I/O:** `input()` returns one signed decimal integer read from a line. Invalid input, out-of-range values, and EOF are runtime errors. `print(expr)` accepts one scalar, returns void, and appends a newline. Print bool as true/false, char as a character, and numbers numerically. Fractional/character input and string values are excluded. Float text may differ across simulators; tests compare parsed values within documented numeric tolerances.
 - **Syntax:** support unary signs, empty statements, and omitted for-loop clauses; no comma operator. Ignore directive lines without macro expansion or conditional preprocessing and preserve source positions. R1–R7 define exact literal, escape, scope, precedence, and diagnostic rules.
 - **Execution:** provide configurable VM instruction/depth limits and cancellation. Simulator timeouts belong to the test harness. Target acceptance requires actual MIPS simulator runs; VM success alone is insufficient.
-- **Tools:** Python, pytest, Streamlit, MARS as primary simulator, plus QtSPIM compatibility checks. Record dependency versions and simulator settings during setup.
+- **Tools:** Python, pytest, React with Vite, MARS as primary simulator, plus QtSPIM compatibility checks. Record dependency versions and simulator settings during setup.
 
 These are accepted requirements; implementation and validation remain tracked separately in `plan.md` and `TEST_PLAN.md`.

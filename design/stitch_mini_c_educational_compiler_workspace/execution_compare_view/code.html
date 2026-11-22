@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Mini-C Compiler Workspace</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-background":"#191c1e","tertiary-container":"#5e6e85","tertiary-fixed-dim":"#b7c8e1","outline":"#737686","primary":"#004ac6","tertiary":"#46566c","on-primary-container":"#eeefff","inverse-surface":"#2d3133","on-primary":"#ffffff","tertiary-fixed":"#d3e4fe","on-secondary-fixed":"#131b2e","on-surface":"#191c1e","surface-bright":"#f7f9fb","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","primary-fixed":"#dbe1ff","error-container":"#ffdad6","on-secondary-fixed-variant":"#3f465c","on-error-container":"#93000a","on-primary-fixed":"#00174b","secondary-fixed-dim":"#bec6e0","background":"#f7f9fb","surface-container-highest":"#e0e3e5","surface-container":"#eceef0","secondary-fixed":"#dae2fd","primary-fixed-dim":"#b4c5ff","on-tertiary-fixed":"#0b1c30","primary-container":"#2563eb","on-secondary-container":"#5c647a","surface":"#f7f9fb","on-surface-variant":"#434655","on-secondary":"#ffffff","inverse-on-surface":"#eff1f3","error":"#ba1a1a","surface-container-high":"#e6e8ea","on-tertiary-container":"#e9f0ff","secondary-container":"#dae2fd","inverse-primary":"#b4c5ff","on-tertiary-fixed-variant":"#38485d","on-primary-fixed-variant":"#003ea8","surface-dim":"#d8dadc","surface-variant":"#e0e3e5","surface-tint":"#0053db","outline-variant":"#c3c6d7","surface-container-low":"#f2f4f6","on-error":"#ffffff","secondary":"#565e74"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"0.75rem","space-xs":"0.25rem","gutter":"1rem","space-2xl":"2rem","margin":"1rem","margin-mobile":"0.75rem","space-xl":"1.5rem","space-lg":"1rem","space-sm":"0.5rem","gutter-compact":"0.5rem"},"fontFamily":{"headline-lg":["Inter"],"code-lg":["JetBrains Mono"],"body-md":["Inter"],"body-sm":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"label-sm":["Inter"],"code-md":["JetBrains Mono"],"code-sm":["JetBrains Mono"],"headline-md":["Inter"],"body-lg":["Inter"]},"fontSize":{"headline-lg":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.02em","fontWeight":"600"}],"code-lg":["0.875rem",{"lineHeight":"1.5rem","letterSpacing":"0em","fontWeight":"400"}],"body-md":["0.875rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"body-sm":["0.8125rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-sm":["1rem",{"lineHeight":"1.5rem","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.02em","fontWeight":"600"}],"label-sm":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0.04em","fontWeight":"500"}],"code-md":["0.8125rem",{"lineHeight":"1.375rem","letterSpacing":"0em","fontWeight":"400"}],"code-sm":["0.75rem",{"lineHeight":"1.25rem","letterSpacing":"0em","fontWeight":"400"}],"headline-md":["1.25rem",{"lineHeight":"1.75rem","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["0.9375rem",{"lineHeight":"1.5rem","letterSpacing":"-0.005em","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/60 shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="max-w-[1440px] mx-auto px-6 h-14 flex items-center justify-between gap-4"><div class="flex items-center gap-3"><img alt="Mini-C Gear Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBuSJGupHaQqxBPRQgepM0skX07T2xOtcIBSOeOBHRuWFQKkNTj2SlPGrVNZJYul_BzF-3uEFwY2vVE_k34zFOoqis3gaAINqBBIGd8enSsWv621JhZfonldB8EHJ3Tld1mtwFq5Saa6kz4PhVMkPBDPsSuP_e-HvzRp4ZQkbs7lfw2WonEpSipHPOBfOqslcJ-OY98rltwy4sh6W-yfswcWh8orexUHxobvEtyOEBG"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">Mini-C Compiler</span><span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/50">v1.2 CS420</span></div><div class="hidden md:flex items-center gap-2"><button class="h-9 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/60 flex items-center gap-2 font-label-md text-label-md transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-primary">code_blocks</span><span class="font-code-sm text-code-sm text-on-surface">factorial.mc (Recursive Factorial)</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span></button></div><div class="flex items-center gap-3"><nav class="hidden lg:flex items-center gap-5 mr-1" data-active-classes="text-primary font-semibold"><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-workbench" href="#">Workbench</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="pipeline-diagnostics" href="#">Diagnostics</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="ast-explorer" href="#">AST Explorer</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="mips-virtual-machine" href="#">MIPS VM</a><a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compiler-documentation" href="#">Docs</a></nav><a class="w-9 h-9 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="compiler-settings" href="#" title="Compiler Settings"><span class="material-symbols-outlined text-[20px]">tune</span></a><button class="h-9 px-3.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-[0_1px_2px_rgba(37,99,235,0.2)] hover:bg-primary transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">play_arrow</span><span>Compile</span><kbd class="px-1.5 py-0.5 rounded bg-on-primary/20 text-on-primary font-code-sm text-code-sm uppercase tracking-wide">⌘B</kbd></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between gap-3 overflow-x-auto"><div class="flex items-center gap-2"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider pr-1">Pipeline:</span><div class="flex items-center gap-1.5"><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>1. Tokens</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" data-path="ast-explorer" href="#"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>2. Syntax (AST)</span></a><a class="h-7 px-2.5 rounded-md border border-primary-fixed bg-secondary-fixed text-primary font-label-sm text-label-sm flex items-center gap-1.5 font-semibold" data-path="pipeline-diagnostics" href="#"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span>3. Semantics</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>4. TAC</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="compiler-workbench" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>5. Optimize</span></a><a class="h-7 px-2.5 rounded-md border border-outline-variant/40 bg-surface-container-low/60 text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:text-on-surface" data-path="mips-virtual-machine" href="#"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span>6. MIPS</span></a></div></div><div class="flex items-center gap-2"><button class="h-7 px-2.5 rounded-md bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/60 flex items-center gap-1.5 font-label-sm text-label-sm transition-colors" type="button"><span class="material-symbols-outlined text-[14px] text-primary">terminal</span><span>Run</span></button></div></div></div></header><main class="w-full max-w-[1440px] mx-auto px-6 pt-24 pb-8 flex-1 bg-surface"><div class="flex flex-col w-full">
+<!-- Interactive Syncer for the App Shell Stepper -->
+<script>
+    (function syncShellHeader() {
+      // Elevate all steps to passed green badges and activate 'Run'
+      const links = document.querySelectorAll('header a[data-path]');
+      links.forEach((link, idx) => {
+        const dot = link.querySelector('span:first-child');
+        if (dot) {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-[#16A34A]';
+        }
+        if (idx === 2) {
+          link.className = 'h-7 px-2.5 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors';
+        }
+      });
+      const runBtn = document.querySelector('header button:has(span.text-primary)');
+      if (runBtn) {
+        runBtn.className = 'h-7 px-3 rounded-md bg-primary text-on-primary shadow-sm flex items-center gap-1.5 font-label-sm text-label-sm font-medium';
+        const icon = runBtn.querySelector('.material-symbols-outlined');
+        if (icon) icon.className = 'material-symbols-outlined text-[14px] text-on-primary';
+      }
+    })();
+  </script>
+<!-- Workspace Control Header -->
+<section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-surface-container-highest">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-widest font-semibold">Stage 06 • Runtime Verification</span>
+<span class="w-1 h-1 rounded-full bg-outline"></span>
+<span class="font-code-sm text-code-sm text-secondary">factorial.mc</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Execution</h1>
+<p class="font-body-md text-body-md text-secondary mt-0.5">Comparative benchmark between unoptimized and optimized instruction streams</p>
+</div>
+<!-- Right Controls: View Switcher & Actions -->
+<div class="flex items-center gap-3 self-start lg:self-center">
+<!-- Segmented View Control -->
+<div class="p-1 bg-surface-container-high rounded-lg flex items-center shadow-inner">
+<button class="h-8 px-3.5 rounded-md font-label-md text-label-md text-secondary hover:text-on-surface transition-colors flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">play_circle</span>
+<span>Run</span>
+</button>
+<button class="h-8 px-3.5 rounded-md bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm flex items-center gap-1.5 font-semibold" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">difference</span>
+<span>Compare</span>
+<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>
+</button>
+</div>
+<!-- Action Button -->
+<button class="h-10 px-4 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-md text-label-md shadow-sm flex items-center gap-2 transition-all active:scale-[0.98]" id="rerun-btn" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary transition-transform duration-500" id="rerun-icon">restart_alt</span>
+<span>Re-run Comparison</span>
+<kbd class="px-1.5 py-0.5 rounded bg-surface-container text-secondary font-code-sm text-code-sm">⌘R</kbd>
+</button>
+</div>
+</section>
+<!-- CENTERED RESULT BANNER: Behavioral Equivalence -->
+<section class="mt-6 mb-8">
+<div class="relative overflow-hidden bg-gradient-to-r from-surface-container-lowest via-surface-container-lowest to-surface-container-low rounded-xl p-5 shadow-sm border border-surface-container-highest">
+<!-- Ambient decorative aura -->
+<div class="absolute -right-12 -top-12 w-48 h-48 bg-primary/5 rounded-full blur-2xl pointer-events-none"></div>
+<div class="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start md:items-center gap-4">
+<!-- Big Check Avatar -->
+<div class="w-11 h-11 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[24px]">verified</span>
+</div>
+<div>
+<div class="flex items-center gap-2.5 flex-wrap">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#16A34A] font-label-sm text-label-sm font-semibold tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>
+                Equivalent Behavior
+              </span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+                Both versions produced identical output
+              </span>
+</div>
+<p class="font-body-md text-body-md text-secondary mt-1">
+              Optimized binary achieved a <span class="text-[#16A34A] font-semibold">-29% instruction reduction</span> with zero semantic drift or register state divergence.
+            </p>
+</div>
+</div>
+<!-- Inline Speedup Spark Metric -->
+<div class="flex items-center gap-4 pl-4 md:pl-0 border-l md:border-l-0 border-surface-container-highest shrink-0">
+<div class="flex flex-col text-left md:text-right">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Net Speedup</span>
+<span class="font-code-lg text-code-lg text-[#16A34A] font-semibold tracking-tight">1.41× Cycles</span>
+</div>
+<!-- Tiny inline spark graph visualizer -->
+<div class="w-14 h-9 bg-surface-container-high rounded-md p-1 flex items-end gap-1 justify-center">
+<div class="w-3 bg-secondary-container rounded-t h-full" title="Baseline: 302 inst"></div>
+<div class="w-3 bg-[#16A34A] rounded-t h-[71%]" title="Optimized: 214 inst"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- MAIN COMPARISON AREA: 2-Column Side-by-Side Bento Grid -->
+<main class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+<!-- LEFT COLUMN: ORIGINAL (Unoptimized TAC) -->
+<article class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-surface-container-highest flex flex-col gap-4 transition-all">
+<!-- Column Header -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Original</h2>
+<span class="font-body-sm text-body-sm text-secondary">(Unoptimized TAC)</span>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface font-code-sm text-code-sm font-medium">
+          24 TAC instructions
+        </span>
+</div>
+<!-- Mini Terminal Card (Slate / Dark) -->
+<div class="rounded-lg bg-[#0F172A] p-4 text-[#F8FAFC] shadow-inner font-code-md text-code-md leading-relaxed selection:bg-primary selection:text-white">
+<div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-700/60 font-code-sm text-code-sm text-slate-400">
+<span class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+<span>stdout · session #01</span>
+</span>
+<span class="text-slate-500">MIPS32 R2</span>
+</div>
+<div class="space-y-1">
+<div class="text-slate-400"><span class="text-slate-600 select-none">$ </span>[runtime] executing factorial_orig.bin</div>
+<div class="text-emerald-400 font-semibold"><span class="text-slate-600 select-none">&gt; </span>[stdout] 120</div>
+<div class="text-slate-300"><span class="text-slate-600 select-none">. </span>[runtime] exit code: <span class="text-sky-300">0</span></div>
+</div>
+</div>
+<!-- Compact Metric Grid -->
+<div class="grid grid-cols-3 gap-3 pt-1">
+<!-- Metric 1 -->
+<div class="bg-surface-container-low rounded-lg p-3">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider block mb-1">Return value</span>
+<div class="font-code-lg text-code-lg text-on-surface font-semibold">0</div>
+<span class="font-body-sm text-body-sm text-secondary">clean exit</span>
+</div>
+<!-- Metric 2 -->
+<div class="bg-surface-container-low rounded-lg p-3">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider block mb-1">Input lines</span>
+<div class="font-code-lg text-code-lg text-on-surface font-semibold">1</div>
+<span class="font-body-sm text-body-sm text-secondary">stdin stream</span>
+</div>
+<!-- Metric 3 -->
+<div class="bg-surface-container-low rounded-lg p-3">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider block mb-1">Instructions</span>
+<div class="font-code-lg text-code-lg text-on-surface font-semibold">302</div>
+<span class="font-body-sm text-body-sm text-secondary">baseline</span>
+</div>
+</div>
+<!-- Quick AST/TAC Trace snippet -->
+<div class="bg-surface-container-low/60 rounded-lg p-3">
+<div class="flex items-center justify-between text-secondary mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wide">Key Inner Loop (TAC)</span>
+<span class="font-code-sm text-code-sm">factorial_orig.tac:14</span>
+</div>
+<div class="font-code-sm text-code-sm text-on-surface-variant space-y-0.5">
+<p><span class="text-primary font-medium">t0</span> = n &lt;= 1</p>
+<p><span class="text-primary font-medium">if</span> t0 <span class="text-primary font-medium">goto</span> L_base</p>
+<p><span class="text-primary font-medium">t1</span> = n - 1</p>
+<p><span class="text-primary font-medium">param</span> t1 • <span class="text-secondary font-medium">call</span> fact</p>
+</div>
+</div>
+</article>
+<!-- RIGHT COLUMN: OPTIMIZED (Folded & Eliminated) -->
+<article class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-surface-container-highest flex flex-col gap-4 relative transition-all">
+<!-- Glow outline accent for the winning variant -->
+<div class="absolute inset-0 rounded-xl pointer-events-none bg-gradient-to-b from-primary/5 via-transparent to-transparent opacity-80"></div>
+<!-- Column Header -->
+<div class="flex items-center justify-between relative">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Optimized</h2>
+<span class="font-body-sm text-body-sm text-secondary truncate max-w-[200px]" title="Constant folded &amp; dead code eliminated">(Constant folded &amp; DCE)</span>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary font-code-sm text-code-sm font-semibold">
+          17 TAC instructions
+        </span>
+</div>
+<!-- Mini Terminal Card (Slate / Dark) -->
+<div class="rounded-lg bg-[#0F172A] p-4 text-[#F8FAFC] shadow-inner font-code-md text-code-md leading-relaxed selection:bg-primary selection:text-white relative">
+<div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-700/60 font-code-sm text-code-sm text-slate-400">
+<span class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-[#16A34A]"></span>
+<span>stdout · session #02 (Opt)</span>
+</span>
+<span class="text-emerald-400 font-medium">Pass • Parity Match</span>
+</div>
+<div class="space-y-1">
+<div class="text-slate-400"><span class="text-slate-600 select-none">$ </span>[runtime] executing factorial_opt.bin</div>
+<div class="text-emerald-400 font-semibold"><span class="text-slate-600 select-none">&gt; </span>[stdout] 120</div>
+<div class="text-slate-300"><span class="text-slate-600 select-none">. </span>[runtime] exit code: <span class="text-sky-300">0</span></div>
+</div>
+</div>
+<!-- Compact Metric Grid -->
+<div class="grid grid-cols-3 gap-3 pt-1 relative">
+<!-- Metric 1 -->
+<div class="bg-surface-container-low rounded-lg p-3">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider block mb-1">Return value</span>
+<div class="font-code-lg text-code-lg text-on-surface font-semibold">0</div>
+<span class="font-body-sm text-body-sm text-secondary">identical</span>
+</div>
+<!-- Metric 2 -->
+<div class="bg-surface-container-low rounded-lg p-3">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider block mb-1">Input lines</span>
+<div class="font-code-lg text-code-lg text-on-surface font-semibold">1</div>
+<span class="font-body-sm text-body-sm text-secondary">identical</span>
+</div>
+<!-- Metric 3 (With -29% Green Delta Badge) -->
+<div class="bg-[#F0FDF4] rounded-lg p-3 border border-[#BBF7D0]">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-sm text-label-sm text-[#16A34A] uppercase tracking-wider font-semibold">Instructions</span>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#DCFCE7] text-[#16A34A] font-code-sm text-code-sm font-bold">
+              -29%
+            </span>
+</div>
+<div class="font-code-lg text-code-lg text-[#16A34A] font-bold">214</div>
+<span class="font-body-sm text-body-sm text-[#16A34A]/80 font-medium">88 inst removed</span>
+</div>
+</div>
+<!-- Optimized Loop snippet showing eliminated temps -->
+<div class="bg-surface-container-low/60 rounded-lg p-3">
+<div class="flex items-center justify-between text-secondary mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wide">Optimized Tail (TAC)</span>
+<span class="font-code-sm text-code-sm text-primary font-medium">Eliminated 7 temps</span>
+</div>
+<div class="font-code-sm text-code-sm text-on-surface-variant space-y-0.5">
+<p class="text-secondary line-through opacity-60">t0 = n &lt;= 1</p>
+<p><span class="text-primary font-medium">blez</span> n, L_base <span class="text-[#16A34A] text-[11px] font-sans font-medium">// folded branch</span></p>
+<p><span class="text-primary font-medium">subi</span> $a0, n, 1</p>
+<p><span class="text-primary font-medium">jal</span> fact • <span class="text-[#16A34A] text-[11px] font-sans font-medium">// direct reg pass</span></p>
+</div>
+</div>
+</article>
+</main>
+<!-- BELOW COLUMNS: Collapsible Trace & Export Row -->
+<section class="mt-6 flex flex-col gap-4">
+<!-- Collapsible Accordion -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-container-highest overflow-hidden">
+<button aria-expanded="false" class="w-full h-13 px-5 py-3.5 flex items-center justify-between bg-surface-container-lowest hover:bg-surface-container-low transition-colors text-left" id="diff-toggle-btn" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-primary">data_object</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Execution details &amp; diff trace</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm font-medium">
+            3 memory pages checked • zero register leaks
+          </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-secondary" id="diff-toggle-label">Expand</span>
+<span class="material-symbols-outlined text-[20px] text-secondary transition-transform duration-200" id="diff-chevron">expand_more</span>
+</div>
+</button>
+<!-- Expandable Diff Panel Content -->
+<div class="hidden px-5 pb-5 pt-2 border-t border-surface-container-highest" id="diff-trace-content">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+<!-- Trace Item 1 -->
+<div class="bg-surface-container-low rounded-lg p-3 font-code-sm text-code-sm">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-sans tracking-wider block mb-1">Stack Frame Depths</span>
+<div class="text-on-surface font-semibold">$sp (orig): 0x7fffef90 • depth 6</div>
+<div class="text-[#16A34A] font-semibold mt-0.5">$sp (opt): 0x7fffefb0 • depth 4 (-33%)</div>
+</div>
+<!-- Trace Item 2 -->
+<div class="bg-surface-container-low rounded-lg p-3 font-code-sm text-code-sm">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-sans tracking-wider block mb-1">Heap Allocation Count</span>
+<div class="text-on-surface">Malloc calls: 0</div>
+<div class="text-secondary mt-0.5">Heap segment unmodified</div>
+</div>
+<!-- Trace Item 3 -->
+<div class="bg-surface-container-low rounded-lg p-3 font-code-sm text-code-sm">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-sans tracking-wider block mb-1">Cache Simulator Estimate</span>
+<div class="text-on-surface">L1I Misses: 4 (orig) → 1 (opt)</div>
+<div class="text-[#16A34A] mt-0.5">Hit rate: 99.53% (+1.8%)</div>
+</div>
+</div>
+<!-- Monospace Instruction Diff Preview -->
+<div class="mt-4 rounded-lg bg-[#0F172A] p-4 text-[#F8FAFC] font-code-sm text-code-sm overflow-x-auto leading-relaxed">
+<div class="text-slate-400 pb-2 mb-2 border-b border-slate-800 flex justify-between">
+<span>Unified Diff (MIPS Assembly Instructions)</span>
+<span class="text-slate-500">@@ -14,10 +14,5 @@</span>
+</div>
+<div class="text-slate-500">  fact:</div>
+<div class="text-slate-500">    addiu   $sp, $sp, -24</div>
+<div class="text-red-400 bg-red-950/30 px-1 -mx-1 rounded">-   slti    $t0, $a0, 2</div>
+<div class="text-red-400 bg-red-950/30 px-1 -mx-1 rounded">-   beq     $t0, $zero, .L2</div>
+<div class="text-emerald-400 bg-emerald-950/30 px-1 -mx-1 rounded">+   blez    $a0, .L_base      # peephole branch collapse</div>
+<div class="text-slate-500">    li      $v0, 1</div>
+<div class="text-slate-500">    j       .L_exit</div>
+</div>
+</div>
+</div>
+<!-- Bottom Action Bar: Reports & Telemetry -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+<div class="flex items-center gap-2 text-secondary font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px] text-[#16A34A]">task_alt</span>
+<span>Deterministic run completed in 1.4ms via SPIM MIPS32 simulation core.</span>
+</div>
+<div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+<button class="h-9 px-4 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-md text-label-md shadow-sm border border-surface-container-highest flex items-center gap-2 transition-colors" id="copy-telemetry-btn" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">content_copy</span>
+<span id="copy-btn-text">Copy telemetry</span>
+</button>
+<button class="h-9 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md shadow-sm flex items-center gap-2 transition-colors" onclick="triggerDownloadReport()" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>Download comparison report</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Inline Client Interactions -->
+<script>
+    // Accordion Toggle for Execution Diff Trace
+    const diffBtn = document.getElementById('diff-toggle-btn');
+    const diffContent = document.getElementById('diff-trace-content');
+    const diffChevron = document.getElementById('diff-chevron');
+    const diffLabel = document.getElementById('diff-toggle-label');
+
+    if (diffBtn && diffContent) {
+      diffBtn.addEventListener('click', () => {
+        const isHidden = diffContent.classList.contains('hidden');
+        if (isHidden) {
+          diffContent.classList.remove('hidden');
+          diffChevron.classList.add('rotate-180');
+          diffLabel.textContent = 'Collapse';
+          diffBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          diffContent.classList.add('hidden');
+          diffChevron.classList.remove('rotate-180');
+          diffLabel.textContent = 'Expand';
+          diffBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    // Copy Telemetry Micro-interaction
+    const copyBtn = document.getElementById('copy-telemetry-btn');
+    const copyText = document.getElementById('copy-btn-text');
+    if (copyBtn && copyText) {
+      copyBtn.addEventListener('click', () => {
+        const telemetry = JSON.stringify({
+          source: "factorial.mc",
+          original: { tac_inst: 24, exec_cycles: 302, exit_code: 0, stdout: "120" },
+          optimized: { tac_inst: 17, exec_cycles: 214, exit_code: 0, stdout: "120" },
+          reduction_pct: 29.14,
+          semantic_parity: true,
+          target: "MIPS32 R2"
+        }, null, 2);
+
+        navigator.clipboard?.writeText(telemetry).then(() => {
+          const originalLabel = copyText.textContent;
+          copyText.textContent = "Copied to clipboard!";
+          copyBtn.classList.add('bg-secondary-fixed');
+          setTimeout(() => {
+            copyText.textContent = originalLabel;
+            copyBtn.classList.remove('bg-secondary-fixed');
+          }, 2000);
+        });
+      });
+    }
+
+    // Re-run Button Spin Animation
+    const rerunBtn = document.getElementById('rerun-btn');
+    const rerunIcon = document.getElementById('rerun-icon');
+    if (rerunBtn && rerunIcon) {
+      rerunBtn.addEventListener('click', () => {
+        rerunIcon.classList.add('rotate-180');
+        rerunBtn.classList.add('pointer-events-none', 'opacity-70');
+        setTimeout(() => {
+          rerunIcon.classList.remove('rotate-180');
+          rerunBtn.classList.remove('pointer-events-none', 'opacity-70');
+        }, 600);
+      });
+    }
+
+    // Trigger Mock Report Download
+    function triggerDownloadReport() {
+      const reportBlob = new Blob([
+        `MINI-C BENCHMARK REPORT: factorial.mc\n` +
+        `----------------------------------------\n` +
+        `Semantic Status   : EQUIVALENT (Pass)\n` +
+        `Original Cycles   : 302 instructions\n` +
+        `Optimized Cycles  : 214 instructions\n` +
+        `Net Reduction     : -29.14%\n` +
+        `Exit Code         : 0 (Equal)\n` +
+        `STDOUT Divergence : None ('120' == '120')\n` +
+        `Compiler Pipeline : Tokens -> AST -> Semantics -> TAC -> Opt -> MIPS32\n`
+      ], { type: 'text/plain;charset=utf-8' });
+      
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(reportBlob);
+      a.download = 'mini-c-compare-factorial.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+  </script>
+</div></main><footer class="w-full border-t border-outline-variant/50 bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-6 h-10 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-secondary">school</span><span>Compiler Construction Lab · Mubeen &amp; Ashar</span></div><div class="flex items-center gap-4"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#16A34A]"></span><span>Ready</span></div><span class="text-outline-variant">|</span><span class="font-code-sm text-code-sm text-secondary">Target: MIPS32 R2</span></div></div></footer></body></html>

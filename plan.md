@@ -1,5 +1,9 @@
 # Mini C Compiler Implementation Plan
 
+The dashboard implementation moved to React after the milestones recorded
+here. See [React implementation notes](docs/react-dashboard-implementation.md)
+for the design mapping and current dashboard checklist.
+
 ## Purpose and source of truth
 
 Build **Mini C Compiler with Complete Compilation Phases** for the Compiler Construction Lab semester project. The team consists of the project owner and Ashar; Codex performs implementation and testing, while the team reviews decisions, demonstrations, and viva explanations.
