@@ -6,7 +6,7 @@ commands are in the [dashboard guide](docs/dashboard.md).
 - `frontend/src/App.jsx` owns navigation, the shared toolbar, and settings.
 - `frontend/src/WorkspaceView.jsx` owns the source editor, input, and workbench.
 - `frontend/src/AstView.jsx` and `frontend/src/Inspectors.jsx` render compiler
-  artifacts and source mappings.
+  artifacts.
 - `frontend/src/ExecutionView.jsx` renders the TAC terminal, run results,
   comparisons, and runtime diagnostics.
 - `frontend/src/workspace.js` owns request coordination and invalidation.

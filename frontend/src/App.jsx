@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Braces, ChevronDown, Code2, Download, Play, Settings2, Terminal, X } from 'lucide-react';
+import { BookOpen, Braces, ChevronDown, Download, Hammer, Settings2, Terminal, X } from 'lucide-react';
 import { SyntaxView } from './AstView.jsx';
 import { ExecutionView } from './ExecutionView.jsx';
 import { MipsView, SemanticsView, TacView, TokensView } from './Inspectors.jsx';
 import { BuildStatus, WorkspaceView } from './WorkspaceView.jsx';
-import { ArtifactLink, Button, Diagnostic, Empty, Notice, PageHeading, Panel, Pill } from './ui.jsx';
+import { ArtifactLink, Button, Diagnostic, Empty, Notice, PageHeading, Panel } from './ui.jsx';
 import { PHASES, useWorkspace } from './workspace.js';
 
 const nav = [
@@ -87,7 +87,7 @@ function Header({ workspace, page, choose, onRun, onSettings }) {
             </nav>
             <div className="header-actions">
                 <Button icon={Settings2} aria-label="Settings" onClick={onSettings} disabled={!workspace.setup} />
-                <Button primary icon={Play} aria-label={workspace.compiling ? 'Compiling' : 'Compile'} onClick={() => workspace.compile()}
+                <Button primary icon={Hammer} aria-label={workspace.compiling ? 'Compiling' : 'Compile'} onClick={() => workspace.compile()}
                     disabled={workspace.loading || workspace.compiling || workspace.run?.running}>
                     {workspace.compiling ? 'Compiling…' : 'Compile'} <kbd title="Control or Command plus B">⌘ B</kbd>
                 </Button>
@@ -110,8 +110,12 @@ function Header({ workspace, page, choose, onRun, onSettings }) {
                 </nav>
                 <div className="pipeline-actions">
                     <ArtifactMenu build={workspace.build} />
-                    <Button icon={Terminal} onClick={() => workspace.build?.compilation.succeeded && !workspace.run?.running
-                        ? onRun(workspace.mode) : choose('execution')}>Run</Button>
+                    <Button icon={Terminal} aria-current={page === 'execution' ? 'page' : undefined}
+                        onClick={() => page !== 'workspace' && page !== 'workbench' && page !== 'execution'
+                            && workspace.build?.compilation.succeeded && !workspace.run?.running
+                            ? onRun(workspace.mode) : choose('execution')}>
+                        {['workspace', 'workbench', 'execution'].includes(page) ? 'Console' : 'Run'}
+                    </Button>
                 </div>
             </div>
         </div>
@@ -199,12 +203,11 @@ export function App() {
 
     function content() {
         if (page === 'workspace' || page === 'workbench') return <WorkspaceView workspace={workspace}
-            workbench={page === 'workbench'} target={target} choose={choose} onRun={run} onSettings={() => setSettings(true)} jump={jump} />;
+            workbench={page === 'workbench'} target={target} choose={choose} onRun={run} jump={jump} />;
         if (page === 'diagnostics') return <div className="stack">
-            <PageHeading title="Diagnostics" description="Review the status of each compilation phase and jump to source errors." />
+            <PageHeading title="Diagnostics" />
             <BuildStatus workspace={workspace} choose={choose} />
             {phases.flatMap(item => item.diagnostics).map((item, index) => <Diagnostic diagnostic={item} jump={jump} key={index} />)}
-            {build?.compilation.succeeded && <Notice tone="success">All six phases passed.</Notice>}
         </div>;
         if (page === 'tokens') return artifact('Lexical') ?
             <TokensView key={build.id} tokens={artifact('Lexical')} build={build} jump={jump} /> : unavailable('Tokens', 'Lexical');
@@ -219,7 +222,7 @@ export function App() {
                 : unavailable('Three-address code', required);
         }
         if (page === 'mips') return artifact('Code Generation') ?
-            <MipsView key={build.id} artifact={artifact('Code Generation')} build={build} source={workspace.source} filename={workspace.filename} />
+            <MipsView key={build.id} artifact={artifact('Code Generation')} build={build} />
             : unavailable('MIPS assembly', 'Code Generation');
         if (page === 'execution') return <ExecutionView workspace={workspace} view={runtimeView} setView={setRuntimeView} onRun={run} jump={jump} />;
         return <Docs />;
@@ -242,7 +245,6 @@ export function App() {
         </main>
         <footer className="footer"><div className="shell-inner">
             <span className="footer-credit">Compiler Construction Lab <span>Mubeen & Ashar</span></span>
-            <span className="inline"><Pill tone={workspace.error ? 'red' : 'neutral'}>{workspace.error ? 'Check workspace' : 'Ready'}</Pill><code>MIPS32 target</code></span>
         </div></footer>
         {settings && workspace.setup && <Settings workspace={workspace} onClose={() => setSettings(false)} />}
     </>;

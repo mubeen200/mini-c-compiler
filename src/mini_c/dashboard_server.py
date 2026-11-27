@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from mini_c import __version__
-from mini_c.dashboard import EXAMPLES, MAX_DOCUMENT_BYTES, DashboardSession, json_text
+from mini_c.dashboard import EXAMPLES, MAX_DOCUMENT_BYTES, DashboardSession, dashboard_compilation_data, json_text
 from mini_c.tac_vm import ExecutionLimits
 
 
@@ -89,7 +89,7 @@ class DashboardAPI:
             self.compilations[identifier] = workspace
         return {
             "id": identifier,
-            "compilation": compilation.to_dict(),
+            "compilation": dashboard_compilation_data(compilation),
             "scopes": scopes,
             "elapsed_ms": elapsed_ms,
             "artifacts": [item.name for item in workspace.downloads],

@@ -142,19 +142,7 @@ class LexerPositionAndCommentTests(unittest.TestCase):
     def test_single_line_comments_at_eof(self):
         self.assertEqual([t.kind for t in tokenize("//anything @ $ /*")], [TokenKind.EOF])
 
-    def test_directive_lines_are_ignored_without_expansion(self):
-        source = " \t#include <x>\r\n#define VALUE 7\nVALUE\n#if 0\nx\n#endif"
-        tokens = tokenize(source)
-        self.assertEqual([t.lexeme for t in tokens], ["VALUE", "x", ""])
-        self.assertEqual(tokens[0].span.start, SourceLocation(3, 1))
-        self.assertEqual(tokens[1].span.start, SourceLocation(5, 1))
-
-    def test_directives_do_not_continue_to_next_physical_line(self):
-        source = "#define X \\\nvalue"
-        self.assertEqual(tokenize(source)[0].lexeme, "value")
-        self.assertEqual(tokenize(source)[0].span.start, SourceLocation(2, 1))
-
-    def test_comment_and_directive_markers_inside_literals(self):
+    def test_comment_markers_and_hash_inside_literals(self):
         tokens = tokenize("'/' '*' '#'")[:-1]
         self.assertEqual([t.literal for t in tokens], [47, 42, 35])
 
@@ -221,13 +209,19 @@ class LexerErrorTests(unittest.TestCase):
             with self.subTest(source=source):
                 self.assert_lexical_error(source, "Unterminated string")
 
-    def test_midline_hash_is_not_a_directive(self):
-        self.assert_lexical_error("x #ignored", "Invalid character", 1, 3)
-        self.assert_lexical_error("/**/ #ignored", "Invalid character", 1, 6)
+    def test_hash_is_rejected_outside_comments_and_literals(self):
+        for source, line, column in [
+            ("#include <x>", 1, 1),
+            ("// comment\r\n \t#define X 1", 2, 3),
+            ("x #ignored", 1, 3),
+            ("/**/ #ignored", 1, 6),
+        ]:
+            with self.subTest(source=source):
+                self.assert_lexical_error(source, "Invalid character", line, column)
 
     def test_errors_after_comments_and_crlf_keep_original_positions(self):
         self.assert_lexical_error("// skipped\r\n\t@", "Invalid character", 2, 2)
-        self.assert_lexical_error("#ignored\n  123abc", "Malformed number", 2, 3)
+        self.assert_lexical_error("// ignored\n  123abc", "Malformed number", 2, 3)
 
     def test_seeded_arbitrary_input_always_finishes_with_tokens_or_diagnostic(self):
         rng = random.Random(932)

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Braces, Code2, Cpu, Eye, GitBranch, Layers, List, PanelRight, Split, Table2 } from 'lucide-react';
+import { Braces, Code2, Cpu, Eye, GitBranch, Layers, List, Split, Table2 } from 'lucide-react';
 import { AstOutline, astTree } from './AstView.jsx';
 import { ArtifactLink, Button, CodeBlock, CopyButton, Disclosure, Empty, Notice, PageHeading, Panel, Pill,
     Search, Segments, Stat, Table } from './ui.jsx';
@@ -48,7 +48,7 @@ export function TokensView({ tokens, build, jump }) {
     const pages = Math.ceil(filtered.length / 24);
     const visible = filtered.slice((page - 1) * 24, page * 24);
     return <div className="stack">
-        <PageHeading title="Tokens" description="Inspect how the lexer reads the source, one token at a time.">
+        <PageHeading title="Tokens">
             <Search label="Filter tokens by name or type" value={filter} onChange={value => { setFilter(value); setPage(1); }} />
             <Segments value={mode} onChange={setMode} label="Token view" options={ [['visual', 'Visual', Eye], ['table', 'Table', Table2]] } />
             <ArtifactLink build={build} name="tokens.csv">Export CSV</ArtifactLink>
@@ -77,7 +77,8 @@ export function TokensView({ tokens, build, jump }) {
             </Panel>
             <Panel title="Token inspector" icon={Layers}>
                 {selectedToken ? <div className="panel-body stack">
-                    <div className="well"><Pill tone="blue">{selectedToken.token_type}</Pill><h3><code>{selectedToken.lexeme || 'EOF'}</code></h3></div>
+                    <div className="inspection-subject"><h3><code>{selectedToken.lexeme || 'EOF'}</code></h3>
+                        <span>{selectedToken.token_type}</span></div>
                     <dl className="info-list">
                         <div><dt>Location</dt><dd>{selectedToken.line}:{selectedToken.column}</dd></div>
                         <div><dt>Literal value</dt><dd>{valueText(selectedToken.literal_value)}</dd></div>
@@ -130,8 +131,7 @@ export function SemanticsView({ artifact, build, jump }) {
     const functionCount = artifact.symbols.filter(symbol => symbol.category === 'Func').length;
     const tree = useMemo(() => astTree(artifact.ast), [artifact.ast]);
     return <div className="stack">
-        <PageHeading title="Semantic analysis" description="Inspect name resolution, types, and lexical scopes.">
-            <Pill tone="green">Verification passed</Pill>
+        <PageHeading title="Semantic analysis">
             <ArtifactLink build={build} name="symbols.json">Export symbols</ArtifactLink>
         </PageHeading>
         <div className="stats-row"><Stat label="Functions">{functionCount}</Stat>
@@ -279,7 +279,7 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
     const originalMarks = new Map(changes.map(item => [item.original_index, item.after ? 'rewritten' : 'removed']));
     const optimizedGraph = optimization && (mode === 'compare' || mode === 'quadruples' && variant === 'optimized');
     return <div className="stack">
-        <PageHeading title="Three-address code" description="Read the intermediate instructions and trace the optimizer’s transformations.">
+        <PageHeading title="Three-address code">
             <Segments options={modes} value={mode} onChange={setMode} label="TAC view" />
             <ArtifactLink build={build} name={mode === 'compare' ? 'optimized_tac.txt' : 'tac.txt'}>Download TAC</ArtifactLink>
             <Button icon={GitBranch} aria-expanded={graph} onClick={() => setGraph(!graph)}>CFG graph</Button>
@@ -332,46 +332,14 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
     </div>;
 }
 
-export function MipsView({ artifact, build, source, filename }) {
-    const [line, setLine] = useState(null);
-    const [frameOpen, setFrameOpen] = useState(false);
-    const [frameIndex, setFrameIndex] = useState(0);
-    const names = new Map(build.compilation.phases.find(phase => phase.phase === 'Semantic')?.artifact.symbols
-        .map(symbol => [symbol.symbol_id, symbol.identifier_name]));
-    const ranges = line === null ? [] : artifact.source_map.filter(({ span }) =>
-        span && span.start.line <= line && (line < span.end.line || line === span.end.line && span.end.column > 1));
-    const assembly = [...new Set(ranges.flatMap(entry => Array.from(
-        { length: entry.assembly_end_line - entry.assembly_start_line + 1 }, (_, offset) => entry.assembly_start_line + offset)))];
-    const frame = artifact.frames[frameIndex];
+export function MipsView({ artifact, build }) {
     return <div className="stack">
-        <PageHeading title="MIPS assembly" description="Inspect emitted assembly, source mappings, and stack frame offsets.">
-            <Button icon={PanelRight} aria-expanded={frameOpen} onClick={() => setFrameOpen(!frameOpen)}>Frame layout</Button>
+        <PageHeading title="MIPS assembly">
             <CopyButton text={artifact.assembly} label="Copy assembly" />
             <ArtifactLink primary build={build} name="program.asm">Download program.asm</ArtifactLink>
         </PageHeading>
-        <div className="detail-strip"><Pill tone="green">Code generation passed</Pill>
-            <code>{artifact.frames.length} frames, {artifact.source_map.length} TAC mappings</code>
-        </div>
-        <div className="split assembly-split">
-            <Panel title={filename} icon={Code2}>
-                <CodeBlock text={source} onLine={setLine} selected={line ? [line] : []} maxHeight="570px" />
-                <div className="panel-footer">{line ? `Line ${line} maps to ${assembly.length} assembly lines.` : 'Select a source line to highlight its assembly.'}</div>
-            </Panel>
-            <Panel title="Target assembly" icon={Cpu} actions={<Pill>MIPS32</Pill>}>
-                <CodeBlock text={artifact.assembly} syntax="mips" selected={assembly} onLine={number => {
-                    const entry = artifact.source_map.find(item => item.span && item.assembly_start_line <= number && item.assembly_end_line >= number);
-                    if (entry) setLine(entry.span.start.line);
-                }} maxHeight="690px" />
-            </Panel>
-        </div>
-        {frameOpen && <Panel title="Stack frame layout" icon={PanelRight} actions={<select aria-label="Function frame" value={frameIndex}
-            onChange={event => setFrameIndex(Number(event.target.value))}>
-            {artifact.frames.map((item, index) => <option value={index} key={item.function_id}>{names.get(item.function_id) ?? item.function_id}</option>)}
-        </select>}>
-            {frame ? <><div className="panel-footer">{frame.local_bytes} local bytes</div>
-                <Table label="Frame offsets" headings={['Slot', 'Frame-pointer offset']}>
-                    {Object.entries(frame.offsets).map(([id, offset]) => <tr key={id}><td><code>{names.get(id) ?? id}</code></td><td><code>{offset}($fp)</code></td></tr>)}
-                </Table></> : <Empty>No stack frames.</Empty>}
-        </Panel>}
+        <Panel title="Target assembly" icon={Cpu}>
+            <CodeBlock text={artifact.assembly} syntax="mips" maxHeight="690px" />
+        </Panel>
     </div>;
 }

@@ -7,7 +7,7 @@ Quoted text denotes terminals; `{ X }` means repetition, `[ X ]` optionality,
 and `|` alternatives. Expand repetition/optionality into recursive/epsilon
 productions when presenting a plain CFG. `EOF` is the scanner's final token.
 `IDENT`, `INT_LITERAL`, `FLOAT_LITERAL`, and `CHAR_LITERAL` are lexical tokens.
-Comments, whitespace, and ignored directive lines never enter the grammar.
+The lexer skips comments and whitespace. A hash outside a comment or character literal is a lexical error.
 `print`/`input` tokenize as identifiers and are resolved as reserved built-ins.
 
 ## Translation units and declarations

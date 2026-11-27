@@ -30,9 +30,14 @@ class DashboardAPITests(unittest.TestCase):
         program = self.api.artifact(result["id"], "program.c")
         archive = self.api.artifact(result["id"], "artifacts.zip")
         self.assertEqual(program.data, source.encode("utf-8"))
+        assembly = self.api.artifact(result["id"], "program.asm")
+        self.assertEqual(result["compilation"]["phases"][-1]["artifact"], {"assembly": assembly.data.decode()})
+        self.assertNotIn("mips_metadata.json", result["artifacts"])
         with ZipFile(io.BytesIO(archive.data)) as bundled:
             self.assertEqual(bundled.read("program.c"), program.data)
-            self.assertEqual(bundled.read("program.asm"), self.api.artifact(result["id"], "program.asm").data)
+            self.assertEqual(bundled.read("program.asm"), assembly.data)
+            self.assertEqual(json.loads(bundled.read("compilation.json")), result["compilation"])
+            self.assertNotIn("mips_metadata.json", bundled.namelist())
 
     def test_compilation_failure_retains_earlier_artifacts_and_blocks_run(self):
         result = self.api.compile({"source": "int main(){return missing;}"})

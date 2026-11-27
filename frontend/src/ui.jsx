@@ -153,10 +153,13 @@ export function Table({ headings, children, label }) {
     </table></div>;
 }
 
-export function Diagnostic({ diagnostic, jump }) {
+export function Diagnostic({ diagnostic, jump, title, trailingAction }) {
     const position = diagnostic.span.start;
-    return <Notice action={jump && <Button onClick={() => jump(position.line)}>Go to source</Button>}>
-        <strong>{diagnostic.phase} error</strong> <code>Line {position.line}, column {position.column}</code>
+    const sourceAction = jump && <Button onClick={() => jump(position.line)}>Go to source</Button>;
+    return <Notice action={trailingAction ? <div className="notice-actions inline">{sourceAction}{trailingAction}</div> : sourceAction}>
+        <strong>{title ?? `${diagnostic.phase} error`}</strong>
+        {title && <span className="diagnostic-phase">{diagnostic.phase} error</span>}
+        <code>Line {position.line}, column {position.column}</code>
         <p>{diagnostic.message}</p>
     </Notice>;
 }

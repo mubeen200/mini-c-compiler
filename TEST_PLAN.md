@@ -23,7 +23,7 @@ Every phase needs positive, negative, boundary, and integration cases. There is 
 
 - Cover every keyword, punctuation symbol, literal category, and supported operator; exercise adjacent operators and longest matches such as `i+++j`, `a+=1`, and `x<=y&&y!=0`.
 - Check identifiers containing underscores/digits, keyword prefixes, empty input, EOF, tabs, blank lines, LF/CRLF, and exact token positions.
-- Verify single/multiline comments, comments between tokens, and ignored directive lines preserve locations. Comment markers inside permitted literals must remain literal content.
+- Verify single/multiline comments, comments between tokens, and whitespace preserve locations. Comment markers inside permitted literals must remain literal content.
 - Reject `@`, `$`, `123abc`, `12.34.56`, unterminated comments/literals, and invalid escapes according to approved rules.
 - Assert token table fields: type, lexeme, literal value, line, column; validate `[Lexical Error at Line X, Col Y]` and a useful message.
 
@@ -35,7 +35,7 @@ Every phase needs positive, negative, boundary, and integration cases. There is 
 - Assert AST shape for `a + b * c`, parentheses, nested unary expressions, prefix/postfix binding, right-associative `a = b = c`, and compound assignment chains.
 - Verify nearest-`if` attachment of `else`, nested loops, indexing, and calls inside expressions.
 - Reject missing delimiters/semicolons/operands, unmatched braces, and malformed function declarations; cover EOF in each major construct.
-- Test excluded constructs such as pointers, multidimensional arrays, `switch`, `break`, ternary, and bitwise operators. Assert the designated rejection phase; ignored directives are the specified exception.
+- Test excluded constructs such as pointers, multidimensional arrays, `switch`, `break`, ternary, and bitwise operators. Assert the designated rejection phase.
 - Compare AST JSON and visual-tree output for structural consistency. Assert exact expected/found syntax error format and position.
 
 **Gate:** grammar productions and precedence rules have tests; unsupported syntax cannot silently become valid programs.
@@ -123,7 +123,7 @@ Implement these expectations in the corresponding phases. Front-end, VM, and MAR
 - Check zero initialization on repeated block entry, scalar parameters, forward/mutual recursion, main fallthrough, and conservative return checks.
 - Reject array parameters/initializers, comma declarations, strings, oversized arrays/local storage, and invalid constant indices. Check dynamic bounds in both engines.
 - Check line-based signed-int input, whitespace, integer limits, fractional/malformed/overlong input and EOF. Compare boolean/character output exactly and floats numerically across simulators.
-- Check directive lines preserve positions without macro expansion or conditional preprocessing.
+- Check that preprocessor directives produce lexical errors at the hash character.
 
 ### M1 validation record — 2026-11-06
 

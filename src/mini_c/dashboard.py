@@ -112,6 +112,13 @@ class Download:
     data: bytes
 
 
+def dashboard_compilation_data(compilation) -> dict:
+    result = compilation.to_dict()
+    if compilation.succeeded:
+        result["phases"][-1]["artifact"] = {"assembly": compilation.mips_artifact.assembly}
+    return result
+
+
 def make_downloads(compilation, source: str) -> tuple[Download, ...]:
     downloads = [Download("program.c", "text/plain", source.encode("utf-8"))]
 
@@ -119,7 +126,7 @@ def make_downloads(compilation, source: str) -> tuple[Download, ...]:
         text = json_text(value) if mime == "application/json" else value
         downloads.append(Download(name, mime, text.encode("utf-8")))
 
-    add("compilation.json", compilation.to_dict())
+    add("compilation.json", dashboard_compilation_data(compilation))
     for phase in compilation.phases:
         if not phase.succeeded:
             continue
@@ -145,7 +152,6 @@ def make_downloads(compilation, source: str) -> tuple[Download, ...]:
             add("optimization_log.txt", format_optimization_log(compilation.optimization_result), "text/plain")
         elif phase.phase is Phase.CODE_GENERATION:
             add("program.asm", compilation.mips_artifact.assembly, "text/plain")
-            add("mips_metadata.json", phase.artifact)
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for item in downloads:

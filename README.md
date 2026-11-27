@@ -315,7 +315,7 @@ Open **http://127.0.0.1:8501**. The workspace opens with a compiled factorial
 example. Load another example or UTF-8 source file, inspect the six phases,
 then select **Run** or **Compare**. Select **Compile** after editing. Supply
 runtime integers in the input box; **Stop** cancels active execution. Downloads
-include individual artifacts, an all-artifact ZIP, stdout, and execution JSON.
+include individual compilation artifacts and an all-artifact ZIP.
 Source/input/settings changes invalidate outdated results.
 
 Python serves the built React assets and API on the same local address. See
@@ -347,15 +347,11 @@ after updating the installed compiler so imported modules use the new version.
 ```bash
 python -m pip install -e '.[dev]'
 python -m pip check
-python scripts/export_viva.py
 python -m mini_c compare examples/viva_demo.c --input-file examples/viva_demo.input.txt
 ```
 
-The exporter verifies both VM programs against a committed expected fixture
-before writing `output/viva/viva_bundle.zip`. Input `4` prints `10`, `21`, `51`,
-`17.0`, `true`, and `A`; Mini-C main returns `51`. The bundle includes source,
-input, expected results, all phase artifacts, assembly, and verification hashes.
-Generated output stays ignored. Actual target execution is verified separately.
+The saved demo input prints 10, 21, 51, 17.0, true, and A. Both TAC versions
+return 51. Use the dashboard's artifact menu to download the compilation ZIP.
 
 `requirements-tested.txt` records the Linux/WSL environment used for the
 historical Python audit. The React browser test instructions live in

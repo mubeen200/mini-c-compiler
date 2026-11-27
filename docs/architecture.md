@@ -94,9 +94,9 @@ exports dashboard-ready dictionaries; `format_token_table(tokens)` escapes
 lexemes to keep control characters from breaking table rows. The CLI catches
 expected source and file errors and never emits partial success output.
 
-The scanner keeps a physical-line whitespace flag for ignored directives;
-comments are not treated as leading whitespace for `#` recognition. It consumes
-CRLF as one newline, treats a bare CR as a newline, and counts tabs as one column.
+The scanner rejects `#` outside comments and character literals.
+It consumes CRLF as one newline, treats a bare CR as a newline, and counts
+tabs as one column.
 Malformed numeric runs are validated as a unit. Integer magnitude 2147483648 is
 preserved solely for later semantic validation of the minimum signed integer.
 All larger magnitudes fail lexically. Float literal overflow fails lexically;

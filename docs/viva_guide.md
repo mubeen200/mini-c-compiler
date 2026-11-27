@@ -18,14 +18,8 @@ understanding the algorithms and language decisions.
 From the repository root, with the project installed:
 
 ```bash
-.venv/bin/python scripts/export_viva.py
 .venv/bin/python -m mini_c dashboard
 ```
-
-The exporter first checks both VM programs against the committed expected result,
-then writes `output/viva/` and `output/viva/viva_bundle.zip`. It includes exact
-source/input, expected output, all phase artifacts, assembly, and verification
-hashes/counters. It does not run a simulator. The output directory is ignored.
 
 Upload `examples/viva_demo.c` into the dashboard and enter `4` as program input.
 Compile, inspect the six tabs, run, and compare. Expected stdout:
@@ -41,7 +35,7 @@ A
 
 The Mini-C return value is **51** and one input line is consumed. The host CLI
 exits **0** on normal completion: its exit status reports tool success, not the
-Mini-C return value. Use execution JSON to inspect that value.
+Mini-C return value. The CLI run command exposes the program result with `--format json`.
 
 Independent calculation: `sum_to(4)=10`, `sum_to(5)=15`, `sum_to(6)=21`.
 `total` starts at `2+3=5`, so its final value is `5+10+15+21=51`.

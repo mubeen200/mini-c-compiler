@@ -12,15 +12,15 @@ The React dashboard uses the supplied Stitch reference screens in `design/`. The
 | `syntax_tree_graph_view`, `syntax_tree_code_view` | Interactive AST graph with node inspection and SVG export, collapsible text outline, and JSON |
 | `semantics` | Symbol bindings, lexical scopes, and typed AST |
 | `three_address_code_optimization` | Original TAC, original and optimized comparison, quadruples, control-flow graph, and rule log |
-| `mips_assembly` | Generated assembly, source mapping, and frame layouts |
+| `mips_assembly` | Generated assembly and assembly download |
 | `execution_run_view`, `execution_compare_view`, `execution_runtime_error_state` | TAC VM execution, side-by-side comparison, and runtime diagnostics with retained output |
 
 Inter and JetBrains Mono follow the reference typography. The layout uses a
 cool gray canvas, hairline dividers, and blue for primary actions and selection.
 Check and error marks on the phase rail reflect the current compilation. The
-input and execution settings share a compact rail beside the editor. Runtime
-displays actual TAC VM metrics in a single row. Generated MIPS assembly can be
-downloaded for the existing external simulator commands.
+input and execution settings share a compact rail beside the editor.
+Generated MIPS assembly can be downloaded for the existing external simulator
+commands.
 
 ## Hallmark design pass
 
@@ -67,11 +67,8 @@ uses request generations to discard results superseded by edits. Python
 retains recent compilations and jobs in memory. A server restart clears those
 handles. A browser reload starts a new workspace.
 
-The scope list uses semantic offsets. The assembly frame view uses actual
-`$fp` offsets. The runtime displays return values, consumed lines, TAC steps,
-call depth, and storage words. MIPS register snapshots and cycle measurements
-in the design previews illustrate a target debugger beyond the existing
-dashboard and simulator APIs.
+The scope list uses semantic offsets. The MIPS view shows generated
+assembly, and the execution console shows program output and diagnostics.
 
 ## Implementation checklist
 

@@ -75,12 +75,12 @@ Parentheses override precedence. Invalid destinations, including `5++` and `++(i
 - Global scalar initializers must be compile-time constant expressions composed only of literals and operators, without variable references, calls, assignments, or increments. Detect invalid constant evaluation before code generation.
 - Reject provably out-of-range constant indices semantically; check dynamic indices at runtime in both VM and MIPS. Negative or excessive indices produce a runtime diagnostic instead of accessing arbitrary storage.
 
-## R6. Statements, comments, and ignored directives
+## R6. Statements and comments
 
 - Support the specified branches, loops, blocks, expression statements, and returns; attach `else` to the nearest unmatched `if`.
 - Permit empty statements and omitted `for` initializer/condition/update clauses. A missing condition is true. Initializers may be a declaration or expression; no comma operator.
 - Comments do not nest. Preserve source positions through comments and whitespace.
-- Ignore a physical line whose first non-whitespace character is `#`, outside comments/literals. Do not expand macros, process continuations, or conditionally exclude following lines. Diagnose `#` elsewhere lexically.
+- Reject `#` outside comments and character literals. Preprocessor directives are outside the language.
 - Count lines/columns from 1; CRLF is one newline and a tab counts as one source character. Preserve original positions in all artifacts.
 
 ## R7. Built-in I/O and execution

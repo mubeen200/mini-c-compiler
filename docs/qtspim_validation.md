@@ -19,13 +19,13 @@ actually installed rather than assuming it from the filename.
 Run from the repository root:
 
 ```bash
-.venv/bin/python scripts/export_viva.py
+.venv/bin/python -m mini_c mips examples/viva_demo.c --output output/qtspim_viva.asm
 .venv/bin/python -m mini_c mips examples/lexer_demo.c --output output/qtspim_types.asm
 .venv/bin/python -m mini_c mips examples/viva_demo.c --original --output output/qtspim_viva_original.asm
 .venv/bin/python -m mini_c mips tests/fixtures/invalid/runtime_division_zero.c --output output/qtspim_division.asm
 ```
 
-The optimized viva target is `output/viva/program.asm`. Windows can access
+The optimized viva target is `output/qtspim_viva.asm`. Windows can access
 repository-generated files directly on the D: drive. Do not add simulator
 installers, executable files, or generated assembly to Git.
 
@@ -54,11 +54,11 @@ to numeric input syscalls that bypass Mini-C input validation.
 | ID | Assembly | Input | Expected program behavior | Observed |
 | --- | --- | --- | --- | --- |
 | Q1 | `output/qtspim_types.asm` | None | `A`, `1.5`, each on its own line | Pending |
-| Q2 | `output/viva/program.asm` | `4` then newline | `10`, `21`, `51`, `17.0`, `true`, `A`; main return 51 | Pending |
+| Q2 | `output/qtspim_viva.asm` | `4` then newline | `10`, `21`, `51`, `17.0`, `true`, `A`; main return 51 | Pending |
 | Q3 | `output/qtspim_viva_original.asm` | `4` then newline | Same behavior as Q2 | Pending |
 | Q4 | Q2 with delayed branches enabled | `4` then newline | Same behavior as Q2 | Pending |
 | Q5 | `output/qtspim_division.asm` | `0` then newline | Print `7`, then `[Runtime Error at Line 4, Col 11]: Division by zero` | Pending |
-| Q6 | `output/viva/program.asm` | `abc` then newline | Controlled malformed integer diagnostic at input call; no source print output | Pending |
+| Q6 | `output/qtspim_viva.asm` | `abc` then newline | Controlled malformed integer diagnostic at input call; no source print output | Pending |
 
 Finite-float decimal spelling may differ: compare the parsed binary32 value;
 other program output is exact. The main result is stored at assembly symbol

@@ -29,7 +29,7 @@ Our goal is architectural clarity, rock-solid phase transitions, and clean, insp
 - **No Multidimensional Arrays:** Only 1D arrays are permitted.
 - **No Extra Control Flow:** No `switch-case`, `do-while`, `goto`, `break`, or `continue`.
 - **No Bitwise or Ternary Operators:** No `&`, `|`, `^`, `~`, `<<`, `>>`, or `? :`.
-- **No Preprocessor Directives:** No `#include`, `#define`, or macros (strip or ignore if encountered).
+- **No Preprocessor Directives:** The lexer rejects `#` outside comments and character literals.
 - **No Variadic Functions:** No `printf(...)` format strings; use clean built-in `print(expr)`.
 
 ---
@@ -106,7 +106,7 @@ The detailed normative contract is [Mini-C Language Rules](docs/language_rules.m
 - **Operators:** numeric or boolean conditions, short-circuit logic, and left-to-right captured operand/argument values. Resolve assignment destinations once before the RHS. Compound assignment loads the destination after RHS evaluation, matching phase-4 lowering. Increment/decrement accepts int/float modifiable destinations, not char/bool. Integer division truncates toward zero; divide by zero is a runtime diagnostic. Exact boundary and float rules are specified in R3.
 - **Declarations/arrays:** one declarator per declaration, optional scalar initializers, fixed literal-size 1D arrays. No comma declarations, array initializer lists, or variable-length arrays. Limit arrays to 1,024 elements and declared local storage to 64 KiB per function; validate final backend frame/spill sizes separately. Zero-initialize omitted global/local values. Global initializers contain only constant literal/operator expressions. Reject invalid constant indices semantically and check dynamic bounds in both engines.
 - **I/O:** `input()` returns one signed decimal integer read from a line. Invalid input, out-of-range values, and EOF are runtime errors. `print(expr)` accepts one scalar, returns void, and appends a newline. Print bool as true/false, char as a character, and numbers numerically. Fractional/character input and string values are excluded. Float text may differ across simulators; tests compare parsed values within documented numeric tolerances.
-- **Syntax:** support unary signs, empty statements, and omitted for-loop clauses; no comma operator. Ignore directive lines without macro expansion or conditional preprocessing and preserve source positions. R1–R7 define exact literal, escape, scope, precedence, and diagnostic rules.
+- **Syntax:** support unary signs, empty statements, and omitted for-loop clauses; no comma operator. Reject preprocessor directives at their source positions. R1–R7 define exact literal, escape, scope, precedence, and diagnostic rules.
 - **Execution:** provide configurable VM instruction/depth limits and cancellation. Simulator timeouts belong to the test harness. Target acceptance requires actual MIPS simulator runs; VM success alone is insufficient.
 - **Tools:** Python, pytest, React with Vite, MARS as primary simulator, plus QtSPIM compatibility checks. Record dependency versions and simulator settings during setup.
 

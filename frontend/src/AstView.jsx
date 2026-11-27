@@ -184,7 +184,7 @@ export function SyntaxView({ ast, build, jump }) {
     const node = selectedNode.node;
     const select = item => setSelected(item.id);
     return <div className="stack">
-        <PageHeading title="Syntax tree" description="Explore the abstract syntax tree produced by the recursive-descent parser.">
+        <PageHeading title="Syntax tree">
             <Search label="Search nodes" value={query} onChange={setQuery} />
             <Segments label="AST view" value={tab} onChange={setTab} options={ [['graph', 'Graph', GitFork], ['code', 'Code', Braces]] } />
             {tab === 'graph' ? <DownloadButton name="ast.svg" data={graphSvg(tree, depth)} mime="image/svg+xml">Export SVG</DownloadButton> :
@@ -216,7 +216,8 @@ export function SyntaxView({ ast, build, jump }) {
             </Panel>
             <Panel title="Node inspector" icon={ScanLine}>
                 <div className="panel-body stack">
-                    <div className="well"><Pill tone="blue">{node.node}</Pill><h3>{label(node) || node.node}</h3></div>
+                    <div className="inspection-subject"><h3>{label(node) || node.node}</h3>
+                        {label(node) && <span>{node.node}</span>}</div>
                     <dl className="info-list">
                         <div><dt>Source span</dt><dd>{node.span ? `Line ${node.span.start.line}, col ${node.span.start.column}` : '—'}</dd></div>
                         <div><dt>Child nodes</dt><dd>{selectedNode.children.length}</dd></div>

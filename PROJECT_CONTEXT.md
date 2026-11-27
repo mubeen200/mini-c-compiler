@@ -88,7 +88,7 @@ The pipeline stops at the first failing phase and retains successful upstream ar
 | 3. Semantics | Resolves names and scopes; checks types, calls, returns, assignments, and array rules | Symbol table, annotated tree, and annotated AST JSON |
 | 4. TAC | Lowers expressions and statements into simple typed instructions with temporaries and labels | Original TAC listing and quadruples table |
 | 5. Optimization | Simplifies TAC while preserving effects and runtime behavior | Original/optimized listings side by side, rule log, and optimized quadruples |
-| 6. MIPS | Maps TAC onto MIPS instructions, memory, calls, and runtime helpers | Assembly listing, frame layout, and source-map JSON |
+| 6. MIPS | Maps TAC onto MIPS instructions, memory, calls, and runtime helpers | Assembly listing and assembly download |
 
 Symbols carry stable IDs so declarations with the same name in different scopes remain distinct. The symbol table includes name, type, category, scope ID and level, logical offset, storage size, declaration line, array size, parameter types, and parameter status. Logical semantic offsets are distinct from final MIPS stack addresses.
 
@@ -150,11 +150,6 @@ Completed execution records display:
 - A status message: completed, stopped, resource limit, or runtime error.
 - Program stdout, including output produced before a runtime error.
 - Source-positioned diagnostics when present.
-- Main return value.
-- Number of input lines consumed.
-- Number of TAC instructions executed.
-- Expandable execution JSON, including maximum call depth and peak memory words.
-- Execution JSON and stdout download buttons.
 
 A comparison displays an overall outcome and two columns for original and optimized results. It compares stdout, typed return values, input consumption, execution status, and diagnostics. Instruction and memory counters are informational rather than equivalence criteria. Matching runtime failures count as equivalent behavior; cancelled or resource-limited comparisons are inconclusive.
 
@@ -311,13 +306,10 @@ optimization.json
 optimized_tac.txt
 optimization_log.txt
 program.asm
-mips_metadata.json
 artifacts.zip
 ```
 
-`artifacts.zip` groups compilation artifacts. Execution JSON, stdout, and comparison JSON are separate downloads associated with runtime results. Failed compilation still exposes successfully generated upstream artifacts.
-
-The standalone `scripts/export_viva.py` checks both TAC versions against the saved expected result and exports a demonstration bundle with input, expected output, compilation artifacts, execution records, hashes, and a ZIP archive. It verifies VM behavior; it does not execute a target simulator.
+`artifacts.zip` groups compilation artifacts. Failed compilation still exposes successfully generated upstream artifacts.
 
 ## Code organization and existing APIs
 
@@ -330,7 +322,6 @@ tests/e2e/       Complete program execution and target comparisons
 tests/fixtures/  Valid/invalid programs and saved expected artifacts
 examples/        Phase demonstrations and viva fixture
 docs/            Language, grammar, architecture, dashboard, and validation
-scripts/         Demonstration exporter
 .streamlit/      Current Streamlit theme and launch configuration
 ```
 
@@ -381,7 +372,6 @@ mini-c compare examples/viva_demo.c --input 4
 mini-c mips examples/viva_demo.c
 mini-c mars examples/viva_demo.c --input 4
 mini-c spim examples/viva_demo.c --input 4
-python scripts/export_viva.py
 python -m unittest discover -s tests -q
 ```
 
@@ -392,8 +382,6 @@ MARS requires Java and a separate JAR selected through `MARS_JAR` or a CLI optio
 The repository contains 556 test methods across compiler components, CLI behavior, execution, exports, actual simulator execution, and Streamlit interactions. Project records document a 556/556 acceptance run with all optional dependencies available. These include 19 MARS methods, 19 native SPIM target methods, and 23 Streamlit interaction methods.
 
 The most recent local review ran all 556 methods: 491 passed, 63 skipped because optional UI/simulator dependencies were unavailable, one failed, and one timed out. The CLI timeout passed when rerun individually.
-
-The reproducible failure concerns `scripts/export_viva.py`: its text-file reads normalize CRLF newlines to LF, so exported source bytes and the recorded source hash differ from the original CRLF file. Execution results still match expectations.
 
 Native SPIM and MARS have documented execution evidence. Windows QtSPIM behavior is not established by that evidence. The acceptance record confirms dashboard startup and general appearance; manual browser source-upload and artifact/ZIP download checks are not recorded as complete.
 

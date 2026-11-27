@@ -25,7 +25,7 @@ to its executable. The Python suite also supports `unittest` with `src` on
 | Default Factorial example | Six phases pass. TAC Run prints `120` with input `5`. |
 | Compare and input edits | Original and optimized results agree. A rerun with `4` prints `24`. |
 | Tokens and AST | Token filtering and CSV export work. The graph zooms and the text outline can be searched. |
-| Semantics, TAC, and MIPS | Scope filtering, optimization transformations, quadruples, assembly source mapping, and frame offsets use compiler artifacts. |
+| Semantics, TAC, and MIPS | Scope filtering, optimization transformations, quadruples, and assembly listings and downloads use compiler artifacts. |
 | Semantic error | The editor highlights the failing line, syntax artifacts remain available, and execution is disabled. |
 | Division by zero | Console retains `7`. Runtime diagnostic links to the source line. |
 | Source upload and downloads | Valid UTF-8 opens in the editor. ZIP and individual artifacts use the compiled snapshot. Invalid UTF-8 reports a file error. |

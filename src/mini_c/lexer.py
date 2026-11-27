@@ -48,7 +48,6 @@ class _Scanner:
         self.index = 0
         self.line = 1
         self.column = 1
-        self.line_prefix_whitespace = True
         self.tokens: list[Token] = []
 
     @property
@@ -68,11 +67,8 @@ class _Scanner:
                 self.index += 1
             self.line += 1
             self.column = 1
-            self.line_prefix_whitespace = True
         else:
             self.column += 1
-            if character not in _WHITESPACE:
-                self.line_prefix_whitespace = False
         return character
 
     def error(self, start: SourceLocation, message: str) -> None:
@@ -95,8 +91,6 @@ class _Scanner:
             start_index, start = self.index, self.location
             if character in _WHITESPACE:
                 self.advance()
-            elif character == "#" and self.line_prefix_whitespace:
-                self.skip_line()
             elif character == "/" and self.peek(1) == "/":
                 self.skip_line()
             elif character == "/" and self.peek(1) == "*":

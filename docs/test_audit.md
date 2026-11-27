@@ -10,7 +10,10 @@ The test environment used Python 3.12.3, Streamlit 1.51.0, pytest 8.3.5, and the
 
 The final run used a temporary copy of the working checkout to avoid import delays from the Windows-mounted filesystem. All 113 copied project files, including the uncommitted fix and regression test, were verified byte for byte before testing and checked against SHA-256 hashes afterward. The results apply to that exact source snapshot, not a different Git revision.
 
-## Confirmed bug and fix
+## Historical exporter regression
+
+This section describes the exporter at the time of the audit. The current
+project exports compilation artifacts directly from the dashboard.
 
 The viva exporter used `Path.read_text()`, which normalizes physical CRLF/CR newlines to LF. On a Windows-style checkout, the exported `program.c` differed from its original file, and the verification hash described normalized text. Runtime input was normalized in the same way.
 
@@ -99,10 +102,4 @@ SPIM_EXECUTABLE=/tmp/mini-c-audit-simulators/spim \
 /tmp/mini-c-audit-venv/bin/python -m pytest -q -ra \
     -o cache_dir=/tmp/mini-c-audit-pytest-cache \
     --junitxml=/tmp/mini-c-audit-full.xml
-```
-
-Targeted export regression:
-
-```bash
-PYTHONPATH=src python3 -m unittest tests.integration.test_viva_export -v
 ```

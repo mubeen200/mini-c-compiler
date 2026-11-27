@@ -28,11 +28,10 @@ demonstration. To run from source without installing Python dependencies, set
 2. Select an example or open a UTF-8 `.c`, `.mc`, or `.txt` file. Compile edited
    or uploaded source with **Compile** or Control/Command+B.
 3. Follow the status bar through all six phases. Inspect tokens, the AST,
-   symbol scopes, original and optimized TAC, and the assembly source map.
+   symbol scopes, original and optimized TAC, and the generated MIPS assembly.
 4. Adjust the execution limits in **Settings**. **Stop** cancels an active run
    or comparison. The console retains available stdout on runtime errors.
 5. Use **Artifacts** for individual exports or **Download all** for a ZIP.
-   Execution results support separate stdout and JSON downloads.
 
 Source and input each have a 128 KiB UTF-8 limit. Source edits clear prior
 compilation and execution results. Input, mode, and limit changes retire prior

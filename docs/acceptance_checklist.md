@@ -15,7 +15,7 @@ are recorded. Baseline before this handover: pushed diagnostic revision
 | MARS target behavior | Passed baseline | 18 actual simulator methods before handover additions |
 | Dashboard opens and appearance | User confirmed | Mubeen's browser review |
 | Contextual diagnostic follow-up | Passed | Missing `(`, keyword typos, exact word positions, unchanged valid syntax |
-| Viva example and verified artifact bundle | Implemented | `examples/viva_demo.*`, `scripts/export_viva.py`; new targeted checks pass |
+| Demo example with independent expected results | Implemented | `examples/viva_demo.*` and the end-to-end acceptance tests |
 | Isolated environment and full current suite | Passed | 556/556, 0 failures/skips, in 122.84 s; clean-installed acceptance environment |
 | Browser source upload | Not checked | Mubeen explicitly reported not checking this yet |
 | Individual artifact download | Not checked | Manual browser check required |
@@ -38,7 +38,6 @@ npm run build --prefix frontend
 python -m pip check
 export MARS_JAR=/absolute/path/to/Mars4_5.jar
 python -m pytest -q
-python scripts/export_viva.py
 python -m mini_c dashboard
 ```
 
@@ -62,12 +61,9 @@ coverage are documented in [dashboard verification](react-dashboard-verification
    Downloading should preserve compilation and execution results.
 3. Click **Download all**. Open the saved ZIP: confirm `program.c`, `tokens.json`,
    `ast.json`, `symbols.json`, `tac.txt`, `optimization.json`, and `program.asm`.
-   This dashboard ZIP contains compilation artifacts. Runtime JSON/stdout are
-   downloaded separately from Execution; the scripted viva bundle additionally
-   includes input, expected output, and VM verification.
+   This dashboard ZIP contains compilation artifacts.
 
-Record browser, date, and outcome. Do not mark success from a file existing only
-in `output/viva`; that proves the exporter, not the browser download path.
+Record the browser, date, and outcome.
 
 ## Demonstration coverage
 

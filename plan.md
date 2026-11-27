@@ -86,7 +86,7 @@ Use one definition for each shared type; avoid duplicate AST or symbol classes a
 ## M1 — Lexical analysis
 
 - [x] Implement keywords, identifiers, literals, punctuation, and longest-match operators.
-- [x] Handle whitespace, comments, ignored directives, and exact line/column tracking.
+- [x] Handle whitespace, comments, and exact line/column tracking. Reject preprocessor directives.
 - [x] Reject malformed numbers, identifiers, literals, and unterminated comments with structured lexical diagnostics.
 - [x] Export the specified token table and pass the lexical test gate.
 

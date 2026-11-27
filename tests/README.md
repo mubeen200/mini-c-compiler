@@ -23,7 +23,7 @@ and the remaining manual checks.
 contracts, phase-result state, type conversion rules, numeric boundaries, AST
 JSON/tree export, nested scope resolution, storage accounting, and typed TAC
 shapes. `unit/test_lexer.py` covers tokenization, numeric/character values,
-longest match, malformed input, exact spans, newline/comment/directive handling,
+longest match, malformed input, exact spans, newline/comment handling and directive rejection,
 and exports. Seeded stress cases exercise termination and whitespace/comment
 invariance. `integration/test_lexer_cli.py` checks saved independent token and
 error fixtures, stdout/stderr, exit codes, file/stdin input, and input failures.
@@ -58,7 +58,7 @@ Detailed scenarios and acceptance gates live in `TEST_PLAN.md`.
 | Requirement | Planned suites | Current status |
 | --- | --- | --- |
 | Types, literals, escapes, numeric limits | lexer, semantic, VM, MIPS | Numeric/type primitives, lexical literals, semantic typing/constant checks pass; VM expectations pass; MARS corpus passes; QtSPIM pending |
-| Identifiers, comments, directives, positions | lexer | Scanner and source-position tests pass |
+| Identifiers, comments, positions, directive rejection | lexer | Scanner and source-position tests pass |
 | All operators and longest match | lexer, parser | Scanning, maximal munch, precedence, and operator tree-shape tests pass |
 | Precedence, associativity, nearest else | parser | Parser structure/binding tests pass |
 | Globals, scalars, fixed 1D arrays | semantic, TAC, VM, MIPS | Declaration, storage, type, and static bounds checks pass; TAC structure validated; VM execution corpus passes; MARS corpus passes; QtSPIM pending |

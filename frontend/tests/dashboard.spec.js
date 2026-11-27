@@ -60,7 +60,7 @@ test('explores the AST graph, outline, and semantic scope bindings', async ({ pa
     await expect(page.getByRole('table', { name: 'Symbol bindings' }).getByRole('row')).toHaveCount(3);
 });
 
-test('shows TAC change details and maps source to downloadable MIPS assembly', async ({ page }) => {
+test('shows TAC change details and downloadable MIPS assembly', async ({ page }) => {
     await open(page);
     await page.getByLabel('Example program').selectOption('Optimization');
     await expect(page.getByText('Compilation complete', { exact: true })).toBeVisible();
@@ -74,10 +74,9 @@ test('shows TAC change details and maps source to downloadable MIPS assembly', a
     await page.getByRole('button', { name: 'CFG graph' }).click();
     await expect(page.getByRole('heading', { name: 'Control-flow graph' })).toBeVisible();
     await phase(page, '6. MIPS').click();
-    await page.getByRole('button', { name: 'Select line 3', exact: true }).first().click();
-    await expect(page.locator('.assembly-split > section').nth(1).locator('.code-line.selected').first()).toBeVisible();
-    await page.getByRole('button', { name: 'Frame layout', exact: true }).click();
-    await expect(page.getByRole('table', { name: 'Frame offsets' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Target assembly' })).toBeVisible();
+    await expect(page.locator('.code-block')).toContainText('.globl main');
+    await expect(page.getByRole('button', { name: 'Frame layout', exact: true })).toHaveCount(0);
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download program.asm' }).click()]);
     expect(await readFile(await download.path(), 'utf8')).toContain('.globl main');
 });
@@ -87,6 +86,8 @@ test('compares and reruns both TAC versions using the current input', async ({ p
     await actions(page).getByRole('button', { name: 'Compare' }).click();
     await expect(page.getByText('Equivalent behavior', { exact: true })).toBeVisible();
     await expect(page.getByLabel('Program output')).toHaveText(['120', '120']);
+    await expect(page.getByText('TAC instructions executed', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Download comparison report' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Mini-C Compiler home' }).click();
     await page.getByLabel('Standard input stream').fill('4\n');
     await actions(page).getByRole('button', { name: 'Run', exact: true }).click();
