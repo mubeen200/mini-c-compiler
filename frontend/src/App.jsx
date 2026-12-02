@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Braces, ChevronDown, Download, Hammer, Settings2, Terminal, X } from 'lucide-react';
+import { BookOpen, Braces, ChevronDown, Download, Hammer, Moon, Settings2, Sun, Terminal, X } from 'lucide-react';
 import { SyntaxView } from './AstView.jsx';
 import { ExecutionView } from './ExecutionView.jsx';
 import { MipsView, SemanticsView, TacView, TokensView } from './Inspectors.jsx';
 import { BuildStatus, WorkspaceView } from './WorkspaceView.jsx';
+import { useTheme } from './theme.js';
 import { ArtifactLink, Button, Diagnostic, Empty, Notice, PageHeading, Panel } from './ui.jsx';
 import { PHASES, useWorkspace } from './workspace.js';
 
@@ -59,7 +60,7 @@ function ArtifactMenu({ build }) {
     </details>;
 }
 
-function Header({ workspace, page, choose, onRun, onSettings }) {
+function Header({ workspace, page, choose, onRun, onSettings, theme, onToggleTheme }) {
     const stages = workspace.build?.compilation.phases ?? [];
     return <header className="shell">
         <div className="shell-row shell-inner">
@@ -86,6 +87,13 @@ function Header({ workspace, page, choose, onRun, onSettings }) {
                     aria-current={page === id ? 'page' : undefined}>{label}</button>)}
             </nav>
             <div className="header-actions">
+                <Button
+                    className="theme-toggle"
+                    icon={theme === 'dark' ? Sun : Moon}
+                    aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                    title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                    onClick={onToggleTheme}
+                />
                 <Button icon={Settings2} aria-label="Settings" onClick={onSettings} disabled={!workspace.setup} />
                 <Button primary icon={Hammer} aria-label={workspace.compiling ? 'Compiling' : 'Compile'} onClick={() => workspace.compile()}
                     disabled={workspace.loading || workspace.compiling || workspace.run?.running}>
@@ -144,6 +152,7 @@ function Docs() {
 
 export function App() {
     const workspace = useWorkspace();
+    const { theme, toggleTheme } = useTheme();
     const [page, setPage] = useState(readPage);
     const [runtimeView, setRuntimeView] = useState('run');
     const [settings, setSettings] = useState(false);
@@ -233,7 +242,8 @@ export function App() {
             event.preventDefault();
             document.getElementById('main-content').focus();
         }}>Skip to workspace</a>
-        <Header workspace={workspace} page={page} choose={choose} onRun={run} onSettings={() => setSettings(true)} />
+        <Header workspace={workspace} page={page} choose={choose} onRun={run} onSettings={() => setSettings(true)}
+            theme={theme} onToggleTheme={toggleTheme} />
         <main className="shell-inner main-content" id="main-content" tabIndex={-1}>
             <div className="mobile-nav">
                 <Button icon={ChevronDown} onClick={() => setMobileMenu(!mobileMenu)} aria-expanded={mobileMenu}>Workspace navigation</Button>

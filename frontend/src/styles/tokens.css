@@ -1,0 +1,229 @@
+/* ==========================================================================
+   Mini-C Compiler Workbench — Design System Tokens
+   Dual-Theme Parity: Light Studio & Precision Dark IDE
+   ========================================================================== */
+
+:root,
+:root[data-theme='light'] {
+    color-scheme: light;
+
+    /* Typography */
+    --body-font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+    /* Surface Hierarchy — Light Studio */
+    --canvas: #f3f5f8;
+    --surface: #ffffff;
+    --surface-elevated: #ffffff;
+    --surface-glass: rgb(255 255 255 / 86%);
+    --gutter: #f8fafc;
+    --muted: #eef2f6;
+    --row-hover: #f1f5f9;
+    --selection: #dbeafe;
+
+    /* Borders & Rules */
+    --border: #e2e8f0;
+    --strong-border: #cbd5e1;
+    --field-rule: #94a3b8;
+    --specular: inset 0 1px 0 rgb(255 255 255 / 70%);
+
+    /* Ink / Text */
+    --text: #0f172a;
+    --secondary: #475569;
+    --tertiary: #64748b;
+    --on-primary: #ffffff;
+
+    /* Brand & Semantic Accents */
+    --blue: #2563eb;
+    --blue-ink: #1d4ed8;
+    --blue-hover: #1d4ed8;
+    --blue-active: #1e40af;
+    --blue-well: #eff6ff;
+    --blue-rule: #bfdbfe;
+
+    --green: #047857;
+    --green-well: #ecfdf5;
+    --green-rule: #a7f3d0;
+
+    --red: #be123c;
+    --red-well: #fff1f2;
+    --red-rule: #fecdd3;
+
+    --amber: #b45309;
+    --amber-well: #fffbeb;
+    --amber-rule: #fde68a;
+
+    --violet: #6d28d9;
+    --violet-well: #f5f3ff;
+    --violet-rule: #ddd6fe;
+
+    /* Syntax Highlighting — Light */
+    --syn-keyword: #1d4ed8;
+    --syn-type: #0369a1;
+    --syn-number: #7c3aed;
+    --syn-string: #047857;
+    --syn-operator: #4338ca;
+    --syn-comment: #64748b;
+    --syn-invalid: #be123c;
+    --syn-cursor: #2563eb;
+    --syn-active-line: rgb(37 99 235 / 4.5%);
+
+    /* AST & CFG Graph Palette — Light */
+    --graph-grid: #cbd5e1;
+    --graph-edge: #94a3b8;
+    --graph-statement: #b45309;
+    --graph-expression: #047857;
+
+    /* Studio Execution Terminal (Dark obsidian in both themes for visual contrast) */
+    --terminal: #0d1117;
+    --terminal-toolbar: #161b22;
+    --terminal-rule: #30363d;
+    --terminal-ink: #e6edf3;
+    --terminal-output: #7ee787;
+    --terminal-muted: #8b949e;
+    --terminal-error-ink: #ffa198;
+    --terminal-ok-rule: #3fb950;
+    --terminal-warn-rule: #d29922;
+    --terminal-error-rule: #f85149;
+    --terminal-active-rule: #58a6ff;
+
+    /* Overlays & Keyboard Hints */
+    --veil: rgb(15 23 42 / 42%);
+    --key-fill: rgb(255 255 255 / 20%);
+    --key-border: rgb(255 255 255 / 24%);
+    --focus-ring: 0 0 0 3px rgb(37 99 235 / 22%);
+
+    /* Elevation Shadows — Light */
+    --shadow-xs: 0 1px 2px rgb(15 23 42 / 5%);
+    --shadow-sm: 0 1px 3px rgb(15 23 42 / 6%), 0 1px 2px rgb(15 23 42 / 4%);
+    --shadow-md: 0 6px 16px -4px rgb(15 23 42 / 10%), 0 2px 6px -2px rgb(15 23 42 / 5%);
+    --shadow-lg: 0 20px 44px -12px rgb(15 23 42 / 22%), 0 8px 18px -6px rgb(15 23 42 / 10%);
+
+    /* Radii Scale */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 9999px;
+
+    /* Motion Tokens */
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    --duration-fast: 120ms;
+    --duration-normal: 180ms;
+
+    /* Layout Sizing */
+    --source-height: clamp(23rem, 48svh, 33rem);
+
+    font-family: var(--body-font);
+    color: var(--text);
+    background: var(--canvas);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+
+    /* Surface Hierarchy — Precision Dark IDE */
+    --canvas: #0b0f17;
+    --surface: #111622;
+    --surface-elevated: #171e2e;
+    --surface-glass: rgb(17 22 34 / 86%);
+    --gutter: #0e131e;
+    --muted: #182032;
+    --row-hover: #1b2438;
+    --selection: rgb(59 130 246 / 28%);
+
+    /* Borders & Rules */
+    --border: #202a3d;
+    --strong-border: #33415c;
+    --field-rule: #475569;
+    --specular: inset 0 1px 0 rgb(255 255 255 / 4.5%);
+
+    /* Ink / Text */
+    --text: #eef2f7;
+    --secondary: #94a3b8;
+    --tertiary: #64748b;
+    --on-primary: #ffffff;
+
+    /* Brand & Semantic Accents */
+    --blue: #3b82f6;
+    --blue-ink: #60a5fa;
+    --blue-hover: #2563eb;
+    --blue-active: #1d4ed8;
+    --blue-well: rgb(59 130 246 / 14%);
+    --blue-rule: rgb(96 165 250 / 34%);
+
+    --green: #34d399;
+    --green-well: rgb(16 185 129 / 14%);
+    --green-rule: rgb(52 211 153 / 32%);
+
+    --red: #fb7185;
+    --red-well: rgb(244 63 94 / 14%);
+    --red-rule: rgb(251 113 133 / 34%);
+
+    --amber: #fbbf24;
+    --amber-well: rgb(245 158 11 / 14%);
+    --amber-rule: rgb(251 191 36 / 32%);
+
+    --violet: #a78bfa;
+    --violet-well: rgb(139 92 246 / 15%);
+    --violet-rule: rgb(167 139 250 / 32%);
+
+    /* Syntax Highlighting — Dark */
+    --syn-keyword: #60a5fa;
+    --syn-type: #38bdf8;
+    --syn-number: #c4b5fd;
+    --syn-string: #34d399;
+    --syn-operator: #93c5fd;
+    --syn-comment: #64748b;
+    --syn-invalid: #fb7185;
+    --syn-cursor: #60a5fa;
+    --syn-active-line: rgb(59 130 246 / 8%);
+
+    /* AST & CFG Graph Palette — Dark */
+    --graph-grid: #243047;
+    --graph-edge: #4b5d7a;
+    --graph-statement: #fbbf24;
+    --graph-expression: #34d399;
+
+    /* Studio Execution Terminal */
+    --terminal: #080b11;
+    --terminal-toolbar: #0f1420;
+    --terminal-rule: #232d42;
+    --terminal-ink: #e6edf3;
+    --terminal-output: #6ee7b7;
+    --terminal-muted: #7b8ba4;
+    --terminal-error-ink: #fda4af;
+    --terminal-ok-rule: #34d399;
+    --terminal-warn-rule: #fbbf24;
+    --terminal-error-rule: #fb7185;
+    --terminal-active-rule: #60a5fa;
+
+    /* Overlays & Keyboard Hints */
+    --veil: rgb(2 6 14 / 68%);
+    --key-fill: rgb(255 255 255 / 14%);
+    --key-border: rgb(255 255 255 / 18%);
+    --focus-ring: 0 0 0 3px rgb(96 165 250 / 28%);
+
+    /* Elevation Shadows — Dark */
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 32%);
+    --shadow-sm: 0 2px 6px rgb(0 0 0 / 36%), 0 1px 2px rgb(0 0 0 / 28%);
+    --shadow-md: 0 10px 24px -6px rgb(0 0 0 / 52%), 0 4px 10px -4px rgb(0 0 0 / 40%);
+    --shadow-lg: 0 24px 54px -12px rgb(0 0 0 / 70%), 0 10px 22px -8px rgb(0 0 0 / 50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration-fast: 0ms;
+        --duration-normal: 0ms;
+    }
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}

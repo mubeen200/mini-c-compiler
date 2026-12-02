@@ -1,0 +1,227 @@
+/* ==========================================================================
+   Base Reset, Typography & Core Utilities
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    overflow-x: clip;
+}
+
+html {
+    scroll-padding-top: 7.5rem;
+}
+
+body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--text);
+    transition: background-color var(--duration-normal) var(--ease-out),
+        color var(--duration-normal) var(--ease-out);
+}
+
+#root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled,
+select:disabled {
+    cursor: not-allowed;
+    color: var(--tertiary);
+    background: var(--muted);
+    opacity: 0.72;
+}
+
+button,
+a {
+    touch-action: manipulation;
+}
+
+a {
+    color: var(--blue-ink);
+    text-decoration: none;
+}
+
+:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+code,
+pre,
+kbd,
+.cm-content {
+    font-variant-ligatures: none;
+}
+
+code,
+pre,
+kbd {
+    font-family: var(--mono);
+}
+
+pre {
+    margin: 0;
+}
+
+strong {
+    font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+    margin: 0;
+}
+
+h1,
+h2,
+h3 {
+    min-width: 0;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+h1 {
+    font-size: 1.5rem;
+    line-height: 1.22;
+}
+
+h2 {
+    font-size: 0.96875rem;
+    line-height: 1.35;
+}
+
+h3 {
+    font-size: 0.875rem;
+    line-height: 1.35;
+}
+
+p {
+    line-height: 1.58;
+}
+
+small {
+    color: var(--secondary);
+    font-size: 0.8rem;
+}
+
+svg {
+    flex-shrink: 0;
+}
+
+::selection {
+    background: var(--selection);
+    color: var(--text);
+}
+
+/* Subtle, consistent scrollbars */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--strong-border) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--strong-border);
+    border-radius: var(--radius-pill);
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--field-rule);
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.accent {
+    color: var(--blue-ink);
+}
+
+.metadata,
+.field-label,
+.pipeline-label {
+    color: var(--secondary);
+    font-size: 0.8125rem;
+}
+
+.field-label {
+    font-weight: 600;
+}
+
+.skip-link {
+    position: fixed;
+    top: 10px;
+    left: -999px;
+    z-index: 50;
+    background: var(--surface-elevated);
+    border: 1px solid var(--strong-border);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+}
+
+.skip-link:focus {
+    left: 10px;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+@keyframes dialogIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}

@@ -10,24 +10,30 @@ import { ArtifactLink, Button, CopyButton, Diagnostic, Empty, Notice, Panel, Pil
 import { PHASES } from './workspace.js';
 
 const editorTheme = EditorView.theme({
-    '&': { fontSize: '0.875rem', color: 'var(--text)' },
+    '&': { fontSize: '0.875rem', color: 'var(--text)', backgroundColor: 'var(--surface)' },
     '.cm-content, .cm-gutter': { fontFamily: 'var(--mono)', lineHeight: '1.75' },
-    '.cm-content': { padding: '16px 0' },
+    '.cm-content': { padding: '16px 0', caretColor: 'var(--syn-cursor)' },
+    '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--syn-cursor)', borderLeftWidth: '2px' },
     '.cm-line': { padding: '0 16px 0 12px' },
     '.cm-scroller': { fontFamily: 'var(--mono)' },
-    '.cm-gutters': { backgroundColor: 'var(--gutter)', borderRight: '1px solid var(--border)', color: 'var(--secondary)', paddingInline: '8px' },
-    '.cm-activeLineGutter, .cm-activeLine': { backgroundColor: 'var(--row-hover)' },
+    '.cm-gutters': { backgroundColor: 'var(--gutter)', borderRight: '1px solid var(--border)', color: 'var(--tertiary)', paddingInline: '8px' },
+    '.cm-activeLineGutter': { backgroundColor: 'var(--row-hover)', color: 'var(--text)' },
+    '.cm-activeLine': { backgroundColor: 'var(--syn-active-line)' },
+    '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': { backgroundColor: 'var(--selection)' },
+    '.cm-matchingBracket': { backgroundColor: 'var(--blue-well)', outline: '1px solid var(--blue-rule)', borderRadius: '2px' },
     '.cm-diagnostic-line': { backgroundColor: 'var(--red-well)' },
     '.cm-jump-line': { backgroundColor: 'var(--blue-well)' },
     '&.cm-focused': { outline: '2px solid var(--blue)', outlineOffset: '-2px' },
 });
 const setup = { foldGutter: false, highlightActiveLineGutter: true, highlightSelectionMatches: false };
 const sourceHighlight = syntaxHighlighting(HighlightStyle.define([
-    { tag: [tags.keyword, tags.typeName], color: 'var(--blue-ink)', fontWeight: '600' },
-    { tag: [tags.number, tags.bool], color: 'var(--violet)' },
-    { tag: [tags.string, tags.character], color: 'var(--green)' },
-    { tag: tags.comment, color: 'var(--secondary)' },
-    { tag: tags.invalid, color: 'var(--red)' },
+    { tag: tags.keyword, color: 'var(--syn-keyword)', fontWeight: '600' },
+    { tag: tags.typeName, color: 'var(--syn-type)', fontWeight: '600' },
+    { tag: [tags.number, tags.bool], color: 'var(--syn-number)' },
+    { tag: [tags.string, tags.character], color: 'var(--syn-string)' },
+    { tag: tags.operator, color: 'var(--syn-operator)' },
+    { tag: tags.comment, color: 'var(--syn-comment)', fontStyle: 'italic' },
+    { tag: tags.invalid, color: 'var(--syn-invalid)', textDecoration: 'underline wavy' },
 ]));
 
 function SourceEditor({ workspace, target, diagnostic }) {
@@ -67,7 +73,7 @@ function SourceEditor({ workspace, target, diagnostic }) {
             }} />
         </div>}>
         <div className="editor-surface">
-            <CodeMirror value={workspace.source} onChange={workspace.changeSource} extensions={extensions} basicSetup={setup}
+            <CodeMirror value={workspace.source} theme="none" onChange={workspace.changeSource} extensions={extensions} basicSetup={setup}
                 height="var(--source-height)" onCreateEditor={editor => { view.current = editor; }}
                 onUpdate={update => {
                     if (!update.selectionSet && !update.docChanged) return;
