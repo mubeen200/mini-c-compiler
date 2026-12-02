@@ -50,6 +50,54 @@
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
 }
 
+.resizable-split {
+    gap: 0;
+    grid-template-columns: minmax(280px, var(--split-left, 68%)) 14px minmax(260px, 1fr);
+    align-items: stretch;
+}
+
+.resizable-split.is-resizing {
+    user-select: none;
+    cursor: col-resize;
+}
+
+.split-pane {
+    min-width: 0;
+}
+
+.split-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: col-resize;
+    touch-action: none;
+    border-radius: var(--radius-xs);
+    transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.split-handle-grip {
+    width: 3px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    background: var(--border);
+    transition: background-color var(--duration-fast) var(--ease-out),
+        height var(--duration-fast) var(--ease-out),
+        width var(--duration-fast) var(--ease-out);
+}
+
+.split-handle:hover .split-handle-grip,
+.split-handle:focus-visible .split-handle-grip,
+.resizable-split.is-resizing .split-handle-grip {
+    background: var(--blue);
+    height: 64px;
+    width: 4px;
+}
+
+.split-handle:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+}
+
 .inspector-split {
     grid-template-columns: minmax(0, 2.55fr) minmax(245px, 1fr);
 }
@@ -720,8 +768,13 @@
     .mobile-nav {
         display: block;
     }
-    .workbench-split {
+    .workbench-split,
+    .resizable-split.workbench-split {
         grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+    .resizable-split.workbench-split > .split-handle {
+        display: none;
     }
 }
 
@@ -730,9 +783,14 @@
         --source-height: 18rem;
     }
     .workspace-split,
+    .resizable-split.workspace-split,
     .inspector-split,
     .split.equal {
         grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+    .resizable-split > .split-handle {
+        display: none;
     }
     .shell {
         position: static;

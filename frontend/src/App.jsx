@@ -396,9 +396,9 @@ export function App() {
             {build?.compilation.succeeded && <Notice tone="success"><strong>No diagnostics reported</strong><span>All six compilation phases passed cleanly.</span></Notice>}
         </div>;
         if (page === 'tokens') return artifact('Lexical') ?
-            <TokensView key={build.id} tokens={artifact('Lexical')} build={build} jump={jump} /> : unavailable('Tokens', 'Lexical');
+            <TokensView key={build.id} tokens={artifact('Lexical')} build={build} source={workspace.source} jump={jump} /> : unavailable('Tokens', 'Lexical');
         if (page === 'syntax') return artifact('Syntax') ?
-            <SyntaxView key={build.id} ast={artifact('Syntax')} build={build} jump={jump} /> : unavailable('Syntax tree', 'Syntax');
+            <SyntaxView key={build.id} ast={artifact('Syntax')} build={build} source={workspace.source} jump={jump} /> : unavailable('Syntax tree', 'Syntax');
         if (page === 'semantics') return artifact('Semantic') ?
             <SemanticsView key={build.id} artifact={artifact('Semantic')} build={build} jump={jump} /> : unavailable('Semantic analysis', 'Semantic');
         if (page === 'tac' || page === 'optimize') {

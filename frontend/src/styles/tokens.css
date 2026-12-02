@@ -60,6 +60,7 @@
     /* Syntax Highlighting — Light */
     --syn-keyword: #1d4ed8;
     --syn-type: #0369a1;
+    --syn-builtin: #0f766e;
     --syn-number: #7c3aed;
     --syn-string: #047857;
     --syn-operator: #4338ca;
@@ -175,6 +176,7 @@
     /* Syntax Highlighting — Dark */
     --syn-keyword: #60a5fa;
     --syn-type: #38bdf8;
+    --syn-builtin: #2dd4bf;
     --syn-number: #c4b5fd;
     --syn-string: #34d399;
     --syn-operator: #93c5fd;

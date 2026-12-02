@@ -59,8 +59,108 @@
     text-transform: capitalize;
 }
 
+.editor-surface {
+    position: relative;
+}
+
 .editor-surface .cm-editor {
     background: var(--surface);
+}
+
+.cm-builtin-fn {
+    color: var(--syn-builtin);
+    font-weight: 600;
+}
+
+.cm-diagnostic-gutter {
+    width: 14px;
+}
+
+.cm-diagnostic-gutter .cm-gutterElement {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.cm-diagnostic-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background: var(--red);
+    box-shadow: 0 0 0 2px var(--red-well);
+}
+
+.cm-diagnostic-mark {
+    text-decoration: underline wavy var(--red);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    background: var(--red-well);
+    border-radius: 2px;
+}
+
+.cm-diagnostic-callout {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 2px 12px 6px 12px;
+    padding: 5px 10px;
+    border: 1px solid var(--red-rule);
+    border-left: 3px solid var(--red);
+    border-radius: var(--radius-xs);
+    background: var(--red-well);
+    color: var(--red);
+    font: 500 0.78rem/1.4 var(--body-font);
+}
+
+.cm-diagnostic-callout-badge {
+    padding: 1px 6px;
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    border: 1px solid var(--red-rule);
+    font: 600 0.7rem var(--mono);
+    white-space: nowrap;
+}
+
+.cm-diagnostic-callout-text {
+    color: var(--text);
+}
+
+.editor-panel.is-drag-over {
+    border-color: var(--blue);
+    box-shadow: var(--focus-ring), var(--shadow-md);
+}
+
+.editor-dropzone {
+    position: absolute;
+    inset: 8px;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--blue);
+    border-radius: var(--radius);
+    background: var(--surface-glass);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    pointer-events: none;
+    animation: popoverIn var(--duration-fast) var(--ease-out);
+}
+
+.editor-dropzone-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 20px 26px;
+    border-radius: var(--radius-md);
+    background: var(--surface-elevated);
+    border: 1px solid var(--blue-rule);
+    box-shadow: var(--shadow-md);
+    color: var(--blue-ink);
+    text-align: center;
 }
 
 .editor-file {
@@ -80,37 +180,239 @@
     text-overflow: ellipsis;
 }
 
+.editor-modified-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background: var(--amber);
+    flex: none;
+}
+
 .editor-tools {
     gap: 4px;
 }
 
 .editor-tools .button {
-    padding: 4px 9px;
+    padding: 4px 8px;
     background: transparent;
     border-color: transparent;
     box-shadow: none;
-    font-size: 0.78rem;
+    font-size: 0.77rem;
 }
 
-.editor-tools .button:hover {
+.editor-tools .button:hover,
+.editor-tools .button[aria-pressed='true'] {
     background: var(--surface);
     border-color: var(--border);
+}
+
+.editor-font-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    margin-right: 2px;
+}
+
+.editor-font-group .button {
+    min-height: 26px;
+    padding: 2px 5px;
+}
+
+.editor-font-value {
+    min-width: 22px;
+    text-align: center;
+    font: 600 0.72rem var(--mono);
+    color: var(--secondary);
+    font-variant-numeric: tabular-nums;
 }
 
 .editor-position {
     display: flex;
     align-items: center;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
     font-variant-numeric: tabular-nums;
 }
 
-.editor-position code + code {
+.editor-position > code + code,
+.editor-position > .size-meter {
     border-left: 1px solid var(--border);
-    padding-left: 12px;
+    padding-left: 10px;
+}
+
+.size-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.size-meter code {
+    font-size: 0.74rem;
+}
+
+.size-bar {
+    width: 46px;
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: var(--muted);
+    overflow: hidden;
+}
+
+.size-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--blue);
+    transition: width var(--duration-normal) var(--ease-out);
+}
+
+.size-meter.amber .size-bar > span {
+    background: var(--amber);
+}
+
+.size-meter.red .size-bar > span {
+    background: var(--red);
+}
+
+.editor-build-indicator {
+    display: inline-flex;
+    align-items: center;
+}
+
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.status-chip.green {
+    color: var(--green);
+    background: var(--green-well);
+    border-color: var(--green-rule);
+}
+
+.status-chip.red {
+    color: var(--red);
+    background: var(--red-well);
+    border-color: var(--red-rule);
+}
+
+.status-chip.amber {
+    color: var(--amber);
+    background: var(--amber-well);
+    border-color: var(--amber-rule);
+}
+
+.status-chip.blue {
+    color: var(--blue-ink);
+    background: var(--blue-well);
+    border-color: var(--blue-rule);
 }
 
 .editor-footer {
     padding-block: 8px;
+}
+
+.input-clear-btn {
+    min-height: 26px !important;
+    padding: 2px 8px !important;
+    font-size: 0.74rem !important;
+}
+
+/* Collapsible Quick Output Drawer */
+.output-drawer {
+    overflow: hidden;
+}
+
+.output-drawer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 7px 12px;
+    background: var(--gutter);
+}
+
+.output-drawer.open .output-drawer-bar {
+    border-bottom: 1px solid var(--border);
+}
+
+.output-drawer-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 0;
+    background: transparent;
+    padding: 4px 6px;
+    border-radius: var(--radius-sm);
+    font-size: 0.83rem;
+    color: var(--text);
+    transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.output-drawer-toggle:hover {
+    background: var(--row-hover);
+}
+
+.output-drawer-bar .button {
+    min-height: 30px;
+    padding: 4px 9px;
+    font-size: 0.78rem;
+}
+
+.drawer-return {
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--muted);
+    border: 1px solid var(--border);
+    color: var(--secondary);
+    font-size: 0.73rem;
+}
+
+.output-drawer-body {
+    background: var(--terminal);
+    color: var(--terminal-ink);
+}
+
+.drawer-stdout {
+    min-height: 82px;
+    max-height: 210px;
+    overflow: auto;
+    padding: 12px 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 0.84rem/1.65 var(--mono);
+    color: var(--terminal-output);
+}
+
+.drawer-diagnostic,
+.drawer-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--terminal-rule);
+    background: rgb(248 81 73 / 12%);
+    color: var(--terminal-error-ink);
+    font-size: 0.8rem;
+}
+
+@media (max-width: 520px) {
+    .editor-font-group,
+    .size-bar {
+        display: none;
+    }
 }
 
 .workspace-actions {
@@ -802,4 +1104,733 @@ button.line-number:hover {
     white-space: pre-wrap;
     line-height: 1.6;
     font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   Step 4 — Premium Phase Inspectors (Phases 1–6)
+   ========================================================================== */
+
+/* Shared Source Preview Snippet */
+.source-snippet {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--gutter);
+    overflow: hidden;
+}
+
+.source-snippet-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--tertiary);
+}
+
+.source-snippet-code {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 8px 10px 8px 4px;
+    overflow: auto;
+    font: 0.78rem/1.55 var(--mono);
+    background: var(--surface);
+}
+
+.source-snippet-code code {
+    white-space: pre;
+}
+
+.source-snippet-code mark {
+    background: var(--blue-well);
+    color: var(--blue-ink);
+    border-bottom: 1.5px solid var(--blue);
+    border-radius: 2px;
+    padding-inline: 2px;
+}
+
+.source-snippet-code mark.eof-mark {
+    opacity: 0.7;
+}
+
+/* Phase 1 — Token Distribution Bar & Sortable Table */
+.token-distribution-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+}
+
+.distribution-bar {
+    display: flex;
+    height: 8px;
+    width: 100%;
+    background: var(--muted);
+    gap: 1px;
+}
+
+.distribution-seg {
+    height: 100%;
+    border: 0;
+    padding: 0;
+    transition: opacity var(--duration-fast) var(--ease-out), filter var(--duration-fast) var(--ease-out);
+}
+
+.distribution-seg:hover {
+    filter: brightness(1.12);
+}
+
+.distribution-seg.dimmed {
+    opacity: 0.25;
+}
+
+.distribution-seg.keyword { background: var(--blue); }
+.distribution-seg.identifier { background: var(--green); }
+.distribution-seg.literal { background: var(--amber); }
+.distribution-seg.operator { background: var(--violet); }
+.distribution-seg.punctuation { background: var(--field-rule); }
+.distribution-seg.boundary { background: var(--strong-border); }
+
+.distribution-controls {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+}
+
+.inspector-nav .button {
+    min-height: 28px;
+    padding: 2px 6px;
+}
+
+.sort-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+}
+
+.sort-header:hover,
+.sort-header.active {
+    color: var(--blue-ink);
+}
+
+/* Phase 2 — Interactive AST Graph, Minimap & Breadcrumbs */
+.graph-hint {
+    color: var(--tertiary);
+    font-size: 0.75rem;
+}
+
+.graph-branch-badge {
+    cursor: pointer;
+}
+
+.graph-branch-badge rect {
+    fill: var(--surface-elevated);
+    stroke: var(--strong-border);
+    stroke-width: 1.25;
+    transition: fill var(--duration-fast) var(--ease-out), stroke var(--duration-fast) var(--ease-out);
+}
+
+.graph-branch-badge text {
+    fill: var(--secondary);
+    font: 600 10px var(--mono);
+    pointer-events: none;
+}
+
+.graph-branch-badge.collapsed rect {
+    fill: var(--blue-well);
+    stroke: var(--blue);
+}
+
+.graph-branch-badge.collapsed text {
+    fill: var(--blue-ink);
+}
+
+.graph-branch-badge.expanded {
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.graph-node:is(:hover, .active, :focus-visible) .graph-branch-badge.expanded {
+    opacity: 1;
+}
+
+.graph-branch-badge:hover rect {
+    fill: var(--blue);
+    stroke: var(--blue);
+}
+
+.graph-branch-badge:hover text {
+    fill: var(--on-primary);
+}
+
+.zoom-readout {
+    border: 0;
+    background: transparent;
+    padding: 4px 6px;
+    border-radius: var(--radius-xs);
+    color: var(--text);
+}
+
+.zoom-readout:hover {
+    background: var(--muted);
+}
+
+.graph-minimap {
+    pointer-events: auto;
+    cursor: crosshair;
+}
+
+.minimap-viewport {
+    fill: var(--blue-well);
+    stroke: var(--blue);
+    stroke-width: 16;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+}
+
+.ast-breadcrumbs,
+.scope-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    font-size: 0.76rem;
+    color: var(--secondary);
+}
+
+.scope-breadcrumb {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--gutter);
+}
+
+.crumb-segment {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.crumb-btn {
+    border: 0;
+    background: transparent;
+    padding: 2px 5px;
+    border-radius: var(--radius-xs);
+    color: var(--secondary);
+    font-size: 0.76rem;
+    font-weight: 500;
+}
+
+.crumb-btn:hover {
+    background: var(--muted);
+    color: var(--text);
+}
+
+.crumb-btn.current {
+    color: var(--blue-ink);
+    font-weight: 600;
+}
+
+.type-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--blue-well);
+    border: 1px solid var(--blue-rule);
+    color: var(--blue-ink);
+    font: 600 0.7rem var(--mono);
+}
+
+/* Phase 3 — Hierarchical Scope Tree & Type Signatures */
+.type-signature {
+    font-size: 0.78rem;
+}
+
+.sig-type {
+    color: var(--syn-type);
+    font-weight: 600;
+}
+
+.sig-return {
+    color: var(--blue-ink);
+    font-weight: 600;
+}
+
+.sig-array {
+    color: var(--amber);
+    font-weight: 600;
+}
+
+.sig-punct {
+    color: var(--tertiary);
+}
+
+.scope-tree,
+.scope-tree-children {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.scope-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.scope-tree-children {
+    margin-left: 14px;
+    padding-left: 12px;
+    margin-top: 6px;
+    border-left: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.scope-tree-item {
+    position: relative;
+}
+
+.scope-tree-children > .scope-tree-item::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 20px;
+    width: 10px;
+    height: 1.5px;
+    background: var(--border);
+}
+
+.scope-tree-node {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--gutter);
+    font-size: 0.82rem;
+    transition: background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out);
+}
+
+.scope-tree-node:hover {
+    background: var(--row-hover);
+    border-color: var(--strong-border);
+}
+
+.scope-tree-node[aria-pressed='true'] {
+    background: var(--blue-well);
+    border-color: var(--blue-rule);
+}
+
+.scope-tree-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.scope-tree-node > code {
+    color: var(--secondary);
+    font-size: 0.76rem;
+    overflow-wrap: anywhere;
+}
+
+/* Phase 4 & 5 — Formatted TAC, Diff Cards & Layered CFG */
+.tac-formatted {
+    font: 0.82rem/1.55 var(--mono);
+    word-break: break-word;
+}
+
+.tac-kw {
+    color: var(--syn-keyword);
+    font-weight: 600;
+}
+
+.tac-punct {
+    color: var(--tertiary);
+}
+
+.tac-op-temporary {
+    color: var(--blue-ink);
+    font-weight: 600;
+}
+
+.tac-op-symbol {
+    color: var(--green);
+    font-weight: 600;
+}
+
+.tac-op-constant {
+    color: var(--amber);
+}
+
+.tac-op-label {
+    color: var(--violet);
+    font-weight: 600;
+}
+
+.tac-op-type {
+    color: var(--tertiary);
+    font-weight: 400;
+    font-size: 0.74rem;
+}
+
+.diff-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    color: var(--secondary);
+    margin-right: 4px;
+}
+
+.diff-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    display: inline-block;
+}
+
+.diff-dot.rewritten {
+    background: var(--blue);
+}
+
+.diff-dot.removed {
+    background: var(--red);
+    margin-left: 6px;
+}
+
+.tac-diff-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+}
+
+.tac-diff-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--gutter);
+    overflow: hidden;
+}
+
+.tac-diff-card.before {
+    border-left: 3px solid var(--amber);
+}
+
+.tac-diff-card.after {
+    border-left: 3px solid var(--green);
+}
+
+.tac-diff-card.removed {
+    border-left: 3px solid var(--red);
+    background: var(--red-well);
+}
+
+.tac-diff-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.tac-diff-head code {
+    font-size: 0.74rem;
+    color: var(--tertiary);
+}
+
+.tac-diff-code {
+    padding: 12px;
+    overflow: auto;
+}
+
+.tac-diff-arrow {
+    color: var(--tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tac-removed-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--red);
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.raw-json-disclosure {
+    font-size: 0.78rem;
+    color: var(--secondary);
+}
+
+.raw-json-disclosure summary {
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--blue-ink);
+}
+
+.raw-json-grid {
+    margin-top: 10px;
+}
+
+/* Layered CFG */
+.cfg-legend {
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--gutter);
+}
+
+.cfg-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.cfg-key::before {
+    content: '';
+    width: 10px;
+    height: 2.5px;
+    border-radius: 2px;
+}
+
+.cfg-key.next::before { background: var(--graph-edge); }
+.cfg-key.true { color: var(--green); }
+.cfg-key.true::before { background: var(--green); }
+.cfg-key.false { color: var(--amber); }
+.cfg-key.false::before { background: var(--amber); }
+.cfg-key.jump { color: var(--blue-ink); }
+.cfg-key.jump::before { background: var(--blue-ink); }
+.cfg-key.loop { color: var(--violet); }
+.cfg-key.loop::before { background: var(--violet); }
+
+.cfg-edge {
+    fill: none;
+    stroke-width: 1.75;
+    opacity: 0.72;
+    transition: opacity var(--duration-fast) var(--ease-out), stroke-width var(--duration-fast) var(--ease-out);
+}
+
+.cfg-edge-group.active .cfg-edge {
+    opacity: 1;
+    stroke-width: 2.4;
+}
+
+.cfg-edge-next { stroke: var(--graph-edge); }
+.cfg-edge-true { stroke: var(--green); }
+.cfg-edge-false { stroke: var(--amber); }
+.cfg-edge-jump { stroke: var(--blue-ink); }
+.cfg-edge-loop { stroke: var(--violet); stroke-dasharray: 5 3; }
+
+.cfg-edge-label {
+    font: 600 10.5px var(--mono);
+}
+
+.cfg-label-true { fill: var(--green); }
+.cfg-label-false { fill: var(--amber); }
+.cfg-label-jump { fill: var(--blue-ink); }
+.cfg-label-loop { fill: var(--violet); }
+
+.cfg-badge-text {
+    fill: var(--tertiary);
+    font: 600 10px var(--mono);
+}
+
+.cfg-badge-text.entry { fill: var(--green); }
+.cfg-badge-text.exit { fill: var(--blue-ink); }
+
+.flow-instruction-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: baseline;
+    gap: 10px !important;
+}
+
+.flow-idx {
+    font-size: 0.74rem;
+    color: var(--tertiary);
+    min-width: 30px;
+}
+
+.cfg-edges-meta {
+    display: grid;
+    gap: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+}
+
+/* Phase 6 — MIPS Landmarks, Search & Interactive Register Tracking */
+.mips-toolbar {
+    gap: 10px;
+}
+
+.mips-landmarks {
+    gap: 5px;
+}
+
+.landmark-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--gutter);
+    color: var(--secondary);
+    font-size: 0.75rem;
+    transition: background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out);
+}
+
+.landmark-chip:hover {
+    background: var(--row-hover);
+    color: var(--text);
+    border-color: var(--strong-border);
+}
+
+.landmark-chip.entry {
+    color: var(--green);
+    border-color: var(--green-rule);
+    background: var(--green-well);
+}
+
+.landmark-chip.section {
+    color: var(--blue-ink);
+    border-color: var(--blue-rule);
+    background: var(--blue-well);
+}
+
+.landmark-chip.runtime {
+    opacity: 0.8;
+}
+
+.landmark-chip.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--on-primary);
+}
+
+.mips-search-nav .button {
+    min-height: 28px;
+    padding: 2px 6px;
+}
+
+.register-tracker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--violet-well);
+    border: 1px solid var(--violet-rule);
+    color: var(--violet);
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.chip-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+.chip-close:hover {
+    background: var(--surface);
+}
+
+.mips-opcode {
+    color: var(--syn-keyword);
+    font-weight: 600;
+}
+
+.mips-directive {
+    color: var(--syn-type);
+    font-weight: 600;
+}
+
+.mips-label {
+    color: var(--green);
+    font-weight: 700;
+}
+
+.mips-string {
+    color: var(--syn-string);
+}
+
+.mips-imm {
+    color: var(--amber);
+}
+
+.mips-reg {
+    border: 0;
+    padding: 0 2px;
+    margin: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--violet);
+    font: 500 inherit var(--mono);
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.mips-reg:hover {
+    background: var(--violet-well);
+}
+
+.mips-reg.tracked {
+    background: var(--violet);
+    color: var(--on-primary);
+    font-weight: 600;
+    box-shadow: 0 0 0 1px var(--violet);
+}
+
+.code-line.mips-search-hit {
+    background: var(--amber-well);
+}
+
+.code-line.mips-reg-hit {
+    background: var(--violet-well);
+}
+
+@media (max-width: 720px) {
+    .tac-diff-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .tac-diff-arrow {
+        transform: rotate(90deg);
+    }
+    .graph-minimap {
+        display: none;
+    }
 }
