@@ -1,18 +1,41 @@
-import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Braces, ChevronDown, Download, Hammer, Moon, Settings2, Sun, Terminal, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+    AlertCircle,
+    BookOpen,
+    Braces,
+    Check,
+    ChevronDown,
+    ChevronRight,
+    Download,
+    FileCode2,
+    FileJson,
+    FileSpreadsheet,
+    FileText,
+    FolderArchive,
+    Hammer,
+    Loader2,
+    Moon,
+    Settings2,
+    Sun,
+    Terminal,
+    X,
+} from 'lucide-react';
 import { SyntaxView } from './AstView.jsx';
 import { ExecutionView } from './ExecutionView.jsx';
 import { MipsView, SemanticsView, TacView, TokensView } from './Inspectors.jsx';
 import { BuildStatus, WorkspaceView } from './WorkspaceView.jsx';
 import { useTheme } from './theme.js';
 import { ArtifactLink, Button, Diagnostic, Empty, Notice, PageHeading, Panel } from './ui.jsx';
-import { PHASES, useWorkspace } from './workspace.js';
+import { PHASES, artifactUrl, useWorkspace } from './workspace.js';
 
 const nav = [
-    ['workbench', 'Workbench'], ['diagnostics', 'Diagnostics'], ['syntax', 'AST Explorer'],
-    ['mips', 'MIPS'], ['docs', 'Docs'],
+    ['workspace', 'Workspace'],
+    ['workbench', 'Workbench'],
+    ['execution', 'Execution'],
+    ['diagnostics', 'Diagnostics'],
+    ['docs', 'Docs'],
 ];
-const pages = new Set(['workspace', 'execution', ...nav.map(([id]) => id), ...PHASES.map(([, , id]) => id)]);
+const pages = new Set([...nav.map(([id]) => id), ...PHASES.map(([, , id]) => id)]);
 const readPage = () => {
     const id = window.location.hash.slice(1);
     return pages.has(id) ? id : 'workspace';
@@ -22,6 +45,20 @@ const limitLabels = [
     ['max_memory_words', 'Memory words'], ['max_output_chars', 'Output characters'],
     ['max_input_line_length', 'Input line length'],
 ];
+
+const ARTIFACT_GROUPS = [
+    ['Source & bundle', ['program.c', 'compilation.json']],
+    ['Front-end (Phases 1–3)', ['tokens.json', 'tokens.csv', 'ast.json', 'ast.txt', 'annotated_ast.json', 'symbols.json']],
+    ['IR & optimization (Phases 4–5)', ['tac.txt', 'quadruples.json', 'optimization.json', 'optimized_tac.txt', 'optimization_log.txt']],
+    ['Target assembly (Phase 6)', ['program.asm']],
+];
+
+function artifactIcon(name) {
+    if (name.endsWith('.json')) return FileJson;
+    if (name.endsWith('.csv')) return FileSpreadsheet;
+    if (name.endsWith('.c') || name.endsWith('.asm')) return FileCode2;
+    return FileText;
+}
 
 function Settings({ workspace, onClose }) {
     const modal = useRef(null);
@@ -52,24 +89,132 @@ function Settings({ workspace, onClose }) {
 }
 
 function ArtifactMenu({ build }) {
-    return build && <details className="artifact-menu">
-        <summary className="button"><Download size={15} />Artifacts <ChevronDown size={14} /></summary>
-        <div className="artifact-options">
-            {build.artifacts.map(name => <ArtifactLink build={build} name={name} key={name}>{name === 'artifacts.zip' ? 'Download all (.zip)' : name}</ArtifactLink>)}
-        </div>
-    </details>;
+    const [open, setOpen] = useState(false);
+    const containerRef = useRef(null);
+    const triggerRef = useRef(null);
+
+    useEffect(() => {
+        setOpen(false);
+    }, [build?.id]);
+
+    useEffect(() => {
+        if (!open) return;
+        function handlePointerDown(event) {
+            if (containerRef.current && !containerRef.current.contains(event.target)) {
+                setOpen(false);
+            }
+        }
+        function handleKeyDown(event) {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                setOpen(false);
+                triggerRef.current?.focus();
+            }
+        }
+        document.addEventListener('pointerdown', handlePointerDown);
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('pointerdown', handlePointerDown);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [open]);
+
+    const { groups, hasZip, fileCount } = useMemo(() => {
+        if (!build) return { groups: [], hasZip: false, fileCount: 0 };
+        const available = new Set(build.artifacts);
+        const zip = available.has('artifacts.zip');
+        const seen = new Set(['artifacts.zip']);
+        const grouped = [];
+        for (const [label, names] of ARTIFACT_GROUPS) {
+            const present = names.filter(name => available.has(name));
+            if (present.length) {
+                present.forEach(name => seen.add(name));
+                grouped.push([label, present]);
+            }
+        }
+        const extras = build.artifacts.filter(name => !seen.has(name));
+        if (extras.length) grouped.push(['Other', extras]);
+        return {
+            groups: grouped,
+            hasZip: zip,
+            fileCount: build.artifacts.filter(name => name !== 'artifacts.zip').length,
+        };
+    }, [build]);
+
+    if (!build) return null;
+
+    const zipUrl = hasZip ? artifactUrl(build, 'artifacts.zip') : null;
+
+    return <div className="artifact-menu" ref={containerRef}>
+        <button
+            ref={triggerRef}
+            type="button"
+            className={`button artifact-trigger ${open ? 'open' : ''}`}
+            aria-haspopup="true"
+            aria-expanded={open}
+            onClick={() => setOpen(value => !value)}
+        >
+            <Download size={14} aria-hidden="true" />
+            <span>Artifacts</span>
+            <span className="artifact-count" aria-hidden="true">{fileCount}</span>
+            <ChevronDown size={13} className={`artifact-chevron ${open ? 'rotated' : ''}`} aria-hidden="true" />
+        </button>
+        {open && <div className="artifact-popover" role="region" aria-label="Compilation artifacts">
+            <div className="artifact-groups">
+                {groups.map(([groupLabel, items]) => <div className="artifact-group" key={groupLabel}>
+                    <div className="artifact-group-label">{groupLabel}</div>
+                    {items.map(name => {
+                        const Icon = artifactIcon(name);
+                        const url = artifactUrl(build, name);
+                        return url && <a
+                            key={name}
+                            href={url}
+                            download={name}
+                            className="artifact-item"
+                            onClick={() => setOpen(false)}
+                        >
+                            <Icon size={14} aria-hidden="true" />
+                            <span>{name}</span>
+                        </a>;
+                    })}
+                </div>)}
+            </div>
+            {zipUrl && <div className="artifact-footer">
+                <a
+                    href={zipUrl}
+                    download="artifacts.zip"
+                    className="button primary artifact-zip-cta"
+                    onClick={() => setOpen(false)}
+                >
+                    <FolderArchive size={15} aria-hidden="true" />
+                    <span>Download all (.zip)</span>
+                </a>
+            </div>}
+        </div>}
+    </div>;
 }
 
-function Header({ workspace, page, choose, onRun, onSettings, theme, onToggleTheme }) {
+function Header({ workspace, page, choose, onSettings, theme, onToggleTheme }) {
     const stages = workspace.build?.compilation.phases ?? [];
+    const diagnosticCount = stages.reduce((sum, item) => sum + item.diagnostics.length, 0);
+    const passedCount = stages.filter(item => item.succeeded).length;
+    const compilationSucceeded = workspace.build?.compilation.succeeded;
+    const compilationHalted = workspace.build && !compilationSucceeded;
+    const isRunning = Boolean(workspace.run?.running);
+    const runStatus = workspace.run?.result?.status;
+    const isModified = !workspace.build && !workspace.compiling && !workspace.loading;
+
     return <header className="shell">
         <div className="shell-row shell-inner">
             <button type="button" className="brand" onClick={() => choose('workspace')} aria-label="Mini-C Compiler home">
                 <span className="brand-icon" aria-hidden="true">{'{C}'}</span>
-                <strong>Mini-C Compiler</strong>
+                <span className="brand-copy">
+                    <strong>Mini-C</strong>
+                    <small>Compiler</small>
+                </span>
             </button>
-            <div className="example-picker">
-                <Braces size={16} aria-hidden="true" />
+            <div className={`example-picker ${isModified ? 'modified' : ''}`}>
+                <Braces size={15} aria-hidden="true" />
                 <select aria-label="Example program" value={workspace.example} disabled={!workspace.setup} onChange={event => {
                     const example = workspace.setup?.examples.find(item => item.name === event.target.value);
                     if (example) {
@@ -84,7 +229,11 @@ function Header({ workspace, page, choose, onRun, onSettings, theme, onToggleThe
             </div>
             <nav className="main-nav" aria-label="Workspace navigation">
                 {nav.map(([id, label]) => <button type="button" key={id} onClick={() => choose(id)}
-                    aria-current={page === id ? 'page' : undefined}>{label}</button>)}
+                    aria-current={page === id ? 'page' : undefined}>
+                    <span>{label}</span>
+                    {id === 'execution' && isRunning && <span className="nav-dot active" aria-hidden="true" />}
+                    {id === 'diagnostics' && diagnosticCount > 0 && <span className="nav-badge error" aria-hidden="true">{diagnosticCount}</span>}
+                </button>)}
             </nav>
             <div className="header-actions">
                 <Button
@@ -94,35 +243,61 @@ function Header({ workspace, page, choose, onRun, onSettings, theme, onToggleThe
                     title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
                     onClick={onToggleTheme}
                 />
-                <Button icon={Settings2} aria-label="Settings" onClick={onSettings} disabled={!workspace.setup} />
-                <Button primary icon={Hammer} aria-label={workspace.compiling ? 'Compiling' : 'Compile'} onClick={() => workspace.compile()}
-                    disabled={workspace.loading || workspace.compiling || workspace.run?.running}>
+                <Button icon={Settings2} aria-label="Settings" title="Execution limits" onClick={onSettings} disabled={!workspace.setup} />
+                <Button primary icon={workspace.compiling ? Loader2 : Hammer}
+                    className={workspace.compiling ? 'is-busy' : ''}
+                    aria-label={workspace.compiling ? 'Compiling' : 'Compile'}
+                    onClick={() => workspace.compile()}
+                    disabled={workspace.loading || workspace.compiling || isRunning}>
                     {workspace.compiling ? 'Compiling…' : 'Compile'} <kbd title="Control or Command plus B">⌘ B</kbd>
                 </Button>
             </div>
         </div>
-        <div className="pipeline-shell">
+        <div className={`pipeline-shell ${workspace.compiling ? 'compiling' : ''}`}>
             <div className="shell-inner pipeline">
-                <span className="pipeline-label">Pipeline</span>
+                <div className={`pipeline-summary ${workspace.compiling ? 'compiling' : compilationSucceeded ? 'passed' : compilationHalted ? 'failed' : 'pending'}`}
+                    aria-live="polite">
+                    <span className="pipeline-dot" aria-hidden="true" />
+                    <span className="pipeline-label">
+                        {workspace.compiling ? 'Compiling' : compilationSucceeded ? `${passedCount}/6 passed` : compilationHalted ? 'Halted' : 'Pipeline'}
+                    </span>
+                    {compilationSucceeded && workspace.build?.elapsed_ms != null && (
+                        <code className="pipeline-timing">{workspace.build.elapsed_ms} ms</code>
+                    )}
+                </div>
                 <nav className="pipeline-stages" aria-label="Compilation phases">
                     {PHASES.map(([name, label, id], index) => {
                         const phase = stages.find(item => item.phase === name);
-                        const status = phase ? phase.succeeded ? 'passed' : 'failed' : 'pending';
-                        return <button type="button" key={id} className={`stage ${status}`}
-                            onClick={() => choose(id)} aria-current={page === id ? 'page' : undefined} title={`${label}: ${status}`}>
-                            {index + 1}. {label}<span className="stage-state" aria-hidden="true">
-                                {status === 'passed' ? '✓' : status === 'failed' ? '×' : ''}
-                            </span>
-                        </button>;
+                        const status = workspace.compiling ? 'compiling' : phase ? phase.succeeded ? 'passed' : 'failed' : compilationHalted ? 'skipped' : 'pending';
+                        const isActive = page === id;
+                        return <div className="stage-slot" key={id}>
+                            <button type="button" className={`stage ${status}`}
+                                onClick={() => choose(id)} aria-current={isActive ? 'page' : undefined}
+                                title={`${label}: ${status}`}>
+                                <span className="stage-index">{index + 1}.</span>{' '}
+                                <span className="stage-name">{label}</span>
+                                <span className="stage-state" aria-hidden="true">
+                                    {status === 'passed' ? <Check size={12} strokeWidth={2.75} /> :
+                                        status === 'failed' ? <X size={12} strokeWidth={2.75} /> :
+                                            status === 'compiling' ? <Loader2 size={12} className="spin" /> : null}
+                                </span>
+                            </button>
+                            {index < PHASES.length - 1 && (
+                                <ChevronRight size={13} className={`stage-connector ${status === 'passed' ? 'passed' : status === 'failed' ? 'failed' : ''}`} aria-hidden="true" />
+                            )}
+                        </div>;
                     })}
                 </nav>
                 <div className="pipeline-actions">
                     <ArtifactMenu build={workspace.build} />
-                    <Button icon={Terminal} aria-current={page === 'execution' ? 'page' : undefined}
-                        onClick={() => page !== 'workspace' && page !== 'workbench' && page !== 'execution'
-                            && workspace.build?.compilation.succeeded && !workspace.run?.running
-                            ? onRun(workspace.mode) : choose('execution')}>
-                        {['workspace', 'workbench', 'execution'].includes(page) ? 'Console' : 'Run'}
+                    <Button icon={Terminal} className="console-button"
+                        aria-current={page === 'execution' ? 'page' : undefined}
+                        onClick={() => choose('execution')}>
+                        <span>Console</span>
+                        {(isRunning || runStatus) && (
+                            <span className={`console-dot ${isRunning ? 'running' : runStatus === 'completed' ? 'ok' : runStatus === 'runtime_error' ? 'error' : 'warn'}`}
+                                aria-hidden="true" />
+                        )}
                     </Button>
                 </div>
             </div>
@@ -160,6 +335,7 @@ export function App() {
     const [mobileMenu, setMobileMenu] = useState(false);
     const build = workspace.build;
     const phases = build?.compilation.phases ?? [];
+    const diagnosticCount = phases.reduce((sum, item) => sum + item.diagnostics.length, 0);
     const phase = name => phases.find(item => item.phase === name);
     const artifact = name => phase(name)?.artifact;
 
@@ -214,9 +390,10 @@ export function App() {
         if (page === 'workspace' || page === 'workbench') return <WorkspaceView workspace={workspace}
             workbench={page === 'workbench'} target={target} choose={choose} onRun={run} jump={jump} />;
         if (page === 'diagnostics') return <div className="stack">
-            <PageHeading title="Diagnostics" />
+            <PageHeading title="Diagnostics" description="Build phase status and compiler diagnostics for the active source." />
             <BuildStatus workspace={workspace} choose={choose} />
             {phases.flatMap(item => item.diagnostics).map((item, index) => <Diagnostic diagnostic={item} jump={jump} key={index} />)}
+            {build?.compilation.succeeded && <Notice tone="success"><strong>No diagnostics reported</strong><span>All six compilation phases passed cleanly.</span></Notice>}
         </div>;
         if (page === 'tokens') return artifact('Lexical') ?
             <TokensView key={build.id} tokens={artifact('Lexical')} build={build} jump={jump} /> : unavailable('Tokens', 'Lexical');
@@ -237,24 +414,36 @@ export function App() {
         return <Docs />;
     }
 
+    const activeNavLabel = nav.find(([id]) => id === page)?.[1] ?? PHASES.find(([, , id]) => id === page)?.[1] ?? 'Workspace';
+
     return <>
         <a className="skip-link" href="#main-content" onClick={event => {
             event.preventDefault();
             document.getElementById('main-content').focus();
         }}>Skip to workspace</a>
-        <Header workspace={workspace} page={page} choose={choose} onRun={run} onSettings={() => setSettings(true)}
+        <Header workspace={workspace} page={page} choose={choose} onSettings={() => setSettings(true)}
             theme={theme} onToggleTheme={toggleTheme} />
         <main className="shell-inner main-content" id="main-content" tabIndex={-1}>
             <div className="mobile-nav">
-                <Button icon={ChevronDown} onClick={() => setMobileMenu(!mobileMenu)} aria-expanded={mobileMenu}>Workspace navigation</Button>
-                {mobileMenu && <nav aria-label="Mobile navigation">{nav.map(([id, name]) =>
-                    <Button key={id} onClick={() => choose(id)} aria-current={page === id ? 'page' : undefined}>{name}</Button>)}</nav>}
+                <Button className="mobile-nav-trigger" icon={ChevronDown} onClick={() => setMobileMenu(!mobileMenu)} aria-expanded={mobileMenu}>
+                    <span>Workspace navigation</span>
+                    <small className="mobile-nav-current" aria-hidden="true">{activeNavLabel}</small>
+                </Button>
+                {mobileMenu && <nav className="mobile-nav-drawer" aria-label="Mobile navigation">{nav.map(([id, name]) =>
+                    <Button key={id} onClick={() => choose(id)} aria-current={page === id ? 'page' : undefined}>
+                        <span>{name}</span>
+                        {id === 'diagnostics' && diagnosticCount > 0 && <span className="nav-badge error">{diagnosticCount}</span>}
+                    </Button>)}</nav>}
             </div>
             {workspace.error && <Notice action={<Button icon={X} aria-label="Dismiss error" onClick={() => workspace.setError('')} />}>{workspace.error}</Notice>}
             {workspace.loading ? <Panel><Empty pending>Connecting to the compiler…</Empty></Panel> : content()}
         </main>
         <footer className="footer"><div className="shell-inner">
             <span className="footer-credit">Compiler Construction Lab <span>Mubeen & Ashar</span></span>
+            {diagnosticCount > 0 && <button type="button" className="footer-diagnostic-link" onClick={() => choose('diagnostics')}>
+                <AlertCircle size={13} aria-hidden="true" />
+                <span>{diagnosticCount} build {diagnosticCount === 1 ? 'diagnostic' : 'diagnostics'}</span>
+            </button>}
         </div></footer>
         {settings && workspace.setup && <Settings workspace={workspace} onClose={() => setSettings(false)} />}
     </>;
