@@ -13,16 +13,21 @@ import {
     FileText,
     FolderArchive,
     Hammer,
+    Keyboard,
     Loader2,
+    Menu,
     Moon,
+    Search,
     Settings2,
     Sun,
     Terminal,
     X,
 } from 'lucide-react';
 import { SyntaxView } from './AstView.jsx';
+import { CommandPalette, ShortcutsDialog } from './CommandPalette.jsx';
 import { ExecutionView } from './ExecutionView.jsx';
 import { MipsView, SemanticsView, TacView, TokensView } from './Inspectors.jsx';
+import { ToastViewport, pushToast } from './Toast.jsx';
 import { BuildStatus, WorkspaceView } from './WorkspaceView.jsx';
 import { useTheme } from './theme.js';
 import { ArtifactLink, Button, Diagnostic, Empty, Notice, PageHeading, Panel } from './ui.jsx';
@@ -70,6 +75,7 @@ function Settings({ workspace, onClose }) {
         <form className="stack" onSubmit={event => {
             event.preventDefault();
             workspace.changeLimits(Object.fromEntries(Object.entries(draft).map(([key, value]) => [key, Number(value)])));
+            pushToast('Execution limits updated', 'success');
             modal.current.close();
         }}>
             <div className="spread"><h2><Settings2 size={18} />Execution limits</h2>
@@ -171,7 +177,10 @@ function ArtifactMenu({ build }) {
                             href={url}
                             download={name}
                             className="artifact-item"
-                            onClick={() => setOpen(false)}
+                            onClick={() => {
+                                setOpen(false);
+                                pushToast(`Downloading ${name}`, 'info');
+                            }}
                         >
                             <Icon size={14} aria-hidden="true" />
                             <span>{name}</span>
@@ -184,7 +193,10 @@ function ArtifactMenu({ build }) {
                     href={zipUrl}
                     download="artifacts.zip"
                     className="button primary artifact-zip-cta"
-                    onClick={() => setOpen(false)}
+                    onClick={() => {
+                        setOpen(false);
+                        pushToast('Downloading artifacts.zip', 'info');
+                    }}
                 >
                     <FolderArchive size={15} aria-hidden="true" />
                     <span>Download all (.zip)</span>
@@ -194,7 +206,7 @@ function ArtifactMenu({ build }) {
     </div>;
 }
 
-function Header({ workspace, page, choose, onSettings, theme, onToggleTheme }) {
+function Header({ workspace, page, choose, onCompile, onSettings, onPalette, theme, onToggleTheme }) {
     const stages = workspace.build?.compilation.phases ?? [];
     const diagnosticCount = stages.reduce((sum, item) => sum + item.diagnostics.length, 0);
     const passedCount = stages.filter(item => item.succeeded).length;
@@ -236,6 +248,12 @@ function Header({ workspace, page, choose, onSettings, theme, onToggleTheme }) {
                 </button>)}
             </nav>
             <div className="header-actions">
+                <button type="button" className="button palette-trigger" aria-label="Open command palette"
+                    title="Command palette (Ctrl/Cmd + K)" onClick={onPalette}>
+                    <Search size={14} aria-hidden="true" />
+                    <span className="palette-trigger-label">Commands</span>
+                    <kbd>⌘ K</kbd>
+                </button>
                 <Button
                     className="theme-toggle"
                     icon={theme === 'dark' ? Sun : Moon}
@@ -247,7 +265,7 @@ function Header({ workspace, page, choose, onSettings, theme, onToggleTheme }) {
                 <Button primary icon={workspace.compiling ? Loader2 : Hammer}
                     className={workspace.compiling ? 'is-busy' : ''}
                     aria-label={workspace.compiling ? 'Compiling' : 'Compile'}
-                    onClick={() => workspace.compile()}
+                    onClick={onCompile}
                     disabled={workspace.loading || workspace.compiling || isRunning}>
                     {workspace.compiling ? 'Compiling…' : 'Compile'} <kbd title="Control or Command plus B">⌘ B</kbd>
                 </Button>
@@ -331,6 +349,8 @@ export function App() {
     const [page, setPage] = useState(readPage);
     const [runtimeView, setRuntimeView] = useState('run');
     const [settings, setSettings] = useState(false);
+    const [paletteOpen, setPaletteOpen] = useState(false);
+    const [shortcutsOpen, setShortcutsOpen] = useState(false);
     const [target, setTarget] = useState(null);
     const [mobileMenu, setMobileMenu] = useState(false);
     const build = workspace.build;
@@ -366,17 +386,77 @@ export function App() {
         workspace.start(mode);
     }
 
+    function handleToggleTheme() {
+        const next = theme === 'dark' ? 'light' : 'dark';
+        toggleTheme();
+        pushToast(next === 'dark' ? 'Switched to Dark IDE theme' : 'Switched to Light Studio theme', 'info');
+    }
+
+    async function handleCompile() {
+        const result = await workspace.compile();
+        if (!result) return;
+        if (result.compilation.succeeded) {
+            pushToast(`Compiled 6/6 phases in ${result.elapsed_ms} ms`, 'success');
+        } else {
+            const failed = result.compilation.phases.find(item => !item.succeeded);
+            pushToast(`Build stopped at ${failed?.phase ?? 'compiler'} phase`, 'error');
+        }
+    }
+
     useEffect(() => {
         function shortcut(event) {
-            if (!(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey || event.repeat) return;
-            if (event.key.toLowerCase() === 'b') {
+            const mod = event.metaKey || event.ctrlKey;
+            const key = event.key.toLowerCase();
+
+            if (mod && !event.altKey && !event.shiftKey && key === 'k') {
                 event.preventDefault();
-                if (!workspace.compiling && !workspace.run?.running && !workspace.loading) workspace.compile();
+                setPaletteOpen(v => !v);
+                return;
+            }
+            if (event.repeat) return;
+            if (mod && !event.altKey && !event.shiftKey && key === 'b') {
+                event.preventDefault();
+                if (!workspace.compiling && !workspace.run?.running && !workspace.loading) handleCompile();
+                return;
+            }
+            if (mod && !event.altKey && event.key === 'Enter') {
+                if (workspace.build?.compilation.succeeded && !workspace.run?.running) {
+                    event.preventDefault();
+                    run(event.shiftKey ? 'compare' : workspace.mode);
+                }
+                return;
+            }
+            if (event.key === 'Escape' && mobileMenu) {
+                setMobileMenu(false);
+                return;
+            }
+
+            const targetEl = event.target;
+            const isEditable = targetEl && (
+                targetEl.tagName === 'INPUT' ||
+                targetEl.tagName === 'TEXTAREA' ||
+                targetEl.tagName === 'SELECT' ||
+                targetEl.isContentEditable ||
+                targetEl.closest?.('.cm-editor')
+            );
+            if (isEditable || mod || event.altKey) return;
+
+            if (event.key === '?') {
+                event.preventDefault();
+                setShortcutsOpen(v => !v);
+                return;
+            }
+            if (!event.shiftKey && key >= '1' && key <= '6') {
+                const phaseEntry = PHASES[Number(key) - 1];
+                if (phaseEntry) {
+                    event.preventDefault();
+                    choose(phaseEntry[2]);
+                }
             }
         }
         window.addEventListener('keydown', shortcut);
         return () => window.removeEventListener('keydown', shortcut);
-    }, [workspace]);
+    }, [workspace, mobileMenu]);
 
     function unavailable(title, name) {
         const diagnostic = phase(name)?.diagnostics[0];
@@ -421,30 +501,99 @@ export function App() {
             event.preventDefault();
             document.getElementById('main-content').focus();
         }}>Skip to workspace</a>
-        <Header workspace={workspace} page={page} choose={choose} onSettings={() => setSettings(true)}
-            theme={theme} onToggleTheme={toggleTheme} />
+        <Header workspace={workspace} page={page} choose={choose} onCompile={handleCompile}
+            onSettings={() => setSettings(true)} onPalette={() => setPaletteOpen(true)}
+            theme={theme} onToggleTheme={handleToggleTheme} />
         <main className="shell-inner main-content" id="main-content" tabIndex={-1}>
             <div className="mobile-nav">
-                <Button className="mobile-nav-trigger" icon={ChevronDown} onClick={() => setMobileMenu(!mobileMenu)} aria-expanded={mobileMenu}>
+                <Button className="mobile-nav-trigger" icon={Menu} onClick={() => setMobileMenu(true)} aria-expanded={mobileMenu}>
                     <span>Workspace navigation</span>
                     <small className="mobile-nav-current" aria-hidden="true">{activeNavLabel}</small>
                 </Button>
-                {mobileMenu && <nav className="mobile-nav-drawer" aria-label="Mobile navigation">{nav.map(([id, name]) =>
-                    <Button key={id} onClick={() => choose(id)} aria-current={page === id ? 'page' : undefined}>
-                        <span>{name}</span>
-                        {id === 'diagnostics' && diagnosticCount > 0 && <span className="nav-badge error">{diagnosticCount}</span>}
-                    </Button>)}</nav>}
             </div>
+            {mobileMenu && <div className="mobile-drawer-backdrop" onClick={() => setMobileMenu(false)}>
+                <aside className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation"
+                    onClick={event => event.stopPropagation()}>
+                    <div className="mobile-drawer-head">
+                        <strong>Mini-C Compiler</strong>
+                        <Button icon={X} aria-label="Close navigation" onClick={() => setMobileMenu(false)} />
+                    </div>
+                    <nav className="mobile-drawer-body" aria-label="Mobile views">
+                        <div className="mobile-drawer-section">
+                            <span className="mobile-drawer-label">Workspace</span>
+                            {nav.map(([id, name]) => (
+                                <button type="button" key={id} className="mobile-drawer-item"
+                                    aria-current={page === id ? 'page' : undefined}
+                                    onClick={() => choose(id)}>
+                                    <span>{name}</span>
+                                    {id === 'diagnostics' && diagnosticCount > 0 && <span className="nav-badge error">{diagnosticCount}</span>}
+                                </button>
+                            ))}
+                        </div>
+                        <div className="mobile-drawer-section">
+                            <span className="mobile-drawer-label">Compilation Phases</span>
+                            {PHASES.map(([name, label, id], idx) => {
+                                const rec = phases.find(item => item.phase === name);
+                                const status = rec ? (rec.succeeded ? 'passed' : 'failed') : 'pending';
+                                return <button type="button" key={id} className="mobile-drawer-item"
+                                    aria-current={page === id ? 'page' : undefined}
+                                    onClick={() => choose(id)}>
+                                    <span>{idx + 1}. {label}</span>
+                                    {status !== 'pending' && (
+                                        <span className={`palette-status ${status}`} aria-hidden="true">
+                                            {status === 'passed' ? '✓' : '×'}
+                                        </span>
+                                    )}
+                                </button>;
+                            })}
+                        </div>
+                        <div className="mobile-drawer-section">
+                            <span className="mobile-drawer-label">Quick Actions</span>
+                            <button type="button" className="mobile-drawer-item" onClick={() => { setMobileMenu(false); setPaletteOpen(true); }}>
+                                <Search size={15} aria-hidden="true" /><span>Command palette</span>
+                            </button>
+                            <button type="button" className="mobile-drawer-item" onClick={() => { setMobileMenu(false); handleToggleTheme(); }}>
+                                {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+                                <span>{theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}</span>
+                            </button>
+                            <button type="button" className="mobile-drawer-item" onClick={() => { setMobileMenu(false); setShortcutsOpen(true); }}>
+                                <Keyboard size={15} aria-hidden="true" /><span>Keyboard shortcuts</span>
+                            </button>
+                        </div>
+                    </nav>
+                </aside>
+            </div>}
             {workspace.error && <Notice action={<Button icon={X} aria-label="Dismiss error" onClick={() => workspace.setError('')} />}>{workspace.error}</Notice>}
             {workspace.loading ? <Panel><Empty pending>Connecting to the compiler…</Empty></Panel> : content()}
         </main>
         <footer className="footer"><div className="shell-inner">
             <span className="footer-credit">Compiler Construction Lab <span>Mubeen & Ashar</span></span>
-            {diagnosticCount > 0 && <button type="button" className="footer-diagnostic-link" onClick={() => choose('diagnostics')}>
-                <AlertCircle size={13} aria-hidden="true" />
-                <span>{diagnosticCount} build {diagnosticCount === 1 ? 'diagnostic' : 'diagnostics'}</span>
-            </button>}
+            <div className="inline footer-tools">
+                {diagnosticCount > 0 && <button type="button" className="footer-diagnostic-link" onClick={() => choose('diagnostics')}>
+                    <AlertCircle size={13} aria-hidden="true" />
+                    <span>{diagnosticCount} build {diagnosticCount === 1 ? 'diagnostic' : 'diagnostics'}</span>
+                </button>}
+                <button type="button" className="footer-shortcut-btn" onClick={() => setShortcutsOpen(true)} title="Keyboard shortcuts (?)">
+                    <Keyboard size={13} aria-hidden="true" />
+                    <span>Shortcuts</span>
+                    <kbd>?</kbd>
+                </button>
+            </div>
         </div></footer>
         {settings && workspace.setup && <Settings workspace={workspace} onClose={() => setSettings(false)} />}
+        <CommandPalette
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+            workspace={workspace}
+            theme={theme}
+            onToggleTheme={handleToggleTheme}
+            choose={choose}
+            onRun={run}
+            onSettings={() => setSettings(true)}
+            onShortcuts={() => setShortcutsOpen(true)}
+            onNotify={pushToast}
+        />
+        <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+        <ToastViewport />
     </>;
 }

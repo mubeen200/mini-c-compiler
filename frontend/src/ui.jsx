@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Check, ChevronDown, Copy, Download } from 'lucide-react';
+import { pushToast } from './Toast.jsx';
 import { artifactUrl } from './workspace.js';
 
 export function Button({ icon: Icon, children, primary, className = '', ...props }) {
@@ -68,6 +69,7 @@ export function CopyButton({ text, label = 'Copy' }) {
         try {
             await navigator.clipboard.writeText(text);
             setState('Copied');
+            pushToast('Copied to clipboard', 'success');
         } catch {
             setState('Copy unavailable');
         }
@@ -77,7 +79,8 @@ export function CopyButton({ text, label = 'Copy' }) {
 
 export function ArtifactLink({ build, name, children, primary = false }) {
     const url = artifactUrl(build, name);
-    return url && <a className={`button ${primary ? 'primary' : ''}`} href={url} download={name}>
+    return url && <a className={`button ${primary ? 'primary' : ''}`} href={url} download={name}
+        onClick={() => pushToast(`Downloading ${name}`, 'info')}>
         <Download size={16} aria-hidden="true" />{children || name}
     </a>;
 }
@@ -90,6 +93,7 @@ export function DownloadButton({ name, data, mime = 'application/json', children
         link.href = url;
         link.download = name;
         link.click();
+        pushToast(`Exported ${name}`, 'success');
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }}>{children || name}</Button>;
 }

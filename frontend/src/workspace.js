@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { pushToast } from './Toast.jsx';
 
 export const PHASES = [
     ['Lexical', 'Tokens', 'tokens'],
@@ -84,7 +85,10 @@ export function useWorkspace() {
         setError('');
         try {
             const result = await request('compile', { source: text });
-            if (generation === compileGeneration.current) setBuild(result);
+            if (generation === compileGeneration.current) {
+                setBuild(result);
+                return result;
+            }
         } catch (failure) {
             if (generation === compileGeneration.current) setError(failure.message);
         } finally {
@@ -149,6 +153,7 @@ export function useWorkspace() {
             setSource(text);
             setFilename(file.name);
             setExample('');
+            pushToast(`Loaded ${file.name} into editor`, 'success');
         } catch (failure) {
             if (generation === activeUpload.current) setError(failure.message);
         }
