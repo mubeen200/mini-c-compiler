@@ -410,7 +410,7 @@ export function App() {
         if (page === 'mips') return artifact('Code Generation') ?
             <MipsView key={build.id} artifact={artifact('Code Generation')} build={build} />
             : unavailable('MIPS assembly', 'Code Generation');
-        if (page === 'execution') return <ExecutionView workspace={workspace} view={runtimeView} setView={setRuntimeView} onRun={run} jump={jump} />;
+        if (page === 'execution') return <ExecutionView workspace={workspace} view={runtimeView} setView={setRuntimeView} onRun={run} choose={choose} jump={jump} />;
         return <Docs />;
     }
 

@@ -1834,3 +1834,234 @@ button.line-number:hover {
         display: none;
     }
 }
+
+/* ==========================================================================
+   Step 5 — Flagship Execution Console, Stdin Bar & Runtime Forensics
+   ========================================================================== */
+
+.terminal-title-group {
+    gap: 8px;
+}
+
+.terminal-beacon {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--terminal-muted);
+    flex: none;
+}
+
+.terminal-beacon.green {
+    background: var(--terminal-ok-rule);
+    box-shadow: 0 0 8px rgb(63 185 80 / 50%);
+}
+
+.terminal-beacon.red {
+    background: var(--terminal-error-rule);
+    box-shadow: 0 0 8px rgb(248 81 73 / 50%);
+}
+
+.terminal-beacon.amber {
+    background: var(--terminal-warn-rule);
+}
+
+.terminal-beacon.blue {
+    background: var(--terminal-active-rule);
+    box-shadow: 0 0 8px rgb(88 166 255 / 55%);
+}
+
+.terminal-beacon.pulsing {
+    animation: pulseDot 1.1s ease-in-out infinite;
+}
+
+.terminal-meta-chip {
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 7%);
+    border: 1px solid var(--terminal-rule);
+    color: var(--terminal-ink);
+    font-size: 0.72rem;
+}
+
+.terminal-meta-chip.muted {
+    color: var(--terminal-muted);
+}
+
+.terminal-toolbar-actions {
+    gap: 8px;
+}
+
+.terminal-toolbar-actions .button {
+    min-height: 28px;
+    padding: 3px 9px;
+    font-size: 0.75rem;
+    background: rgb(255 255 255 / 6%);
+    border-color: var(--terminal-rule);
+    color: var(--terminal-ink);
+    box-shadow: none;
+}
+
+.terminal-toolbar-actions .button > svg {
+    color: var(--terminal-muted);
+}
+
+.terminal-toolbar-actions .button:hover:not(:disabled) {
+    background: rgb(255 255 255 / 12%);
+    border-color: var(--terminal-muted);
+}
+
+.terminal-toolbar-actions .button:hover:not(:disabled) > svg {
+    color: var(--terminal-ink);
+}
+
+.terminal-footer-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--terminal-rule);
+    font-size: 0.77rem;
+}
+
+.terminal-footer-bar.active {
+    background: rgb(88 166 255 / 8%);
+    color: var(--terminal-active-rule);
+}
+
+.terminal-footer-bar.retained {
+    background: rgb(248 81 73 / 10%);
+    color: var(--terminal-error-ink);
+}
+
+.terminal-cursor {
+    display: inline-block;
+    width: 7px;
+    height: 13px;
+    border-radius: 1px;
+    background: var(--terminal-active-rule);
+    animation: blinkCursor 0.95s steps(1) infinite;
+}
+
+/* Inline Editable Stdin Panel */
+.stdin-bar {
+    overflow: hidden;
+}
+
+.stdin-bar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--gutter);
+}
+
+.stdin-bar.open .stdin-bar-head {
+    border-bottom: 1px solid var(--border);
+}
+
+.stdin-bar-toggle {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    border: 0;
+    background: transparent;
+    padding: 4px 6px;
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+    color: var(--text);
+    transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.stdin-bar-toggle:hover {
+    background: var(--row-hover);
+}
+
+.stdin-preview {
+    padding: 2px 8px;
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--blue-ink);
+    font-size: 0.76rem;
+    max-width: 28ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stdin-bar-head .button {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+}
+
+.stdin-bar-body {
+    gap: 8px;
+}
+
+/* Runtime Error Forensics (Compiler-style Caret Excerpt) */
+.forensics-code {
+    padding-block: 10px;
+    overflow: auto;
+    background: var(--surface);
+    font: 0.82rem/1.7 var(--mono);
+}
+
+.forensics-caret-row {
+    display: grid;
+    align-items: baseline;
+    grid-template-columns: 52px max-content;
+    column-gap: 10px;
+    padding-bottom: 6px;
+    background: var(--red-well);
+}
+
+.forensics-caret-row code {
+    white-space: pre;
+    padding-right: 16px;
+}
+
+.caret-mark {
+    color: var(--red);
+    font-weight: 700;
+}
+
+.caret-note {
+    color: var(--red);
+    font-family: var(--body-font);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+/* Comparison Divergence Line Diff */
+.diff-lines {
+    padding-block: 8px;
+    overflow: auto;
+    font: 0.82rem/1.65 var(--mono);
+    background: var(--surface);
+}
+
+.diff-line {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 10px;
+    padding-right: 14px;
+}
+
+.diff-line code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.diff-line.removed {
+    background: var(--red-well);
+    color: var(--red);
+}
+
+.diff-line.added {
+    background: var(--green-well);
+    color: var(--green);
+}

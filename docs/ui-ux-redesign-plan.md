@@ -8,8 +8,8 @@ This document tracks the seven-step roadmap to elevate the Mini-C Compiler React
 - [x] **Step 2** — Unified Navigation Shell & Interactive Pipeline Rail *(completed)*
 - [x] **Step 3** — Flagship Code Editor & Resizable Workbench *(completed)*
 - [x] **Step 4** — Premium Phase Inspectors (Phases 1–6) *(completed)*
-- [ ] **Step 5** — Flagship Execution Console & Comparison View *(next)*
-- [ ] **Step 6** — Power-User Ergonomics, Command Palette & Micro-Interactions
+- [x] **Step 5** — Flagship Execution Console & Comparison View *(completed)*
+- [ ] **Step 6** — Power-User Ergonomics, Command Palette & Micro-Interactions *(next)*
 - [ ] **Step 7** — Performance, Accessibility & End-to-End Verification
 
 ---
