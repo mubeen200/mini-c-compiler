@@ -30,7 +30,7 @@
     /* Ink / Text */
     --text: #0f172a;
     --secondary: #475569;
-    --tertiary: #64748b;
+    --tertiary: #526071;
     --on-primary: #ffffff;
 
     /* Brand & Semantic Accents */
@@ -146,7 +146,7 @@
     /* Ink / Text */
     --text: #eef2f7;
     --secondary: #94a3b8;
-    --tertiary: #64748b;
+    --tertiary: #8b9bb4;
     --on-primary: #ffffff;
 
     /* Brand & Semantic Accents */
@@ -180,7 +180,7 @@
     --syn-number: #c4b5fd;
     --syn-string: #34d399;
     --syn-operator: #93c5fd;
-    --syn-comment: #64748b;
+    --syn-comment: #8595ad;
     --syn-invalid: #fb7185;
     --syn-cursor: #60a5fa;
     --syn-active-line: rgb(59 130 246 / 8%);

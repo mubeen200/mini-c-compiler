@@ -236,8 +236,8 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
     const before = intermediate.quadruples;
     const after = optimization?.after_quadruples ?? [];
     const changes = optimization?.log ?? [];
-    const rules = [...new Set(changes.map(change => change.rule))];
-    const visible = changes.filter(change => rule === 'all' || change.rule === rule);
+    const rules = useMemo(() => [...new Set(changes.map(change => change.rule))], [changes]);
+    const visible = useMemo(() => changes.filter(change => rule === 'all' || change.rule === rule), [changes, rule]);
     const rows = variant === 'optimized' ? after : before;
     const modes = [['original', 'Original', Code2], ...(optimization ? [['compare', 'Side by side', Split]] : []), ['quadruples', 'Quadruples', Table2]];
     const change = selected === null ? null : changes[selected];

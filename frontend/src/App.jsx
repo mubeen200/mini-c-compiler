@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
     AlertCircle,
     BookOpen,
@@ -23,15 +23,48 @@ import {
     Terminal,
     X,
 } from 'lucide-react';
-import { SyntaxView } from './AstView.jsx';
 import { CommandPalette, ShortcutsDialog } from './CommandPalette.jsx';
-import { ExecutionView } from './ExecutionView.jsx';
-import { MipsView, SemanticsView, TacView, TokensView } from './Inspectors.jsx';
+import { SemanticsView } from './views/SemanticsView.jsx';
+import { TokensView } from './views/TokensView.jsx';
 import { ToastViewport, pushToast } from './Toast.jsx';
 import { BuildStatus, WorkspaceView } from './WorkspaceView.jsx';
 import { useTheme } from './theme.js';
 import { ArtifactLink, Button, Diagnostic, Empty, Notice, PageHeading, Panel } from './ui.jsx';
 import { PHASES, artifactUrl, useWorkspace } from './workspace.js';
+
+const SyntaxView = lazy(() => import('./AstView.jsx').then(mod => ({ default: mod.SyntaxView })));
+const TacView = lazy(() => import('./views/TacView.jsx').then(mod => ({ default: mod.TacView })));
+const MipsView = lazy(() => import('./views/MipsView.jsx').then(mod => ({ default: mod.MipsView })));
+const ExecutionView = lazy(() => import('./ExecutionView.jsx').then(mod => ({ default: mod.ExecutionView })));
+
+class ViewErrorBoundary extends Component {
+    constructor(props) {
+        super(props);
+        this.state = { error: null };
+    }
+    static getDerivedStateFromError(error) {
+        return { error };
+    }
+    componentDidUpdate(prevProps) {
+        if (prevProps.resetKey !== this.props.resetKey && this.state.error) {
+            this.setState({ error: null });
+        }
+    }
+    render() {
+        if (this.state.error) {
+            return <Panel title="Unable to render view">
+                <div className="panel-body stack">
+                    <Notice><strong>Something went wrong while rendering this view.</strong><p>{this.state.error.message}</p></Notice>
+                    <div className="inline">
+                        <Button primary onClick={() => this.setState({ error: null })}>Retry view</Button>
+                        <Button onClick={this.props.onHome}>Return to workspace</Button>
+                    </div>
+                </div>
+            </Panel>;
+        }
+        return this.props.children;
+    }
+}
 
 const nav = [
     ['workspace', 'Workspace'],
@@ -353,6 +386,8 @@ export function App() {
     const [shortcutsOpen, setShortcutsOpen] = useState(false);
     const [target, setTarget] = useState(null);
     const [mobileMenu, setMobileMenu] = useState(false);
+    const mobileTriggerRef = useRef(null);
+    const mobileDrawerRef = useRef(null);
     const build = workspace.build;
     const phases = build?.compilation.phases ?? [];
     const diagnosticCount = phases.reduce((sum, item) => sum + item.diagnostics.length, 0);
@@ -367,6 +402,36 @@ export function App() {
         window.addEventListener('hashchange', change);
         return () => window.removeEventListener('hashchange', change);
     }, []);
+
+    useEffect(() => {
+        if (!mobileMenu) return;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const drawer = mobileDrawerRef.current;
+        const focusables = () => drawer ? [...drawer.querySelectorAll('button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])')] : [];
+        requestAnimationFrame(() => focusables()[0]?.focus());
+
+        function trapTab(event) {
+            if (event.key !== 'Tab') return;
+            const list = focusables();
+            if (!list.length) return;
+            const first = list[0];
+            const last = list.at(-1);
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+        document.addEventListener('keydown', trapTab);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            document.removeEventListener('keydown', trapTab);
+            mobileTriggerRef.current?.focus();
+        };
+    }, [mobileMenu]);
 
     function choose(id, focus = null) {
         setPage(id);
@@ -495,24 +560,32 @@ export function App() {
     }
 
     const activeNavLabel = nav.find(([id]) => id === page)?.[1] ?? PHASES.find(([, , id]) => id === page)?.[1] ?? 'Workspace';
+    const liveAnnouncement = workspace.compiling
+        ? 'Compiling Mini-C source.'
+        : build?.compilation.succeeded
+            ? `Compilation succeeded across all 6 phases in ${build.elapsed_ms} milliseconds.`
+            : build
+                ? `Build stopped with ${diagnosticCount} ${diagnosticCount === 1 ? 'diagnostic' : 'diagnostics'}.`
+                : '';
 
     return <>
         <a className="skip-link" href="#main-content" onClick={event => {
             event.preventDefault();
             document.getElementById('main-content').focus();
         }}>Skip to workspace</a>
+        <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{liveAnnouncement}</div>
         <Header workspace={workspace} page={page} choose={choose} onCompile={handleCompile}
             onSettings={() => setSettings(true)} onPalette={() => setPaletteOpen(true)}
             theme={theme} onToggleTheme={handleToggleTheme} />
         <main className="shell-inner main-content" id="main-content" tabIndex={-1}>
             <div className="mobile-nav">
-                <Button className="mobile-nav-trigger" icon={Menu} onClick={() => setMobileMenu(true)} aria-expanded={mobileMenu}>
+                <Button ref={mobileTriggerRef} className="mobile-nav-trigger" icon={Menu} onClick={() => setMobileMenu(true)} aria-expanded={mobileMenu}>
                     <span>Workspace navigation</span>
                     <small className="mobile-nav-current" aria-hidden="true">{activeNavLabel}</small>
                 </Button>
             </div>
             {mobileMenu && <div className="mobile-drawer-backdrop" onClick={() => setMobileMenu(false)}>
-                <aside className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation"
+                <aside ref={mobileDrawerRef} className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation"
                     onClick={event => event.stopPropagation()}>
                     <div className="mobile-drawer-head">
                         <strong>Mini-C Compiler</strong>
@@ -564,7 +637,13 @@ export function App() {
                 </aside>
             </div>}
             {workspace.error && <Notice action={<Button icon={X} aria-label="Dismiss error" onClick={() => workspace.setError('')} />}>{workspace.error}</Notice>}
-            {workspace.loading ? <Panel><Empty pending>Connecting to the compiler…</Empty></Panel> : content()}
+            {workspace.loading ? <Panel><Empty pending>Connecting to the compiler…</Empty></Panel> : (
+                <ViewErrorBoundary resetKey={`${page}:${build?.id ?? ''}`} onHome={() => choose('workspace')}>
+                    <Suspense fallback={<Panel><Empty pending>Loading view…</Empty></Panel>}>
+                        {content()}
+                    </Suspense>
+                </ViewErrorBoundary>
+            )}
         </main>
         <footer className="footer"><div className="shell-inner">
             <span className="footer-credit">Compiler Construction Lab <span>Mubeen & Ashar</span></span>

@@ -167,3 +167,65 @@ test('keeps the source and input usable at mobile width', async ({ page }, testI
     expect(overflow).toBe(false);
     await page.screenshot({ path: testInfo.outputPath('mobile-workspace.png'), fullPage: true });
 });
+
+test('switches between Light and Dark themes and persists across reload', async ({ page }, testInfo) => {
+    await open(page);
+    const initial = await page.evaluate(() => document.documentElement.dataset.theme);
+    const toggle = page.getByRole('button', { name: initial === 'dark' ? 'Switch to light theme' : 'Switch to dark theme' });
+    await toggle.click();
+    const expected = initial === 'dark' ? 'light' : 'dark';
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).toBe(expected);
+    if (expected === 'dark') {
+        await page.screenshot({ path: testInfo.outputPath('desktop-dark-workspace.png'), fullPage: true });
+    }
+    await page.reload();
+    await expect(page.getByText('Compilation complete', { exact: true })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).toBe(expected);
+});
+
+test('navigates via Command Palette, tracks MIPS registers, and opens keyboard shortcuts', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('Control+k');
+    const search = page.getByRole('searchbox', { name: 'Search commands' });
+    await expect(search).toBeVisible();
+    await search.fill('mips');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Target assembly' })).toBeVisible();
+
+    const spReg = page.locator('.mips-reg', { hasText: '$sp' }).first();
+    await spReg.click();
+    await expect(page.locator('.register-tracker-chip')).toContainText('$sp');
+    await page.getByRole('button', { name: 'Clear register highlight' }).click();
+    await expect(page.locator('.register-tracker-chip')).toHaveCount(0);
+
+    await page.getByRole('button', { name: /Shortcuts/ }).click();
+    await expect(page.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close shortcuts' }).click();
+    await expect(page.getByRole('heading', { name: 'Keyboard shortcuts' })).toHaveCount(0);
+});
+
+test('runs in-place via Output drawer and edits stdin inside Execution view', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Run here' }).click();
+    await expect(page.locator('.drawer-stdout')).toHaveText('120');
+    await expect(page.getByRole('heading', { name: 'Mini-C workspace' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Full console' }).click();
+    await expect(page.getByRole('heading', { name: 'Execution', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: /Standard input \(stdin\)/ }).click();
+    await page.getByLabel('Execution stdin lines').fill('3\n');
+    await page.getByRole('button', { name: 'Run with input' }).click();
+    await expect(page.getByLabel('Program output')).toHaveText('6');
+});
+
+test('opens the slide-over mobile drawer with zero horizontal overflow at 360px', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await open(page);
+    await page.getByRole('button', { name: 'Workspace navigation' }).click();
+    const drawer = page.getByRole('dialog', { name: 'Mobile navigation' });
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole('button', { name: '6. MIPS' }).click();
+    await expect(page.getByRole('heading', { name: 'Target assembly' })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+});

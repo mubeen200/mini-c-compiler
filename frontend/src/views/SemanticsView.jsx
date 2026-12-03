@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronRight, Code2, GitBranch, Table2 } from 'lucide-react';
-import { AstOutline, astTree } from '../AstView.jsx';
+import { AstOutline, astTree } from './astOutline.jsx';
 import { ArtifactLink, Button, Disclosure, Empty, PageHeading, Panel, Pill, Search, Segments, Stat, Table } from '../ui.jsx';
 
 function TypeSignature({ symbol }) {
@@ -100,9 +100,10 @@ export function SemanticsView({ artifact, build, jump }) {
     const { roots, byId } = useMemo(() => buildScopeTree(build.scopes), [build.scopes]);
     const activeChain = useMemo(() => scope === 'all' ? [] : scopeChain(scope, byId), [scope, byId]);
 
-    const filtered = artifact.symbols.filter(symbol => (scope === 'all' || symbol.scope_id === scope) &&
-        `${symbol.identifier_name} ${symbol.data_type} ${symbol.category}`.toLowerCase().includes(query.trim().toLowerCase()));
-    const functionCount = artifact.symbols.filter(symbol => symbol.category === 'Func').length;
+    const filtered = useMemo(() => artifact.symbols.filter(symbol => (scope === 'all' || symbol.scope_id === scope) &&
+        `${symbol.identifier_name} ${symbol.data_type} ${symbol.category}`.toLowerCase().includes(query.trim().toLowerCase())),
+        [artifact.symbols, scope, query]);
+    const functionCount = useMemo(() => artifact.symbols.filter(symbol => symbol.category === 'Func').length, [artifact.symbols]);
     const tree = useMemo(() => astTree(artifact.ast), [artifact.ast]);
 
     return <div className="stack">

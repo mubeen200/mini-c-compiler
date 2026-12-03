@@ -22,7 +22,9 @@ import {
     Upload,
     WrapText,
 } from 'lucide-react';
-import { ArtifactCode, SymbolTable, TokenChips } from './Inspectors.jsx';
+import { ArtifactCode } from './views/shared.jsx';
+import { SymbolTable } from './views/SemanticsView.jsx';
+import { TokenChips } from './views/TokensView.jsx';
 import { ArtifactLink, Button, CopyButton, Diagnostic, Empty, Panel, Pill, Segments } from './ui.jsx';
 import { PHASES } from './workspace.js';
 
