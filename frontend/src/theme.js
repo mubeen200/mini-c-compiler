@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 
 export const THEME_STORAGE_KEY = 'mini-c-theme';
 const THEME_COLORS = {
-    light: '#f3f5f8',
-    dark: '#0b0f17',
+    light: '#f6f2e8',
+    dark: '#121110',
 };
 
 function readStoredTheme() {

@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "frontend/src/styles/tokens.css"
+        ],
+        "createdAt": "2026-12-05T09:30:25.866Z",
+        "reason": "User chose the Textbook Plate direction (ivory paper ground) on the decision page, 2026-12-05"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "src/mini_c/dashboard_static/index.html"
+        ],
+        "createdAt": "2026-12-05T09:31:40.149Z",
+        "reason": "User chose the Textbook Plate direction (ivory paper ground) on the decision page, 2026-12-05; this file is the built bundle of frontend/"
+      }
+    ]
+  }
+}

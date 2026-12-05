@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Button } from './ui.jsx';
 import { PHASES, artifactUrl } from './workspace.js';
+import { MOD_KEY } from './platform.js';
 
 function fuzzyScore(text, query) {
     if (!query) return 1;
@@ -76,7 +77,7 @@ export function CommandPalette({ open, onClose, workspace, theme, onToggleTheme,
                 group: 'Actions',
                 label: 'Compile Mini-C source',
                 keywords: 'build check lex parse',
-                shortcut: '⌘B',
+                shortcut: `${MOD_KEY} B`,
                 icon: Hammer,
                 disabled: workspace.loading || workspace.compiling || running,
                 run: () => workspace.compile(),
@@ -86,7 +87,7 @@ export function CommandPalette({ open, onClose, workspace, theme, onToggleTheme,
                 group: 'Actions',
                 label: `Run program (${workspace.mode} TAC)`,
                 keywords: 'execute vm start console',
-                shortcut: '⌘↵',
+                shortcut: `${MOD_KEY} ↵`,
                 icon: Play,
                 disabled: !compiled || running,
                 run: () => onRun(workspace.mode),
@@ -96,7 +97,7 @@ export function CommandPalette({ open, onClose, workspace, theme, onToggleTheme,
                 group: 'Actions',
                 label: 'Compare original vs. optimized TAC',
                 keywords: 'diff equivalence verify',
-                shortcut: '⌘⇧↵',
+                shortcut: `${MOD_KEY} ⇧ ↵`,
                 icon: GitCompare,
                 disabled: !compiled || running,
                 run: () => onRun('compare'),
@@ -138,7 +139,7 @@ export function CommandPalette({ open, onClose, workspace, theme, onToggleTheme,
             {
                 id: 'act-theme',
                 group: 'Actions',
-                label: theme === 'dark' ? 'Switch to Light Studio theme' : 'Switch to Dark IDE theme',
+                label: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
                 keywords: 'appearance color mode dark light',
                 icon: theme === 'dark' ? Sun : Moon,
                 run: () => onToggleTheme(),
@@ -161,10 +162,9 @@ export function CommandPalette({ open, onClose, workspace, theme, onToggleTheme,
                 icon: Keyboard,
                 run: () => onShortcuts(),
             },
-            { id: 'nav-workspace', group: 'Views', label: 'Workspace', keywords: 'editor home source', icon: FileCode2, run: () => choose('workspace') },
-            { id: 'nav-workbench', group: 'Views', label: 'Compiler workbench', keywords: 'split inspector', icon: Braces, run: () => choose('workbench') },
-            { id: 'nav-execution', group: 'Views', label: 'Execution console', keywords: 'terminal output run compare', icon: Terminal, run: () => choose('execution') },
-            { id: 'nav-diagnostics', group: 'Views', label: 'Build diagnostics', keywords: 'errors warnings status', icon: Layers, run: () => choose('diagnostics') },
+            { id: 'nav-workspace', group: 'Views', label: 'Editor', keywords: 'workspace workbench home source inspector', icon: FileCode2, run: () => choose('workspace') },
+            { id: 'nav-execution', group: 'Views', label: 'Console', keywords: 'execution terminal output run compare', icon: Terminal, run: () => choose('execution') },
+            { id: 'nav-diagnostics', group: 'Views', label: 'Problems', keywords: 'errors warnings status diagnostics build', icon: Layers, run: () => choose('diagnostics') },
             { id: 'nav-docs', group: 'Views', label: 'Mini-C language guide', keywords: 'documentation help reference', icon: BookOpen, run: () => choose('docs') },
             ...PHASES.map(([phaseName, label, id], index) => {
                 const record = phases.find(p => p.phase === phaseName);
@@ -200,9 +200,13 @@ export function CommandPalette({ open, onClose, workspace, theme, onToggleTheme,
         const trimmed = query.trim();
         if (!trimmed) return commands;
         return commands
-            .map(item => ({ item, score: fuzzyScore(`${item.label} ${item.group} ${item.keywords ?? ''}`, trimmed) }))
+            .map((item, order) => {
+                const labelScore = fuzzyScore(item.label.replace(/^\d+\.\s*/, ''), trimmed);
+                const restScore = fuzzyScore(`${item.label} ${item.group} ${item.keywords ?? ''}`, trimmed);
+                return { item, order, score: Math.max(labelScore * 2, restScore) };
+            })
             .filter(entry => entry.score > 0)
-            .sort((a, b) => b.score - a.score)
+            .sort((a, b) => b.score - a.score || a.item.label.length - b.item.label.length || a.order - b.order)
             .map(entry => entry.item);
     }, [commands, query]);
 
@@ -261,8 +265,15 @@ export function CommandPalette({ open, onClose, workspace, theme, onToggleTheme,
                 <Search size={16} className="palette-search-icon" aria-hidden="true" />
                 <input
                     ref={inputRef}
-                    type="search"
+                    type="text"
+                    role="searchbox"
                     value={query}
+                    onKeyDown={event => {
+                        if (event.key === 'Escape') {
+                            event.preventDefault();
+                            onClose();
+                        }
+                    }}
                     onChange={event => setQuery(event.target.value)}
                     placeholder="Type a command, phase, or example…"
                     aria-label="Search commands"
@@ -310,19 +321,21 @@ export function CommandPalette({ open, onClose, workspace, theme, onToggleTheme,
 }
 
 const SHORTCUT_GROUPS = [
-    ['Core Workflow', [
-        ['⌘ / Ctrl + K', 'Open Command Palette'],
-        ['⌘ / Ctrl + B', 'Compile Mini-C source'],
-        ['⌘ / Ctrl + ↵', 'Run compiled program'],
-        ['⌘ / Ctrl + ⇧ + ↵', 'Compare Original vs. Optimized TAC'],
+    ['Workflow', [
+        [`${MOD_KEY} K`, 'Open the command palette'],
+        [`${MOD_KEY} B`, 'Compile the source'],
+        [`${MOD_KEY} ↵`, 'Run the program'],
+        [`${MOD_KEY} ⇧ ↵`, 'Compare original and optimized TAC'],
+        [`${MOD_KEY} \\`, 'Collapse or expand the sidebar'],
         ['?', 'Show keyboard shortcuts'],
-        ['Esc', 'Close dialog or popover'],
+        ['Esc', 'Close a dialog or popover'],
     ]],
-    ['Phases & Inspectors', [
-        ['1 – 6', 'Jump to Phase 1 (Tokens) through Phase 6 (MIPS)'],
-        ['← / →', 'Step between tokens in Visual Token view'],
-        ['Ctrl + Scroll', 'Zoom AST graph toward cursor'],
-        ['Double-click', 'Center AST node or reset split-pane width'],
+    ['Phases and inspectors', [
+        ['1 – 6', 'Open phase 1 (Tokens) to 6 (MIPS)'],
+        ['← →', 'Step between tokens in the visual token view'],
+        [`${MOD_KEY} scroll`, 'Zoom the AST graph'],
+        ['Double-click node', 'Center an AST node'],
+        ['Double-click divider', 'Reset the split width'],
     ]],
 ];
 
@@ -348,7 +361,7 @@ export function ShortcutsDialog({ open, onClose }) {
         <div className="stack">
             <div className="spread">
                 <h2><Keyboard size={18} aria-hidden="true" />Keyboard shortcuts</h2>
-                <Button icon={X} aria-label="Close shortcuts" onClick={onClose} />
+                <Button icon={X} className="ghost icon-only" aria-label="Close shortcuts" onClick={onClose} />
             </div>
             <div className="shortcuts-grid">
                 {SHORTCUT_GROUPS.map(([group, rows]) => (

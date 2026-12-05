@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Code2, GitBranch, Layers, Link2, Maximize, Minus, Plus, Split, Table2, Trash2 } from 'lucide-react';
-import { ArtifactLink, Button, Empty, PageHeading, Panel, Pill, Segments, Stat, Table } from '../ui.jsx';
+import { ArtifactLink, Button, Empty, PageHeading, Panel, Segments, Table } from '../ui.jsx';
 import { ArtifactCode, instructionIndex, valueText } from './shared.jsx';
 
 const operand = value => value ? `${valueText(value.value)}${value.data_type ? ` : ${value.data_type}` : ''}` : '—';
@@ -122,7 +122,7 @@ function ControlFlow({ rows, optimization, names }) {
     let leftLane = 0;
 
     return <Panel title="Control-flow graph" icon={GitBranch} actions={<div className="inline">
-        <Pill tone="blue">{optimization ? 'Optimized TAC' : 'Original TAC'}</Pill>
+        <span className="metadata">{optimization ? 'optimized TAC' : 'original TAC'}</span>
         <select aria-label="Control-flow section" value={section} onChange={event => { setSection(event.target.value); setSelected(0); }}>
             {sections.map(id => <option key={id} value={id}>{names.get(id) ?? id}</option>)}
         </select>
@@ -204,7 +204,7 @@ function ControlFlow({ rows, optimization, names }) {
             <div className="panel-body stack">
                 <div className="spread">
                     <h3>Basic block {selected + 1}</h3>
-                    {block && <Pill tone="blue">{block.length} {block.length === 1 ? 'instruction' : 'instructions'}</Pill>}
+                    {block && <span className="metadata">{block.length} instr</span>}
                 </div>
                 {block && <div className="flow-instructions">
                     {block.map(row => <div key={row.index} className="flow-instruction-row">
@@ -226,7 +226,6 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
     const [variant, setVariant] = useState(optimization ? 'optimized' : 'original');
     const [selected, setSelected] = useState(null);
     const [rule, setRule] = useState('all');
-    const [graph, setGraph] = useState(false);
     const [syncScroll, setSyncScroll] = useState(true);
 
     const origPanelRef = useRef(null);
@@ -239,11 +238,12 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
     const rules = useMemo(() => [...new Set(changes.map(change => change.rule))], [changes]);
     const visible = useMemo(() => changes.filter(change => rule === 'all' || change.rule === rule), [changes, rule]);
     const rows = variant === 'optimized' ? after : before;
-    const modes = [['original', 'Original', Code2], ...(optimization ? [['compare', 'Side by side', Split]] : []), ['quadruples', 'Quadruples', Table2]];
+    const modes = [['original', 'Original', Code2], ...(optimization ? [['compare', 'Side by side', Split]] : []), ['quadruples', 'Quadruples', Table2], ['cfg', 'CFG graph', GitBranch]];
+    const graph = mode === 'cfg';
     const change = selected === null ? null : changes[selected];
     const names = useMemo(() => new Map(intermediate.program.symbols.map(symbol => [symbol.symbol_id, symbol.name])), [intermediate]);
     const originalMarks = useMemo(() => new Map(changes.map(item => [item.original_index, item.after ? 'rewritten' : 'removed'])), [changes]);
-    const optimizedGraph = optimization && (mode === 'compare' || mode === 'quadruples' && variant === 'optimized');
+    const optimizedGraph = optimization && variant === 'optimized';
 
     const delta = optimization ? after.length - before.length : 0;
     const pct = before.length ? ((delta / before.length) * 100).toFixed(1) : '0.0';
@@ -276,30 +276,29 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
         };
     }, [mode, syncScroll, build.id]);
 
+    const passes = <Passes build={build} optimization={optimization} changes={changes} rules={rules} rule={rule} setRule={setRule}
+        visible={visible} selected={selected} setSelected={setSelected} change={change} names={names} jump={jump} />;
+
     return <div className="stack">
-        <PageHeading title="Three-address code" description="Typed intermediate instructions, optimization pass provenance, and basic-block control flow.">
+        <PageHeading number={initial === 'compare' ? '5' : '4'} title={initial === 'compare' ? 'Optimization' : 'Three-address code'}
+            description={optimization
+                ? changes.length
+                    ? `${before.length} → ${after.length} instructions${delta < 0 ? ` (${pct}%)` : ''} · ${changes.length} ${changes.length === 1 ? 'rewrite' : 'rewrites'} by ${rules.length} ${rules.length === 1 ? 'rule' : 'rules'}`
+                    : `${before.length} instructions · no rewrite applied to this program`
+                : `${before.length} instructions`}>
             <Segments options={modes} value={mode} onChange={setMode} label="TAC view" />
             {mode === 'compare' && (
-                <Button icon={Link2} aria-pressed={syncScroll} onClick={() => setSyncScroll(v => !v)}>
+                <Button icon={Link2} className="toggle-button" aria-pressed={syncScroll} onClick={() => setSyncScroll(v => !v)}>
                     Sync scroll
                 </Button>
             )}
             <ArtifactLink build={build} name={mode === 'compare' ? 'optimized_tac.txt' : 'tac.txt'}>Download TAC</ArtifactLink>
-            <Button icon={GitBranch} aria-expanded={graph} onClick={() => setGraph(!graph)}>CFG graph</Button>
         </PageHeading>
-        {optimization && <div className="stats-row">
-            <Stat label="Original instructions">{before.length}</Stat>
-            <Stat label="Optimized instructions" tone="blue"
-                detail={delta < 0 ? `${delta} instructions (${pct}%)` : 'No net instruction reduction'}>
-                {after.length}
-            </Stat>
-            <Stat label="Recorded transformations" detail={`${rules.length} active ${rules.length === 1 ? 'rule' : 'rules'}`}>
-                {changes.length}
-            </Stat>
-        </div>}
+        {initial === 'compare' && passes}
         {graph && <ControlFlow key={optimizedGraph ? 'optimized' : 'original'} rows={optimizedGraph ? after : before}
             optimization={optimizedGraph} names={names} />}
-        {mode === 'quadruples' ? <Panel title="Quadruples" icon={Table2} actions={optimization &&
+        {graph && optimization && <Segments options={[['original', 'Original'], ['optimized', 'Optimized']]} value={variant} onChange={setVariant} label="Graph version" />}
+        {graph ? null : mode === 'quadruples' ? <Panel title="Quadruples" icon={Table2} actions={optimization &&
             <Segments options={[['original', 'Original'], ['optimized', 'Optimized']]} value={variant} onChange={setVariant} label="Quadruple version" />}>
             <Table label="TAC quadruples" headings={['#', 'Section', 'Operator', 'Argument 1', 'Argument 2', 'Result']}>
                 {rows.map(row => <tr key={row.index} className={change?.original_index === row.index && variant === 'original' ? 'selected' : ''}>
@@ -318,18 +317,24 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
                         <span className="diff-dot rewritten" /> rewritten
                         <span className="diff-dot removed" /> removed
                     </span>}
-                    <Pill>{before.length} instructions</Pill>
+                    <span className="metadata">{before.length} instr</span>
                 </div>}>
-                    <ArtifactCode build={build} name="tac.txt" maxHeight="510px" focusInstruction={change?.original_index}
+                    <ArtifactCode build={build} name="tac.txt" lineNumbers={false} maxHeight="510px" focusInstruction={change?.original_index}
                         lineClass={mode === 'compare' ? line => originalMarks.get(instructionIndex(line)) : undefined} />
                 </Panel>
             </div>
             {mode === 'compare' && <div ref={optPanelRef}>
-                <Panel title="Optimized TAC" icon={Code2} actions={<Pill tone="blue">{after.length} instructions</Pill>}>
-                    <ArtifactCode build={build} name="optimized_tac.txt" maxHeight="510px" />
+                <Panel title="Optimized TAC" icon={Code2} actions={<span className="metadata">{after.length} instr</span>}>
+                    <ArtifactCode build={build} name="optimized_tac.txt" lineNumbers={false} maxHeight="510px" />
                 </Panel>
             </div>}
         </div>}
+        {initial !== 'compare' && passes}
+    </div>;
+}
+
+function Passes({ build, optimization, changes, rules, rule, setRule, visible, selected, setSelected, change, names, jump }) {
+    return <>
         {optimization && <Panel title="Optimization passes & transformations" icon={Layers} actions={<div className="inline">
             <select aria-label="Filter optimization rule" value={rule} onChange={event => setRule(event.target.value)}>
                 <option value="all">All rules ({changes.length})</option>
@@ -341,9 +346,13 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
                 const index = changes.indexOf(item);
                 return <button type="button" className={index === selected ? 'selected' : ''} key={index}
                     onClick={() => setSelected(index === selected ? null : index)}>
-                    <Pill tone={item.after ? 'blue' : 'red'}>{item.rule.replaceAll('_', ' ')}</Pill>
-                    <code>TAC #{item.original_index} (pass {item.pass_number})</code>
-                    <span>{item.explanation}</span>
+                    <span className={`change-rule ${item.after ? '' : 'removed'}`}>{item.rule.replaceAll('_', ' ')}</span>
+                    <code className="change-inline">
+                        <FormattedTacLine instr={item.before} names={names} />
+                        <span className="change-arrow" aria-hidden="true">→</span>
+                        {item.after ? <FormattedTacLine instr={item.after} names={names} /> : <span className="change-removed">removed</span>}
+                    </code>
+                    <span className="change-where">#{item.original_index} · pass {item.pass_number}</span>
                 </button>;
             })}</div> : <Empty>This compilation recorded no matching transformations.</Empty>}
             {change && <div className="panel-body change-detail stack">
@@ -363,9 +372,7 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
                     <div className={`tac-diff-card ${change.after ? 'after' : 'removed'}`}>
                         <div className="tac-diff-head">
                             <h3>After</h3>
-                            <Pill tone={change.after ? 'green' : 'red'}>
-                                {change.after ? `Pass ${change.pass_number}` : 'Removed'}
-                            </Pill>
+                            <span className="metadata">{change.after ? `pass ${change.pass_number}` : 'removed'}</span>
                         </div>
                         <div className="tac-diff-code">
                             {change.after
@@ -375,7 +382,7 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
                     </div>
                 </div>
                 <div className="spread">
-                    {change.before.span ? <Button icon={Code2} onClick={() => jump(change.before.span.start.line)}>Go to source (Ln {change.before.span.start.line})</Button> : <span />}
+                    {change.before.span ? <Button icon={Code2} onClick={() => jump(change.before.span.start.line)}>Go to source · line {change.before.span.start.line}</Button> : <span />}
                     <details className="raw-json-disclosure">
                         <summary>Inspect raw IR JSON</summary>
                         <div className="split equal raw-json-grid">
@@ -386,5 +393,5 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
                 </div>
             </div>}
         </Panel>}
-    </div>;
+    </>;
 }

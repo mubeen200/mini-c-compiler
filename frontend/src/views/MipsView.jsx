@@ -71,11 +71,19 @@ export function MipsView({ artifact, build }) {
             const name = labelMatch[1];
             // Skip numeric-like local branch labels such as L0, L1, or fn_L0 unless no functions exist
             if (/^L\d+$/.test(name) || /_L\d+$/.test(name)) return;
-            const kind = name === 'main' ? 'entry' : name.startsWith('__') ? 'runtime' : 'function';
+            const kind = name === 'main' ? 'entry' : name.startsWith('__mc_fn_') || !name.startsWith('__') ? 'function' : 'runtime';
             items.push({ label: name, line: lineNum, kind });
         });
         return items;
     }, [lines]);
+
+    const runtimeLandmarks = landmarks.filter(item => item.kind === 'runtime');
+    const entryLine = landmarks.find(item => item.kind === 'entry')?.line;
+
+    useEffect(() => {
+        const row = entryLine && blockRef.current?.querySelector(`[data-line="${entryLine}"]`);
+        if (row) blockRef.current.scrollTop = Math.max(0, row.offsetTop - 8);
+    }, [entryLine]);
 
     const registerCounts = useMemo(() => {
         if (!activeRegister) return { total: 0, lines: new Set() };
@@ -136,16 +144,16 @@ export function MipsView({ artifact, build }) {
     }
 
     return <div className="stack">
-        <PageHeading title="MIPS assembly" description="Generated MIPS32 target assembly with section navigation and interactive register highlighting.">
+        <PageHeading number="6" title="MIPS assembly" description={`${lines.length} lines of MIPS32 · runs in MARS 4.5 and SPIM`}>
             <Search label="Find in assembly" value={query} onChange={setQuery} />
             <CopyButton text={artifact.assembly} label="Copy assembly" />
-            <ArtifactLink primary build={build} name="program.asm">Download program.asm</ArtifactLink>
+            <ArtifactLink build={build} name="program.asm">Download program.asm</ArtifactLink>
         </PageHeading>
 
         {(landmarks.length > 0 || activeRegister || searchMatches.length > 0) && (
             <div className="detail-strip mips-toolbar">
                 <div className="inline mips-landmarks" role="group" aria-label="Assembly sections and functions">
-                    {landmarks.slice(0, 14).map(item => (
+                    {landmarks.filter(item => item.kind !== 'runtime').map(item => (
                         <button
                             type="button"
                             key={`${item.label}-${item.line}`}
@@ -156,6 +164,16 @@ export function MipsView({ artifact, build }) {
                             <code>{item.label}</code>
                         </button>
                     ))}
+                    {runtimeLandmarks.length > 0 && <details className="runtime-landmarks">
+                        <summary>Runtime support ({runtimeLandmarks.length})</summary>
+                        <div className="runtime-landmarks-list">
+                            {runtimeLandmarks.map(item => <button type="button" key={`${item.label}-${item.line}`}
+                                className={`landmark-chip runtime ${focusLine === item.line ? 'active' : ''}`}
+                                onClick={() => setFocusLine(item.line)} title={`Jump to ${item.label} (line ${item.line})`}>
+                                <code>{item.label}</code>
+                            </button>)}
+                        </div>
+                    </details>}
                 </div>
                 <div className="inline">
                     {searchMatches.length > 0 && (
@@ -179,7 +197,7 @@ export function MipsView({ artifact, build }) {
         )}
 
         <Panel title="Target assembly" icon={Cpu}
-            actions={<small className="graph-hint">{lines.length} lines · Click any register to track its references</small>}>
+            actions={<small className="graph-hint">Click a register to track it</small>}>
             <div className="code-block mips-code-block" ref={blockRef} style={{ maxHeight: '690px' }} tabIndex={0} aria-label="MIPS assembly listing">
                 {lines.map((line, idx) => {
                     const lineNum = idx + 1;
@@ -189,7 +207,7 @@ export function MipsView({ artifact, build }) {
                     return <div
                         key={lineNum}
                         data-line={lineNum}
-                        className={`code-line ${isFocused ? 'selected' : ''} ${isSearchHit && !isFocused ? 'mips-search-hit' : ''} ${hasTrackedReg && !isFocused ? 'mips-reg-hit' : ''}`}
+                        className={`code-line ${/^\s*[A-Za-z_.$][\w.$]*:/.test(line) ? 'is-label' : line.trim() && !line.trim().startsWith('#') ? 'is-instr' : ''} ${isFocused ? 'selected' : ''} ${isSearchHit && !isFocused ? 'mips-search-hit' : ''} ${hasTrackedReg && !isFocused ? 'mips-reg-hit' : ''}`}
                     >
                         <button type="button" className="line-number" onClick={() => setFocusLine(lineNum)} aria-label={`Select line ${lineNum}`}>
                             {lineNum}

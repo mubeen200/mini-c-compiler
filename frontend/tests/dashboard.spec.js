@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 const phase = (page, name) => page.getByRole('navigation', { name: 'Compilation phases' }).getByRole('button', { name });
 const actions = page => page.locator('.workspace-actions');
 const editor = page => page.locator('.cm-content[contenteditable="true"]');
+const sidebarView = (page, name) => page.getByRole('navigation', { name: 'Views' }).getByRole('button', { name });
 
 async function open(page) {
     await page.goto('/');
@@ -15,7 +16,7 @@ async function compile(page, text) {
     await page.getByRole('button', { name: 'Compile', exact: true }).click();
 }
 
-test('loads a React workspace with six live compiler artifacts', async ({ page }, testInfo) => {
+test('loads the IDE workspace with six live compiler artifacts', async ({ page }, testInfo) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await open(page);
@@ -23,8 +24,10 @@ test('loads a React workspace with six live compiler artifacts', async ({ page }
     await expect(editor(page)).toContainText('factorial');
     await expect(page.locator('.pipeline-stages .stage.passed')).toHaveCount(6);
     await page.screenshot({ path: testInfo.outputPath('desktop-workspace.png'), fullPage: true });
-    await page.getByRole('button', { name: 'Workbench', exact: true }).click();
     await expect(page.getByText('Lexical token stream')).toBeVisible();
+    await page.getByRole('tab', { name: 'Symbols' }).click();
+    await expect(page.getByRole('table', { name: 'Symbol bindings' })).toContainText('factorial');
+    await sidebarView(page, 'Problems').click();
     await expect(page.getByRole('heading', { name: 'Build diagnostics' })).toBeVisible();
     expect(errors).toEqual([]);
 });
@@ -46,8 +49,10 @@ test('explores the AST graph, outline, and semantic scope bindings', async ({ pa
     await open(page);
     await phase(page, '2. Syntax (AST)').click();
     await expect(page.getByRole('heading', { name: 'Node inspector' })).toBeVisible();
+    const readout = page.locator('.zoom-readout');
+    const before = Number.parseInt(await readout.innerText(), 10);
     await page.getByRole('button', { name: 'Zoom in' }).click();
-    await expect(page.getByText('115%')).toBeVisible();
+    await expect(readout).toHaveText(`${Math.min(200, before + 15)}%`);
     const [graph] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export SVG' }).click()]);
     expect(await readFile(await graph.path(), 'utf8')).toContain('<svg');
     await page.getByRole('button', { name: 'Code', exact: true }).click();
@@ -92,6 +97,8 @@ test('compares and reruns both TAC versions using the current input', async ({ p
     await page.getByLabel('Standard input stream').fill('4\n');
     await actions(page).getByRole('button', { name: 'Run', exact: true }).click();
     await expect(page.getByLabel('Program output')).toHaveText('24');
+    await sidebarView(page, 'Console').click();
+    await expect(page.getByLabel('Program output')).toHaveText('24');
     await page.getByRole('button', { name: 'Original', exact: true }).click();
     await expect(page.getByLabel('Program output')).toHaveText('No output');
     await page.getByRole('button', { name: 'Run program' }).click();
@@ -117,6 +124,9 @@ test('reports a runtime diagnostic with prior output and a source jump', async (
     await expect(page.getByText('Compilation complete', { exact: true })).toBeVisible();
     await actions(page).getByRole('button', { name: 'Run', exact: true }).click();
     await expect(page.getByLabel('Program output')).toHaveText('7');
+    await expect(page.locator('.stdout-diagnostic')).toContainText('Division by zero');
+    await page.locator('.stdout-diagnostic').getByRole('button', { name: 'Details' }).click();
+    await expect(page.getByLabel('Program output')).toHaveText('7');
     await expect(page.getByRole('heading', { name: 'Source context' })).toBeVisible();
     await expect(page.getByText('Division by zero', { exact: true }).first()).toBeVisible();
     await page.getByRole('button', { name: 'Go to source' }).click();
@@ -131,12 +141,14 @@ test('loads source from a file and downloads a compilation ZIP', async ({ page }
     await expect(page.getByText('sample.c', { exact: true }).last()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Download all', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'Compile', exact: true }).click();
+    await expect(page.getByText('Compilation complete', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: /Artifacts/ }).click();
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download all', exact: true }).click()]);
     expect(download.suggestedFilename()).toBe('artifacts.zip');
     const bytes = await readFile(await download.path());
     expect(bytes.subarray(0, 4).toString('hex')).toBe('504b0304');
     expect(bytes.includes(Buffer.from('program.asm'))).toBe(true);
-    await page.getByText('Artifacts', { exact: true }).click();
+    await page.getByRole('button', { name: /Artifacts/ }).click();
     const [source] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'program.c', exact: true }).click()]);
     expect(await readFile(await source.path(), 'utf8')).toBe('int main() {\r\n    print(42);\r\n}\r\n');
 });
@@ -204,15 +216,15 @@ test('navigates via Command Palette, tracks MIPS registers, and opens keyboard s
     await expect(page.getByRole('heading', { name: 'Keyboard shortcuts' })).toHaveCount(0);
 });
 
-test('runs in-place via Output drawer and edits stdin inside Execution view', async ({ page }) => {
+test('runs in place in the editor run panel and edits stdin inside Execution view', async ({ page }) => {
     await open(page);
-    await page.getByRole('button', { name: 'Run here' }).click();
+    await page.keyboard.press('Control+Enter');
     await expect(page.locator('.drawer-stdout')).toHaveText('120');
-    await expect(page.getByRole('heading', { name: 'Mini-C workspace' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Source editor' })).toBeVisible();
+    await expect(page.locator('.run-state')).toContainText('Completed');
 
-    await page.getByRole('button', { name: 'Full console' }).click();
+    await page.getByRole('button', { name: 'Open in console' }).click();
     await expect(page.getByRole('heading', { name: 'Execution', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: /Standard input \(stdin\)/ }).click();
     await page.getByLabel('Execution stdin lines').fill('3\n');
     await page.getByRole('button', { name: 'Run with input' }).click();
     await expect(page.getByLabel('Program output')).toHaveText('6');

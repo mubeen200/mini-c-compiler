@@ -2,25 +2,30 @@ import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState } from 
 import {
     AlertCircle,
     BookOpen,
-    Braces,
     Check,
     ChevronDown,
-    ChevronRight,
+    Code2,
     Download,
     FileCode2,
     FileJson,
     FileSpreadsheet,
     FileText,
     FolderArchive,
+    GitCompare,
     Hammer,
     Keyboard,
     Loader2,
     Menu,
     Moon,
+    PanelLeftClose,
+    PanelLeftOpen,
+    Play,
     Search,
     Settings2,
+    Square,
     Sun,
     Terminal,
+    TriangleAlert,
     X,
 } from 'lucide-react';
 import { CommandPalette, ShortcutsDialog } from './CommandPalette.jsx';
@@ -29,13 +34,52 @@ import { TokensView } from './views/TokensView.jsx';
 import { ToastViewport, pushToast } from './Toast.jsx';
 import { BuildStatus, WorkspaceView } from './WorkspaceView.jsx';
 import { useTheme } from './theme.js';
-import { ArtifactLink, Button, Diagnostic, Empty, Notice, PageHeading, Panel } from './ui.jsx';
+import { Button, Diagnostic, Empty, Notice, PageHeading, Panel } from './ui.jsx';
 import { PHASES, artifactUrl, useWorkspace } from './workspace.js';
+import { MOD_KEY } from './platform.js';
 
 const SyntaxView = lazy(() => import('./AstView.jsx').then(mod => ({ default: mod.SyntaxView })));
 const TacView = lazy(() => import('./views/TacView.jsx').then(mod => ({ default: mod.TacView })));
 const MipsView = lazy(() => import('./views/MipsView.jsx').then(mod => ({ default: mod.MipsView })));
 const ExecutionView = lazy(() => import('./ExecutionView.jsx').then(mod => ({ default: mod.ExecutionView })));
+
+export { MOD_KEY };
+const SIDEBAR_KEY = 'mini-c-sidebar-collapsed';
+
+const PHASE_SUBTITLES = {
+    Lexical: 'Lexical analysis',
+    Syntax: 'Parsing',
+    Semantic: 'Type & scope checks',
+    Intermediate: 'Three-address code',
+    Optimization: 'Local passes',
+    'Code Generation': 'MIPS32 codegen',
+};
+
+function countNodes(value) {
+    if (Array.isArray(value)) return value.reduce((sum, item) => sum + countNodes(item), 0);
+    if (!value || typeof value !== 'object') return 0;
+    return (value.node ? 1 : 0) + Object.values(value).reduce((sum, item) => sum + countNodes(item), 0);
+}
+
+function stageMeta(workspace, name, status) {
+    if (status === 'compiling') return '…';
+    const shown = workspace.build ?? workspace.staleBuild;
+    const phase = shown?.compilation.phases.find(item => item.phase === name);
+    if (status.startsWith('failed')) return `line ${phase?.diagnostics[0]?.span.start.line ?? '?'}`;
+    if (status.startsWith('skipped')) return 'not reached';
+    const artifact = phase?.artifact;
+    if (!artifact) return '';
+    if (name === 'Lexical') return `${artifact.length} tok`;
+    if (name === 'Syntax') return `${countNodes(artifact)} nodes`;
+    if (name === 'Semantic') return `${artifact.symbols.length} sym`;
+    if (name === 'Intermediate') return `${artifact.quadruples.length} instr`;
+    if (name === 'Optimization') {
+        const delta = (artifact.after_quadruples?.length ?? 0) - (artifact.before_quadruples?.length ?? artifact.after_quadruples?.length ?? 0);
+        return artifact.log?.length ? `${artifact.log.length} rewrites` : delta ? `${delta}` : 'no change';
+    }
+    if (name === 'Code Generation') return `${artifact.assembly.trimEnd().split(/\r?\n/).length} ln`;
+    return '';
+}
 
 class ViewErrorBoundary extends Component {
     constructor(props) {
@@ -57,7 +101,7 @@ class ViewErrorBoundary extends Component {
                     <Notice><strong>Something went wrong while rendering this view.</strong><p>{this.state.error.message}</p></Notice>
                     <div className="inline">
                         <Button primary onClick={() => this.setState({ error: null })}>Retry view</Button>
-                        <Button onClick={this.props.onHome}>Return to workspace</Button>
+                        <Button onClick={this.props.onHome}>Return to editor</Button>
                     </div>
                 </div>
             </Panel>;
@@ -66,29 +110,30 @@ class ViewErrorBoundary extends Component {
     }
 }
 
-const nav = [
-    ['workspace', 'Workspace'],
-    ['workbench', 'Workbench'],
-    ['execution', 'Execution'],
-    ['diagnostics', 'Diagnostics'],
-    ['docs', 'Docs'],
+const VIEWS = [
+    ['workspace', 'Editor', Code2],
+    ['execution', 'Console', Terminal],
+    ['diagnostics', 'Problems', AlertCircle],
 ];
-const pages = new Set([...nav.map(([id]) => id), ...PHASES.map(([, , id]) => id)]);
+const pages = new Set(['workspace', 'execution', 'diagnostics', 'docs', ...PHASES.map(([, , id]) => id)]);
 const readPage = () => {
     const id = window.location.hash.slice(1);
+    if (id === 'workbench') return 'workspace';
     return pages.has(id) ? id : 'workspace';
 };
 const limitLabels = [
-    ['max_steps', 'Instruction budget'], ['max_call_depth', 'Call depth'],
-    ['max_memory_words', 'Memory words'], ['max_output_chars', 'Output characters'],
-    ['max_input_line_length', 'Input line length'],
+    ['max_steps', 'Instruction budget', 'Maximum TAC instructions executed per run'],
+    ['max_call_depth', 'Call depth', 'Deepest allowed recursion'],
+    ['max_memory_words', 'Memory words', 'Stack and global storage, in 32-bit words'],
+    ['max_output_chars', 'Output characters', 'Stdout is truncated beyond this'],
+    ['max_input_line_length', 'Input line length', 'Longest accepted stdin line'],
 ];
 
 const ARTIFACT_GROUPS = [
     ['Source & bundle', ['program.c', 'compilation.json']],
-    ['Front-end (Phases 1–3)', ['tokens.json', 'tokens.csv', 'ast.json', 'ast.txt', 'annotated_ast.json', 'symbols.json']],
-    ['IR & optimization (Phases 4–5)', ['tac.txt', 'quadruples.json', 'optimization.json', 'optimized_tac.txt', 'optimization_log.txt']],
-    ['Target assembly (Phase 6)', ['program.asm']],
+    ['Front end · phases 1–3', ['tokens.json', 'tokens.csv', 'ast.json', 'ast.txt', 'annotated_ast.json', 'symbols.json']],
+    ['IR & optimization · phases 4–5', ['tac.txt', 'quadruples.json', 'optimization.json', 'optimized_tac.txt', 'optimization_log.txt']],
+    ['Target · phase 6', ['program.asm']],
 ];
 
 function artifactIcon(name) {
@@ -96,6 +141,26 @@ function artifactIcon(name) {
     if (name.endsWith('.csv')) return FileSpreadsheet;
     if (name.endsWith('.c') || name.endsWith('.asm')) return FileCode2;
     return FileText;
+}
+
+function useMediaQuery(query) {
+    const [matches, setMatches] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
+    useEffect(() => {
+        const media = window.matchMedia(query);
+        const onChange = () => setMatches(media.matches);
+        onChange();
+        media.addEventListener('change', onChange);
+        return () => media.removeEventListener('change', onChange);
+    }, [query]);
+    return matches;
+}
+
+export function LogoMark({ size = 22 }) {
+    return <svg className="logo-mark" width={size} height={size} viewBox="0 0 20 20" aria-hidden="true">
+        <rect width="20" height="20" rx="3" fill="var(--accent-gradient)" />
+        <path d="M12.6 6.6A4.2 4.2 0 1 0 12.6 13.4" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="square" />
+        <rect x="13.6" y="9" width="2" height="2" fill="#fff" />
+    </svg>;
 }
 
 function Settings({ workspace, onClose }) {
@@ -111,16 +176,23 @@ function Settings({ workspace, onClose }) {
             pushToast('Execution limits updated', 'success');
             modal.current.close();
         }}>
-            <div className="spread"><h2><Settings2 size={18} />Execution limits</h2>
-                <Button icon={X} aria-label="Close settings" onClick={() => modal.current.close()} /></div>
-            <p>Limits apply independently to each TAC execution.</p>
-            {limitLabels.map(([key, label]) => <label className="limit-field" key={key}>
-                <span>{label}</span><input type="number" required step="1" min={key === 'max_output_chars' ? 0 : 1}
-                    max={workspace.setup.limit_caps[key]} value={draft[key]}
-                    onChange={event => setDraft({ ...draft, [key]: event.target.value })} />
-            </label>)}
-            <div className="spread">
-                <Button onClick={() => setDraft(workspace.setup.limits)}>Restore defaults</Button>
+            <div className="dialog-head">
+                <div>
+                    <h2>Execution limits</h2>
+                    <p>Applied independently to every TAC virtual machine run.</p>
+                </div>
+                <Button icon={X} className="ghost icon-only" aria-label="Close settings" onClick={() => modal.current.close()} />
+            </div>
+            <div className="limit-fields">
+                {limitLabels.map(([key, label, hint]) => <label className="limit-field" key={key}>
+                    <span><strong>{label}</strong><small>{hint} · max {Number(workspace.setup.limit_caps[key]).toLocaleString()}</small></span>
+                    <input type="number" required step="1" min={key === 'max_output_chars' ? 0 : 1}
+                        max={workspace.setup.limit_caps[key]} value={draft[key]}
+                        onChange={event => setDraft({ ...draft, [key]: event.target.value })} />
+                </label>)}
+            </div>
+            <div className="dialog-foot">
+                <Button className="ghost" onClick={() => setDraft(workspace.setup.limits)}>Restore defaults</Button>
                 <button type="submit" className="button primary">Apply limits</button>
             </div>
         </form>
@@ -139,9 +211,7 @@ function ArtifactMenu({ build }) {
     useEffect(() => {
         if (!open) return;
         function handlePointerDown(event) {
-            if (containerRef.current && !containerRef.current.contains(event.target)) {
-                setOpen(false);
-            }
+            if (containerRef.current && !containerRef.current.contains(event.target)) setOpen(false);
         }
         function handleKeyDown(event) {
             if (event.key === 'Escape') {
@@ -161,7 +231,6 @@ function ArtifactMenu({ build }) {
     const { groups, hasZip, fileCount } = useMemo(() => {
         if (!build) return { groups: [], hasZip: false, fileCount: 0 };
         const available = new Set(build.artifacts);
-        const zip = available.has('artifacts.zip');
         const seen = new Set(['artifacts.zip']);
         const grouped = [];
         for (const [label, names] of ARTIFACT_GROUPS) {
@@ -175,12 +244,10 @@ function ArtifactMenu({ build }) {
         if (extras.length) grouped.push(['Other', extras]);
         return {
             groups: grouped,
-            hasZip: zip,
+            hasZip: available.has('artifacts.zip'),
             fileCount: build.artifacts.filter(name => name !== 'artifacts.zip').length,
         };
     }, [build]);
-
-    if (!build) return null;
 
     const zipUrl = hasZip ? artifactUrl(build, 'artifacts.zip') : null;
 
@@ -188,192 +255,365 @@ function ArtifactMenu({ build }) {
         <button
             ref={triggerRef}
             type="button"
-            className={`button artifact-trigger ${open ? 'open' : ''}`}
+            className={`button ghost artifact-trigger ${open ? 'open' : ''}`}
             aria-haspopup="true"
             aria-expanded={open}
+            disabled={!build}
+            title="Download compiler artifacts"
             onClick={() => setOpen(value => !value)}
         >
-            <Download size={14} aria-hidden="true" />
-            <span>Artifacts</span>
-            <span className="artifact-count" aria-hidden="true">{fileCount}</span>
-            <ChevronDown size={13} className={`artifact-chevron ${open ? 'rotated' : ''}`} aria-hidden="true" />
+            <Download size={15} aria-hidden="true" />
+            <span className="artifact-trigger-label">Artifacts</span>
+            {build && <span className="artifact-count" aria-hidden="true">{fileCount}</span>}
         </button>
-        {open && <div className="artifact-popover" role="region" aria-label="Compilation artifacts">
+        {open && build && <div className="artifact-popover" role="region" aria-label="Compilation artifacts">
+            <div className="artifact-popover-head">
+                <strong>Compiler artifacts</strong>
+                <span>{fileCount} files · build {String(build.id).slice(0, 7)}</span>
+            </div>
             <div className="artifact-groups">
                 {groups.map(([groupLabel, items]) => <div className="artifact-group" key={groupLabel}>
                     <div className="artifact-group-label">{groupLabel}</div>
                     {items.map(name => {
                         const Icon = artifactIcon(name);
                         const url = artifactUrl(build, name);
-                        return url && <a
-                            key={name}
-                            href={url}
-                            download={name}
-                            className="artifact-item"
+                        return url && <a key={name} href={url} download={name} className="artifact-item"
                             onClick={() => {
                                 setOpen(false);
                                 pushToast(`Downloading ${name}`, 'info');
-                            }}
-                        >
+                            }}>
                             <Icon size={14} aria-hidden="true" />
                             <span>{name}</span>
+                            <Download size={13} className="artifact-item-dl" aria-hidden="true" />
                         </a>;
                     })}
                 </div>)}
             </div>
             {zipUrl && <div className="artifact-footer">
-                <a
-                    href={zipUrl}
-                    download="artifacts.zip"
-                    className="button primary artifact-zip-cta"
+                <a href={zipUrl} download="artifacts.zip" className="button primary artifact-zip-cta"
                     onClick={() => {
                         setOpen(false);
                         pushToast('Downloading artifacts.zip', 'info');
-                    }}
-                >
+                    }}>
                     <FolderArchive size={15} aria-hidden="true" />
-                    <span>Download all (.zip)</span>
+                    <span>Download all</span>
                 </a>
             </div>}
         </div>}
     </div>;
 }
 
-function Header({ workspace, page, choose, onCompile, onSettings, onPalette, theme, onToggleTheme }) {
-    const stages = workspace.build?.compilation.phases ?? [];
-    const diagnosticCount = stages.reduce((sum, item) => sum + item.diagnostics.length, 0);
-    const passedCount = stages.filter(item => item.succeeded).length;
-    const compilationSucceeded = workspace.build?.compilation.succeeded;
-    const compilationHalted = workspace.build && !compilationSucceeded;
+function TitleBar({ workspace, page, choose, onCompile, onRun, onLoadExample, onSettings, onPalette, theme, onToggleTheme, isMobile, mobileMenu, onMobileMenu, mobileTriggerRef }) {
     const isRunning = Boolean(workspace.run?.running);
-    const runStatus = workspace.run?.result?.status;
+    const canRun = Boolean(workspace.build?.compilation.succeeded) && !isRunning;
     const isModified = !workspace.build && !workspace.compiling && !workspace.loading;
 
-    return <header className="shell">
-        <div className="shell-row shell-inner">
+    return <header className="titlebar">
+        <div className="titlebar-left">
+            {isMobile && <button ref={mobileTriggerRef} type="button" className="button ghost icon-only mobile-nav-trigger"
+                aria-label="Workspace navigation" aria-expanded={mobileMenu} onClick={onMobileMenu}>
+                <Menu size={17} aria-hidden="true" />
+            </button>}
             <button type="button" className="brand" onClick={() => choose('workspace')} aria-label="Mini-C Compiler home">
-                <span className="brand-icon" aria-hidden="true">{'{C}'}</span>
-                <span className="brand-copy">
-                    <strong>Mini-C</strong>
-                    <small>Compiler</small>
-                </span>
+                <LogoMark />
+                <span className="brand-name">Mini-C <em>Compiler</em></span>
             </button>
-            <div className={`example-picker ${isModified ? 'modified' : ''}`}>
-                <Braces size={15} aria-hidden="true" />
+            <span className="titlebar-slash" aria-hidden="true">/</span>
+            <div className={`file-switcher ${isModified ? 'modified' : ''}`} title="Switch example program">
                 <select aria-label="Example program" value={workspace.example} disabled={!workspace.setup} onChange={event => {
                     const example = workspace.setup?.examples.find(item => item.name === event.target.value);
                     if (example) {
                         choose('workspace');
-                        workspace.loadExample(example);
+                        onLoadExample(example);
                     }
                 }}>
                     <option value="" disabled>{workspace.filename}</option>
                     {workspace.setup?.examples.map(item => <option key={item.name}>{item.name}</option>)}
                 </select>
+                <span className="file-switcher-name" aria-hidden="true">{workspace.filename}</span>
+                {isModified && <span className="modified-dot" title="Modified since last compile" aria-hidden="true" />}
                 <ChevronDown size={14} aria-hidden="true" />
             </div>
-            <nav className="main-nav" aria-label="Workspace navigation">
-                {nav.map(([id, label]) => <button type="button" key={id} onClick={() => choose(id)}
-                    aria-current={page === id ? 'page' : undefined}>
-                    <span>{label}</span>
-                    {id === 'execution' && isRunning && <span className="nav-dot active" aria-hidden="true" />}
-                    {id === 'diagnostics' && diagnosticCount > 0 && <span className="nav-badge error" aria-hidden="true">{diagnosticCount}</span>}
-                </button>)}
-            </nav>
-            <div className="header-actions">
-                <button type="button" className="button palette-trigger" aria-label="Open command palette"
-                    title="Command palette (Ctrl/Cmd + K)" onClick={onPalette}>
-                    <Search size={14} aria-hidden="true" />
-                    <span className="palette-trigger-label">Commands</span>
-                    <kbd>⌘ K</kbd>
-                </button>
-                <Button
-                    className="theme-toggle"
-                    icon={theme === 'dark' ? Sun : Moon}
-                    aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                    title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                    onClick={onToggleTheme}
-                />
-                <Button icon={Settings2} aria-label="Settings" title="Execution limits" onClick={onSettings} disabled={!workspace.setup} />
-                <Button primary icon={workspace.compiling ? Loader2 : Hammer}
-                    className={workspace.compiling ? 'is-busy' : ''}
-                    aria-label={workspace.compiling ? 'Compiling' : 'Compile'}
-                    onClick={onCompile}
-                    disabled={workspace.loading || workspace.compiling || isRunning}>
-                    {workspace.compiling ? 'Compiling…' : 'Compile'} <kbd title="Control or Command plus B">⌘ B</kbd>
-                </Button>
-            </div>
         </div>
-        <div className={`pipeline-shell ${workspace.compiling ? 'compiling' : ''}`}>
-            <div className="shell-inner pipeline">
-                <div className={`pipeline-summary ${workspace.compiling ? 'compiling' : compilationSucceeded ? 'passed' : compilationHalted ? 'failed' : 'pending'}`}
-                    aria-live="polite">
-                    <span className="pipeline-dot" aria-hidden="true" />
-                    <span className="pipeline-label">
-                        {workspace.compiling ? 'Compiling' : compilationSucceeded ? `${passedCount}/6 passed` : compilationHalted ? 'Halted' : 'Pipeline'}
-                    </span>
-                    {compilationSucceeded && workspace.build?.elapsed_ms != null && (
-                        <code className="pipeline-timing">{workspace.build.elapsed_ms} ms</code>
-                    )}
-                </div>
-                <nav className="pipeline-stages" aria-label="Compilation phases">
-                    {PHASES.map(([name, label, id], index) => {
-                        const phase = stages.find(item => item.phase === name);
-                        const status = workspace.compiling ? 'compiling' : phase ? phase.succeeded ? 'passed' : 'failed' : compilationHalted ? 'skipped' : 'pending';
-                        const isActive = page === id;
-                        return <div className="stage-slot" key={id}>
-                            <button type="button" className={`stage ${status}`}
-                                onClick={() => choose(id)} aria-current={isActive ? 'page' : undefined}
-                                title={`${label}: ${status}`}>
-                                <span className="stage-index">{index + 1}.</span>{' '}
-                                <span className="stage-name">{label}</span>
-                                <span className="stage-state" aria-hidden="true">
-                                    {status === 'passed' ? <Check size={12} strokeWidth={2.75} /> :
-                                        status === 'failed' ? <X size={12} strokeWidth={2.75} /> :
-                                            status === 'compiling' ? <Loader2 size={12} className="spin" /> : null}
-                                </span>
-                            </button>
-                            {index < PHASES.length - 1 && (
-                                <ChevronRight size={13} className={`stage-connector ${status === 'passed' ? 'passed' : status === 'failed' ? 'failed' : ''}`} aria-hidden="true" />
-                            )}
-                        </div>;
-                    })}
-                </nav>
-                <div className="pipeline-actions">
-                    <ArtifactMenu build={workspace.build} />
-                    <Button icon={Terminal} className="console-button"
-                        aria-current={page === 'execution' ? 'page' : undefined}
-                        onClick={() => choose('execution')}>
-                        <span>Console</span>
-                        {(isRunning || runStatus) && (
-                            <span className={`console-dot ${isRunning ? 'running' : runStatus === 'completed' ? 'ok' : runStatus === 'runtime_error' ? 'error' : 'warn'}`}
-                                aria-hidden="true" />
-                        )}
-                    </Button>
-                </div>
+
+        <button type="button" className="command-trigger" aria-label="Open command palette"
+            title={`Command palette (${MOD_KEY}+K)`} onClick={onPalette}>
+            <Search size={14} aria-hidden="true" />
+            <span className="command-trigger-label">Search or run a command…</span>
+            <kbd>{MOD_KEY} K</kbd>
+        </button>
+
+        <div className="titlebar-right">
+            <ArtifactMenu build={workspace.build} />
+            <Button className="ghost icon-only theme-toggle" icon={theme === 'dark' ? Sun : Moon}
+                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+                onClick={onToggleTheme} />
+            <Button className="ghost icon-only settings-trigger" icon={Settings2} aria-label="Settings" title="Execution limits"
+                onClick={onSettings} disabled={!workspace.setup} />
+            <span className="titlebar-divider" aria-hidden="true" />
+            <Button icon={workspace.compiling ? Loader2 : Hammer}
+                className={`compile-button ${workspace.compiling ? 'is-busy' : ''} ${isModified ? 'attention' : ''}`}
+                aria-label={workspace.compiling ? 'Compiling' : 'Compile'}
+                title={`Compile (${MOD_KEY}+B)`}
+                onClick={onCompile}
+                disabled={workspace.loading || workspace.compiling || isRunning}>
+                <span className="button-label">{workspace.compiling ? 'Compiling' : 'Compile'}</span>
+                <kbd>{MOD_KEY} B</kbd>
+            </Button>
+            <div className="workspace-actions run-group" role="group" aria-label="Run program">
+                {isRunning ? <Button primary icon={Square} className="run-button" onClick={workspace.stop}
+                    disabled={!workspace.run?.id} title="Stop execution">
+                    <span className="button-label">Stop</span>
+                </Button> : <Button primary icon={Play} className="run-button" aria-label="Run"
+                    title={`Run (${MOD_KEY}+Enter)`} disabled={!canRun} onClick={() => onRun(workspace.mode)}>
+                    <span className="button-label">Run</span>
+                </Button>}
+                <Button icon={GitCompare} className="compare-button" aria-label="Compare"
+                    title={`Compare original vs optimized TAC (${MOD_KEY}+Shift+Enter)`}
+                    disabled={!canRun} onClick={() => onRun('compare')}>
+                    <span className="button-label">Compare</span>
+                </Button>
             </div>
         </div>
     </header>;
 }
 
+function stageStatus(workspace, name) {
+    const shown = workspace.build ?? workspace.staleBuild;
+    const stages = shown?.compilation.phases ?? [];
+    const halted = shown && !shown.compilation.succeeded;
+    if (workspace.compiling) return 'compiling';
+    const phase = stages.find(item => item.phase === name);
+    const stale = !workspace.build && shown ? ' stale' : '';
+    if (phase) return (phase.succeeded ? 'passed' : 'failed') + stale;
+    return halted ? 'skipped' + stale : 'pending';
+}
+
+function Sidebar({ workspace, page, choose, collapsed, onCollapse, isMobile, mobileMenu, onCloseMobile, drawerRef,
+    onPalette, onShortcuts, onSettings, theme, onToggleTheme }) {
+    const stages = workspace.build?.compilation.phases ?? [];
+    const diagnosticCount = stages.reduce((sum, item) => sum + item.diagnostics.length, 0);
+    const passedCount = stages.filter(item => item.succeeded).length;
+    const isRunning = Boolean(workspace.run?.running);
+    const runStatus = workspace.run?.result?.status;
+    const succeeded = workspace.build?.compilation.succeeded;
+
+    if (isMobile && !mobileMenu) return null;
+
+    const body = <>
+        {isMobile && <div className="sidebar-mobile-head">
+            <span className="brand"><LogoMark /><span className="brand-name">Mini-C</span></span>
+            <Button icon={X} className="ghost icon-only" aria-label="Close navigation" onClick={onCloseMobile} />
+        </div>}
+        <nav className="sidebar-section" aria-label="Views">
+            {VIEWS.map(([id, label, Icon]) => <button type="button" key={id} className="sidebar-item"
+                aria-current={page === id ? 'page' : undefined} onClick={() => choose(id)} title={collapsed ? label : undefined}>
+                <Icon size={16} aria-hidden="true" />
+                <span className="sidebar-item-label">{label}</span>
+                {id === 'execution' && (isRunning || runStatus) && <span className={`sidebar-dot ${isRunning ? 'running' :
+                    runStatus === 'completed' ? 'ok' : runStatus === 'runtime_error' ? 'error' : 'warn'}`} aria-hidden="true" />}
+                {id === 'diagnostics' && diagnosticCount > 0 && <span className="sidebar-badge" aria-hidden="true">{diagnosticCount}</span>}
+            </button>)}
+        </nav>
+
+        <div className="sidebar-section">
+            <div className="sidebar-label">
+                <span>Pipeline</span>
+                <span className={`sidebar-label-meta ${workspace.compiling ? 'busy' : succeeded ? 'ok' : workspace.build ? 'error' : ''}`}>
+                    {workspace.compiling ? 'running' : workspace.build ? `${passedCount}/6` : '—'}
+                </span>
+            </div>
+            <nav className={`pipeline-stages ${workspace.compiling ? 'compiling' : ''}`} aria-label="Compilation phases">
+                {PHASES.map(([name, label, id], index) => {
+                    const status = stageStatus(workspace, name);
+                    const next = PHASES[index + 1] && stageStatus(workspace, PHASES[index + 1][0]);
+                    return <button type="button" key={id} className={`stage ${status} ${next === status && status.startsWith('passed') ? 'link-passed' : ''}`}
+                        onClick={() => choose(id)} aria-current={page === id ? 'page' : undefined}
+                        title={`${PHASE_SUBTITLES[name]}: ${status.replace(' stale', ' (out of date)')} · press ${index + 1}`}>
+                        <span className="stage-node" aria-hidden="true">
+                            {status === 'compiling' ? <Loader2 size={11} className="spin" /> : <span className="stage-node-index">{index + 1}</span>}
+                        </span>
+                        <span className="stage-text">
+                            <span className="stage-name"><span className="sr-only">{index + 1}. </span>{label}</span>
+                        </span>
+                        <span className="stage-meta" aria-hidden="true">{stageMeta(workspace, name, status)}</span>
+                    </button>;
+                })}
+            </nav>
+        </div>
+
+        <div className="sidebar-footer">
+            {isMobile && <>
+                <button type="button" className="sidebar-item" onClick={() => { onCloseMobile(); onPalette(); }}>
+                    <Search size={16} aria-hidden="true" /><span className="sidebar-item-label">Command palette</span>
+                </button>
+                <button type="button" className="sidebar-item" onClick={() => { onCloseMobile(); onSettings(); }}>
+                    <Settings2 size={16} aria-hidden="true" /><span className="sidebar-item-label">Execution limits</span>
+                </button>
+                <button type="button" className="sidebar-item" onClick={() => { onCloseMobile(); onToggleTheme(); }}>
+                    {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+                    <span className="sidebar-item-label">{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span>
+                </button>
+            </>}
+            <button type="button" className="sidebar-item" aria-current={page === 'docs' ? 'page' : undefined}
+                onClick={() => choose('docs')} title={collapsed ? 'Language guide' : undefined}>
+                <BookOpen size={16} aria-hidden="true" />
+                <span className="sidebar-item-label">Language guide</span>
+            </button>
+            <button type="button" className="sidebar-item shortcuts-item" onClick={onShortcuts} title={collapsed ? 'Shortcuts (?)' : undefined}>
+                <Keyboard size={16} aria-hidden="true" />
+                <span className="sidebar-item-label">Shortcuts</span>
+                <kbd className="sidebar-kbd" aria-hidden="true">?</kbd>
+            </button>
+            {!isMobile && <button type="button" className="sidebar-item sidebar-collapse" onClick={onCollapse}
+                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={`${collapsed ? 'Expand' : 'Collapse'} sidebar (${MOD_KEY}+\\)`}>
+                {collapsed ? <PanelLeftOpen size={16} aria-hidden="true" /> : <PanelLeftClose size={16} aria-hidden="true" />}
+                <span className="sidebar-item-label">Collapse</span>
+            </button>}
+        </div>
+    </>;
+
+    if (isMobile) {
+        return <div className="mobile-drawer-backdrop" onClick={onCloseMobile}>
+            <aside ref={drawerRef} className="sidebar mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation"
+                onClick={event => event.stopPropagation()}>
+                {body}
+            </aside>
+        </div>;
+    }
+    return <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Sidebar">{body}</aside>;
+}
+
+function StatusBar({ workspace, page, cursor, choose }) {
+    const build = workspace.build;
+    const stages = build?.compilation.phases ?? [];
+    const diagnosticCount = stages.reduce((sum, item) => sum + item.diagnostics.length, 0);
+    const failed = stages.find(item => !item.succeeded);
+    const run = workspace.run;
+    const result = run?.mode !== 'compare' ? run?.result : null;
+    const bytes = useMemo(() => new TextEncoder().encode(workspace.source).length, [workspace.source]);
+
+    let tone = 'idle';
+    let label = 'Source modified';
+    let meta = workspace.staleBuild ? `· last build shown · ${MOD_KEY}+B to compile` : `· ${MOD_KEY}+B to compile`;
+    const runtimeDiagnostic = !run?.running && result?.status === 'runtime_error' ? result.diagnostics?.[0] : null;
+    if (workspace.loading) { label = 'Connecting'; meta = ''; }
+    else if (workspace.compiling) { tone = 'busy'; label = 'Compiling'; meta = ''; }
+    else if (build?.compilation.succeeded) { tone = 'ok'; label = 'Compilation complete'; meta = `${build.elapsed_ms} ms`; }
+    else if (build) { tone = 'error'; label = 'Build failed'; meta = failed?.phase ?? ''; }
+
+    return <footer className="statusbar">
+        <div className="statusbar-group">
+            <span className={`status-build ${tone}`} aria-live="off">
+                <span className="status-dot" aria-hidden="true" />
+                <span>{label}</span>
+                {meta && <span className="status-meta">{meta}</span>}
+            </span>
+            {diagnosticCount > 0 && <button type="button" className="status-item status-link error" onClick={() => choose('diagnostics')}>
+                <TriangleAlert size={12} aria-hidden="true" />
+                <span>{diagnosticCount} {diagnosticCount === 1 ? 'problem' : 'problems'}</span>
+            </button>}
+            {runtimeDiagnostic && <button type="button" className="status-item status-link error"
+                onClick={() => choose('workspace', { line: runtimeDiagnostic.span.start.line })}>
+                <TriangleAlert size={12} aria-hidden="true" />
+                <span>Runtime error · Ln {runtimeDiagnostic.span.start.line}</span>
+            </button>}
+            {run?.running && <span className="status-item busy"><Loader2 size={12} className="spin" aria-hidden="true" />Running on TAC VM</span>}
+            {!run?.running && result?.return_value && <span className="status-item">
+                main() returned <code>{String(result.return_value.value)}</code>
+            </span>}
+        </div>
+        <div className="statusbar-group statusbar-right">
+            {page === 'workspace' && <span className="status-item">Ln {cursor[0]}, Col {cursor[1]}</span>}
+            <span className="status-item hide-sm">{bytes.toLocaleString()} B</span>
+            <span className="status-item hide-sm">UTF-8</span>
+            <span className="status-item">TAC · {workspace.mode === 'optimized' ? 'Optimized' : 'Original'}</span>
+            <span className="status-item hide-sm">MIPS32</span>
+            <span className="status-item status-credit hide-md">Mubeen &amp; Ashar · CC Lab</span>
+        </div>
+    </footer>;
+}
+
+const PRECEDENCE = [
+    ['Calls, indexing, postfix ++ --', 'Left'],
+    ['Prefix ++ -- ! + -', 'Right'],
+    ['* / %', 'Left'],
+    ['+ -', 'Left'],
+    ['< <= > >=', 'Left'],
+    ['== !=', 'Left'],
+    ['&&', 'Left'],
+    ['||', 'Left'],
+    ['= += -= *= /= %=', 'Right'],
+];
+
+const TAC_OPS = [
+    ['move', 'Copy a value: x = y'],
+    ['+ - * / %', 'Binary arithmetic on promoted operands'],
+    ['== != < <= > >=', 'Comparison producing bool'],
+    ['negate, !', 'Unary minus and logical not'],
+    ['convert', 'Widening char → int → float'],
+    ['label, jump, branch_false', 'Control flow between basic blocks'],
+    ['array_load, array_store', 'Indexed element access'],
+    ['bounds_check, zero_array', 'Runtime array safety and initialisation'],
+    ['parameter, argument, call, return', 'Function call protocol'],
+    ['input, print', 'Built-in I/O'],
+];
+
+const RULES = [
+    ['constant_folding', 'Evaluate constant operations with int32/binary32 semantics'],
+    ['constant_propagation', 'Replace a variable with its known constant'],
+    ['algebraic_simplification', 'Apply integer identities such as x + 0 → x'],
+    ['strength_reduction', 'Replace x * 2 with x + x'],
+    ['constant_branch', 'Resolve a branch whose condition is constant'],
+    ['redundant_move', 'Remove a temporary copied onto itself'],
+    ['unreachable_code', 'Drop instructions with no path from entry'],
+    ['dead_temporary', 'Drop an unused, non-trapping temporary'],
+];
+
+function ReferenceTable({ caption, headings, rows }) {
+    return <table>
+        <caption>{caption}</caption>
+        <thead><tr>{headings.map(heading => <th key={heading} scope="col">{heading}</th>)}</tr></thead>
+        <tbody>{rows.map(([left, right]) => <tr key={left}><td><code>{left}</code></td><td>{right}</td></tr>)}</tbody>
+    </table>;
+}
+
 function Docs() {
     return <div className="stack docs">
-        <PageHeading title="Mini-C language guide" description="A quick reference for programs in the compiler workspace." />
-        <Panel title="Write and run a program" icon={BookOpen}>
-            <div className="panel-body stack">
-                <p>Start with an example or open a UTF-8 source file. Compile to inspect the six phases, then use Run or Compare to execute TAC with the buffered input.</p>
-                <pre className="well">{'int main() {\n    int value = input();\n    print(value * 2);\n    return 0;\n}'}</pre>
-                <p><code>input()</code> reads one signed decimal integer per line. <code>print(value)</code> writes a scalar followed by a newline.</p>
+        <PageHeading title="Mini-C language guide" description="Language rules revision 1 · see docs/language_rules.md" />
+        <div className="docs-grid">
+            <Panel title="Write and run a program">
+                <div className="panel-body stack">
+                    <p>Start from an example or open a UTF-8 source file. Compile with <kbd>{MOD_KEY} B</kbd> to run all six phases, then Run (<kbd>{MOD_KEY} ↵</kbd>) or Compare (<kbd>{MOD_KEY} ⇧ ↵</kbd>) to execute the TAC with the current stdin.</p>
+                    <pre className="well">{'int main() {\n    int value = input();\n    print(value * 2);\n    return 0;\n}'}</pre>
+                    <p><code>input()</code> returns <code>int</code> and reads one signed decimal integer per line. <code>print(expr)</code> writes one scalar and a newline: integers in decimal, booleans as <code>true</code>/<code>false</code>, characters as their ASCII character.</p>
+                </div>
+            </Panel>
+            <Panel title="Types and evaluation">
+                <div className="panel-body stack">
+                    <p>Types are <code>int</code>, <code>float</code>, <code>char</code> and <code>bool</code>, with scalar parameters, fixed-size one-dimensional arrays and recursion. An <code>int main()</code> entry point is required.</p>
+                    <p>Operands and arguments evaluate left to right; <code>&&</code> and <code>||</code> short-circuit. Widening <code>char → int → float</code> is implicit; narrowing is rejected. Integer division truncates toward zero, so <code>-7 % 3 == -1</code>. Division by zero, array bounds and bad input stop the program with a runtime diagnostic.</p>
+                </div>
+            </Panel>
+        </div>
+        <div className="docs-reference">
+            <ReferenceTable caption="Operator precedence, highest first" headings={['Operators', 'Associativity']} rows={PRECEDENCE} />
+            <ReferenceTable caption="Three-address code instructions" headings={['Operator', 'Meaning']} rows={TAC_OPS} />
+            <ReferenceTable caption="Optimization rules (phase 5)" headings={['Rule', 'What it does']} rows={RULES} />
+            <div className="stack">
+                <p className="docs-note"><em>MIPS (phase 6).</em> Every variable and temporary has a stack slot addressed from <code>$fp</code>, so recursion needs no register allocation. Floats travel as binary32 words and return in <code>$f0</code>. Each branch, call and return has an explicit <code>nop</code> delay slot. Download <code>program.asm</code> from the MIPS page to run it in MARS 4.5 or SPIM.</p>
             </div>
-        </Panel>
-        <Panel title="Language and execution" icon={Braces}>
-            <div className="panel-body stack">
-                <p>Use <code>int</code>, <code>float</code>, <code>char</code>, and <code>bool</code>, scalar parameters, fixed-size one-dimensional arrays, and recursive functions. An <code>int main()</code> entry point is required.</p>
-                <p>Mini-C evaluates expressions from left to right and short-circuits logical operators. The compiler checks types and scopes, and execution reports array bounds, division, and input errors with source locations.</p>
-                <p>Download <code>program.asm</code> from MIPS to run it in an external simulator. Use the Execution view to inspect TAC VM output and limits.</p>
-            </div>
-        </Panel>
+        </div>
     </div>;
+}
+
+function readCollapsed() {
+    try {
+        return window.localStorage.getItem(SIDEBAR_KEY) === 'true';
+    } catch {
+        return false;
+    }
 }
 
 export function App() {
@@ -386,9 +626,14 @@ export function App() {
     const [shortcutsOpen, setShortcutsOpen] = useState(false);
     const [target, setTarget] = useState(null);
     const [mobileMenu, setMobileMenu] = useState(false);
+    const [collapsed, setCollapsed] = useState(readCollapsed);
+    const [cursor, setCursor] = useState([1, 1]);
+    const isMobile = useMediaQuery('(max-width: 900px)');
     const mobileTriggerRef = useRef(null);
     const mobileDrawerRef = useRef(null);
-    const build = workspace.build;
+    const mainRef = useRef(null);
+    const build = workspace.build ?? workspace.staleBuild;
+    const stale = !workspace.build && Boolean(workspace.staleBuild);
     const phases = build?.compilation.phases ?? [];
     const diagnosticCount = phases.reduce((sum, item) => sum + item.diagnostics.length, 0);
     const phase = name => phases.find(item => item.phase === name);
@@ -397,18 +642,24 @@ export function App() {
     useEffect(() => {
         function change() {
             setPage(readPage());
-            window.scrollTo(0, 0);
+            mainRef.current?.scrollTo?.(0, 0);
         }
         window.addEventListener('hashchange', change);
         return () => window.removeEventListener('hashchange', change);
     }, []);
 
     useEffect(() => {
+        if (!isMobile) setMobileMenu(false);
+    }, [isMobile]);
+
+    useEffect(() => {
         if (!mobileMenu) return;
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
-        const drawer = mobileDrawerRef.current;
-        const focusables = () => drawer ? [...drawer.querySelectorAll('button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])')] : [];
+        const focusables = () => {
+            const drawer = mobileDrawerRef.current;
+            return drawer ? [...drawer.querySelectorAll('button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])')] : [];
+        };
         requestAnimationFrame(() => focusables()[0]?.focus());
 
         function trapTab(event) {
@@ -433,12 +684,20 @@ export function App() {
         };
     }, [mobileMenu]);
 
+    function toggleCollapsed() {
+        setCollapsed(value => {
+            try { window.localStorage.setItem(SIDEBAR_KEY, String(!value)); } catch { /* ignore */ }
+            return !value;
+        });
+    }
+
     function choose(id, focus = null) {
         setPage(id);
         setTarget(focus);
         setMobileMenu(false);
         if (readPage() !== id) window.location.hash = id;
-        window.scrollTo(0, 0);
+        mainRef.current?.scrollTo?.(0, 0);
+        if (isMobile) window.scrollTo(0, 0);
     }
 
     function jump(line) {
@@ -447,26 +706,34 @@ export function App() {
 
     function run(mode) {
         setRuntimeView(mode === 'compare' ? 'compare' : 'run');
-        choose('execution');
+        if (mode === 'compare' || page !== 'workspace') choose('execution');
         workspace.start(mode);
     }
 
     function handleToggleTheme() {
         const next = theme === 'dark' ? 'light' : 'dark';
+        void next;
         toggleTheme();
-        pushToast(next === 'dark' ? 'Switched to Dark IDE theme' : 'Switched to Light Studio theme', 'info');
     }
 
     async function handleCompile() {
-        const result = await workspace.compile();
-        if (!result) return;
-        if (result.compilation.succeeded) {
-            pushToast(`Compiled 6/6 phases in ${result.elapsed_ms} ms`, 'success');
-        } else {
-            const failed = result.compilation.phases.find(item => !item.succeeded);
-            pushToast(`Build stopped at ${failed?.phase ?? 'compiler'} phase`, 'error');
-        }
+        if (workspace.compiling || workspace.run?.running || workspace.loading) return;
+        await workspace.compile();
     }
+
+    function loadExample(item, verb = 'Loaded') {
+        const previous = workspace.isDirty ? workspace.snapshot() : null;
+        workspace.loadExample(item);
+        if (previous) pushToast(`${verb === 'Loaded' ? `Loaded ${item.name}` : verb}; your edits were replaced`, 'info',
+            { label: 'Undo', run: () => { choose('workspace'); workspace.restore(previous); } });
+    }
+
+    const editorCommands = {
+        run: () => { if (workspace.build?.compilation.succeeded && !workspace.run?.running) run(workspace.mode); },
+        compare: () => { if (workspace.build?.compilation.succeeded && !workspace.run?.running) run('compare'); },
+        compile: handleCompile,
+        loadExample,
+    };
 
     useEffect(() => {
         function shortcut(event) {
@@ -481,7 +748,12 @@ export function App() {
             if (event.repeat) return;
             if (mod && !event.altKey && !event.shiftKey && key === 'b') {
                 event.preventDefault();
-                if (!workspace.compiling && !workspace.run?.running && !workspace.loading) handleCompile();
+                handleCompile();
+                return;
+            }
+            if (mod && !event.altKey && event.key === '\\') {
+                event.preventDefault();
+                toggleCollapsed();
                 return;
             }
             if (mod && !event.altKey && event.key === 'Enter') {
@@ -521,24 +793,31 @@ export function App() {
         }
         window.addEventListener('keydown', shortcut);
         return () => window.removeEventListener('keydown', shortcut);
-    }, [workspace, mobileMenu]);
+    }, [workspace, mobileMenu, page]);
 
     function unavailable(title, name) {
         const diagnostic = phase(name)?.diagnostics[0];
-        return <div className="stack"><PageHeading title={title} />
-            {diagnostic ? <Diagnostic diagnostic={diagnostic} jump={jump} /> :
-                <Panel><Empty pending={workspace.compiling}>{workspace.compiling ? 'Compiling…' : 'Compile source through this phase to view its output.'}</Empty></Panel>}
-        </div>;
+        const failed = phases.find(item => !item.succeeded);
+        const stopped = failed?.diagnostics[0];
+        let body;
+        if (diagnostic) body = <Diagnostic diagnostic={diagnostic} jump={jump} />;
+        else if (workspace.compiling) body = <Empty pending>Compiling…</Empty>;
+        else if (failed) body = <Empty>
+            <strong>Not reached.</strong> The build stopped at {failed.phase}{stopped ? <>: {stopped.message} (line {stopped.span.start.line})</> : null}.
+            {stopped && <Button onClick={() => jump(stopped.span.start.line)}>Go to source</Button>}
+        </Empty>;
+        else body = <Empty>Nothing compiled yet. Press <kbd>{MOD_KEY} B</kbd> to compile the source.</Empty>;
+        return <div className="stack"><PageHeading title={title} />{body}</div>;
     }
 
     function content() {
-        if (page === 'workspace' || page === 'workbench') return <WorkspaceView workspace={workspace}
-            workbench={page === 'workbench'} target={target} choose={choose} onRun={run} jump={jump} />;
+        if (page === 'workspace') return <WorkspaceView workspace={workspace} target={target} choose={choose}
+            onRun={run} jump={jump} onCursor={setCursor} isMobile={isMobile} commands={editorCommands} />;
         if (page === 'diagnostics') return <div className="stack">
-            <PageHeading title="Diagnostics" description="Build phase status and compiler diagnostics for the active source." />
+            <PageHeading title="Problems" description={diagnosticCount ? `${diagnosticCount} ${diagnosticCount === 1 ? 'diagnostic' : 'diagnostics'}` : build ? 'No diagnostics' : 'Not compiled yet'} />
             <BuildStatus workspace={workspace} choose={choose} />
             {phases.flatMap(item => item.diagnostics).map((item, index) => <Diagnostic diagnostic={item} jump={jump} key={index} />)}
-            {build?.compilation.succeeded && <Notice tone="success"><strong>No diagnostics reported</strong><span>All six compilation phases passed cleanly.</span></Notice>}
+            {build?.compilation.succeeded && <Notice tone="success"><strong>No problems detected</strong><span>All six compilation phases passed cleanly.</span></Notice>}
         </div>;
         if (page === 'tokens') return artifact('Lexical') ?
             <TokensView key={build.id} tokens={artifact('Lexical')} build={build} source={workspace.source} jump={jump} /> : unavailable('Tokens', 'Lexical');
@@ -559,106 +838,48 @@ export function App() {
         return <Docs />;
     }
 
-    const activeNavLabel = nav.find(([id]) => id === page)?.[1] ?? PHASES.find(([, , id]) => id === page)?.[1] ?? 'Workspace';
     const liveAnnouncement = workspace.compiling
         ? 'Compiling Mini-C source.'
-        : build?.compilation.succeeded
-            ? `Compilation succeeded across all 6 phases in ${build.elapsed_ms} milliseconds.`
-            : build
+        : workspace.build?.compilation.succeeded
+            ? `Compilation succeeded across all 6 phases in ${workspace.build.elapsed_ms} milliseconds.`
+            : workspace.build
                 ? `Build stopped with ${diagnosticCount} ${diagnosticCount === 1 ? 'diagnostic' : 'diagnostics'}.`
                 : '';
+    const ide = page === 'workspace';
 
-    return <>
+    return <div className={`app ${collapsed && !isMobile ? 'sidebar-collapsed' : ''} ${isMobile ? 'is-mobile' : ''}`}>
         <a className="skip-link" href="#main-content" onClick={event => {
             event.preventDefault();
             document.getElementById('main-content').focus();
-        }}>Skip to workspace</a>
+        }}>Skip to content</a>
         <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{liveAnnouncement}</div>
-        <Header workspace={workspace} page={page} choose={choose} onCompile={handleCompile}
+        <TitleBar workspace={workspace} page={page} choose={choose} onCompile={handleCompile} onRun={run} onLoadExample={loadExample}
             onSettings={() => setSettings(true)} onPalette={() => setPaletteOpen(true)}
+            theme={theme} onToggleTheme={handleToggleTheme} isMobile={isMobile}
+            mobileMenu={mobileMenu} onMobileMenu={() => setMobileMenu(true)} mobileTriggerRef={mobileTriggerRef} />
+        <Sidebar workspace={workspace} page={page} choose={choose} collapsed={collapsed && !isMobile} onCollapse={toggleCollapsed}
+            isMobile={isMobile} mobileMenu={mobileMenu} onCloseMobile={() => setMobileMenu(false)} drawerRef={mobileDrawerRef}
+            onPalette={() => setPaletteOpen(true)} onShortcuts={() => setShortcutsOpen(true)} onSettings={() => setSettings(true)}
             theme={theme} onToggleTheme={handleToggleTheme} />
-        <main className="shell-inner main-content" id="main-content" tabIndex={-1}>
-            <div className="mobile-nav">
-                <Button ref={mobileTriggerRef} className="mobile-nav-trigger" icon={Menu} onClick={() => setMobileMenu(true)} aria-expanded={mobileMenu}>
-                    <span>Workspace navigation</span>
-                    <small className="mobile-nav-current" aria-hidden="true">{activeNavLabel}</small>
-                </Button>
-            </div>
-            {mobileMenu && <div className="mobile-drawer-backdrop" onClick={() => setMobileMenu(false)}>
-                <aside ref={mobileDrawerRef} className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation"
-                    onClick={event => event.stopPropagation()}>
-                    <div className="mobile-drawer-head">
-                        <strong>Mini-C Compiler</strong>
-                        <Button icon={X} aria-label="Close navigation" onClick={() => setMobileMenu(false)} />
-                    </div>
-                    <nav className="mobile-drawer-body" aria-label="Mobile views">
-                        <div className="mobile-drawer-section">
-                            <span className="mobile-drawer-label">Workspace</span>
-                            {nav.map(([id, name]) => (
-                                <button type="button" key={id} className="mobile-drawer-item"
-                                    aria-current={page === id ? 'page' : undefined}
-                                    onClick={() => choose(id)}>
-                                    <span>{name}</span>
-                                    {id === 'diagnostics' && diagnosticCount > 0 && <span className="nav-badge error">{diagnosticCount}</span>}
-                                </button>
-                            ))}
-                        </div>
-                        <div className="mobile-drawer-section">
-                            <span className="mobile-drawer-label">Compilation Phases</span>
-                            {PHASES.map(([name, label, id], idx) => {
-                                const rec = phases.find(item => item.phase === name);
-                                const status = rec ? (rec.succeeded ? 'passed' : 'failed') : 'pending';
-                                return <button type="button" key={id} className="mobile-drawer-item"
-                                    aria-current={page === id ? 'page' : undefined}
-                                    onClick={() => choose(id)}>
-                                    <span>{idx + 1}. {label}</span>
-                                    {status !== 'pending' && (
-                                        <span className={`palette-status ${status}`} aria-hidden="true">
-                                            {status === 'passed' ? '✓' : '×'}
-                                        </span>
-                                    )}
-                                </button>;
-                            })}
-                        </div>
-                        <div className="mobile-drawer-section">
-                            <span className="mobile-drawer-label">Quick Actions</span>
-                            <button type="button" className="mobile-drawer-item" onClick={() => { setMobileMenu(false); setPaletteOpen(true); }}>
-                                <Search size={15} aria-hidden="true" /><span>Command palette</span>
-                            </button>
-                            <button type="button" className="mobile-drawer-item" onClick={() => { setMobileMenu(false); handleToggleTheme(); }}>
-                                {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
-                                <span>{theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}</span>
-                            </button>
-                            <button type="button" className="mobile-drawer-item" onClick={() => { setMobileMenu(false); setShortcutsOpen(true); }}>
-                                <Keyboard size={15} aria-hidden="true" /><span>Keyboard shortcuts</span>
-                            </button>
-                        </div>
-                    </nav>
-                </aside>
+        <main ref={mainRef} className={`main ${ide ? 'main-ide' : 'main-scroll'}`} id="main-content" tabIndex={-1}>
+            {workspace.error && <div className="main-alert">
+                <Notice action={<Button icon={X} className="ghost icon-only" aria-label="Dismiss error" onClick={() => workspace.setError('')} />}>{workspace.error}</Notice>
             </div>}
-            {workspace.error && <Notice action={<Button icon={X} aria-label="Dismiss error" onClick={() => workspace.setError('')} />}>{workspace.error}</Notice>}
-            {workspace.loading ? <Panel><Empty pending>Connecting to the compiler…</Empty></Panel> : (
+            {workspace.loading ? <div className="main-loading"><Empty pending>Connecting to the compiler…</Empty></div> : (
                 <ViewErrorBoundary resetKey={`${page}:${build?.id ?? ''}`} onHome={() => choose('workspace')}>
-                    <Suspense fallback={<Panel><Empty pending>Loading view…</Empty></Panel>}>
-                        {content()}
+                    <Suspense fallback={<div className="main-loading"><Empty pending>Loading view…</Empty></div>}>
+                        {ide ? content() : <div className={`page ${stale && page !== 'execution' && page !== 'docs' ? 'is-stale' : ''}`} key={page}>
+                            {stale && page !== 'execution' && page !== 'docs' && <div className="stale-strip" role="status">
+                                <span><strong>Out of date.</strong> The source changed since this build.</span>
+                                <Button onClick={handleCompile}>Recompile <kbd>{MOD_KEY} B</kbd></Button>
+                            </div>}
+                            {content()}
+                        </div>}
                     </Suspense>
                 </ViewErrorBoundary>
             )}
         </main>
-        <footer className="footer"><div className="shell-inner">
-            <span className="footer-credit">Compiler Construction Lab <span>Mubeen & Ashar</span></span>
-            <div className="inline footer-tools">
-                {diagnosticCount > 0 && <button type="button" className="footer-diagnostic-link" onClick={() => choose('diagnostics')}>
-                    <AlertCircle size={13} aria-hidden="true" />
-                    <span>{diagnosticCount} build {diagnosticCount === 1 ? 'diagnostic' : 'diagnostics'}</span>
-                </button>}
-                <button type="button" className="footer-shortcut-btn" onClick={() => setShortcutsOpen(true)} title="Keyboard shortcuts (?)">
-                    <Keyboard size={13} aria-hidden="true" />
-                    <span>Shortcuts</span>
-                    <kbd>?</kbd>
-                </button>
-            </div>
-        </div></footer>
+        <StatusBar workspace={workspace} page={page} cursor={cursor} choose={choose} />
         {settings && workspace.setup && <Settings workspace={workspace} onClose={() => setSettings(false)} />}
         <CommandPalette
             open={paletteOpen}
@@ -674,5 +895,5 @@ export function App() {
         />
         <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
         <ToastViewport />
-    </>;
+    </div>;
 }

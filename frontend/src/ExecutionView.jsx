@@ -12,7 +12,7 @@ import {
     Square,
     Terminal,
 } from 'lucide-react';
-import { Button, CodeBlock, CopyButton, Diagnostic, Empty, Notice, PageHeading, Panel, Pill, Segments } from './ui.jsx';
+import { Button, CodeBlock, CopyButton, Diagnostic, Empty, Notice, PageHeading, Panel, Segments } from './ui.jsx';
 import { valueText } from './views/shared.jsx';
 
 const states = {
@@ -43,7 +43,7 @@ function TerminalOutput({ stdout, running, status, returnValue, inputConsumed, t
                 )}
             </div>
             <div className="inline terminal-toolbar-actions">
-                {label && <Pill tone={tone}>{label}</Pill>}
+                {label && <span className={`run-state ${tone === 'green' ? 'ok' : tone === 'red' ? 'error' : tone === 'blue' ? 'busy' : 'warn'}`}><span className="run-state-dot" aria-hidden="true" />{label}</span>}
                 {hasStdout && <CopyButton text={stdout} label="Copy" />}
             </div>
         </div>
@@ -83,7 +83,8 @@ function ForensicsContext({ diagnostic, status, source, jump }) {
         title="Source context"
         icon={Code2}
         actions={<div className="inline">
-            <code className="metadata">Ln {startLine}, Col {startCol}</code>
+            <code className="metadata">{diagnostic.phase ?? 'Runtime'} error · Ln {startLine}, Col {startCol}</code>
+            <Button onClick={() => jump(startLine)}>Go to source</Button>
             {excerpt.total > excerpt.rows.length && (
                 <Button onClick={() => setFullListing(v => !v)}>
                     {fullListing ? 'Focused excerpt' : 'Full source'}
@@ -124,7 +125,6 @@ function ExecutionDiagnostic({ result, source, jump }) {
     const diagnostic = result.diagnostics[0];
     if (!diagnostic) return null;
     return <>
-        <Diagnostic diagnostic={diagnostic} jump={jump} />
         <ForensicsContext diagnostic={diagnostic} status={result.status} source={source} jump={jump} />
     </>;
 }
@@ -200,40 +200,47 @@ function Comparison({ result, choose, jump }) {
     </div>;
 }
 
-function InlineStdinPanel({ workspace, view, onRun, disabled }) {
-    const [open, setOpen] = useState(false);
-    const trimmed = workspace.input.trim();
+function ConsoleSidebar({ workspace, view, onRun, disabled, active, current }) {
     const lines = workspace.input ? workspace.input.replace(/\n$/, '').split(/\r?\n/) : [];
-    const preview = trimmed ? lines.slice(0, 3).join(', ') + (lines.length > 3 ? '…' : '') : 'Empty';
+    const limits = workspace.limits;
 
-    return <section className={`panel stdin-bar ${open ? 'open' : ''}`} aria-label="Execution standard input">
-        <div className="stdin-bar-head">
-            <button type="button" className="stdin-bar-toggle" aria-expanded={open} onClick={() => setOpen(v => !v)}>
-                {open ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}
-                <SlidersHorizontal size={14} aria-hidden="true" />
-                <strong>Standard input (stdin)</strong>
-                <code className="stdin-preview">{preview}</code>
-                <span className="metadata">{lines.length} {lines.length === 1 ? 'line' : 'lines'}</span>
-            </button>
-            {open && <div className="inline">
-                {workspace.input && <Button className="input-clear-btn" onClick={() => workspace.changeInput('')}>Clear</Button>}
-                <Button icon={Play} disabled={disabled} onClick={() => onRun(view === 'compare' ? 'compare' : workspace.mode)}>
-                    {view === 'compare' ? 'Compare with input' : 'Run with input'}
-                </Button>
-            </div>}
-        </div>
-        {open && <div className="panel-body stack stdin-bar-body">
+    return <section className="panel console-side" aria-label="Execution standard input">
+        <div className="console-side-section">
+            <div className="pane-label">
+                <label htmlFor="execution-stdin">stdin</label>
+                <span>{lines.length} {lines.length === 1 ? 'line' : 'lines'}</span>
+                {workspace.input && <button type="button" className="text-button" onClick={() => workspace.changeInput('')}>Clear</button>}
+            </div>
             <textarea
                 id="execution-stdin"
                 spellCheck="false"
-                rows={3}
+                rows={5}
                 value={workspace.input}
                 onChange={event => workspace.changeInput(event.target.value)}
                 placeholder="One signed integer per line (e.g. 5)"
                 aria-label="Execution stdin lines"
             />
-            <small>Edit runtime input here and run immediately without leaving the console. Changing input retires previous results.</small>
+            <small>Editing the input clears the previous result.</small>
+        </div>
+        {view === 'run' && <div className="console-side-section">
+            <div className="pane-label"><span className="pane-label-title">TAC version</span></div>
+            <Segments value={workspace.mode} label="TAC version"
+                onChange={workspace.changeMode} options={[['optimized', 'Optimized'], ['original', 'Original']]} />
         </div>}
+        <details className="console-side-section console-limits">
+            <summary className="pane-label"><span className="pane-label-title">Limits</span><span>{limits.max_steps?.toLocaleString() ?? '—'} steps</span></summary>
+            <dl className="info-list">
+                <div><dt>Instruction budget</dt><dd>{limits.max_steps?.toLocaleString() ?? '—'}</dd></div>
+                <div><dt>Call depth</dt><dd>{limits.max_call_depth ?? '—'}</dd></div>
+                <div><dt>Memory</dt><dd>{limits.max_memory_words?.toLocaleString() ?? '—'} words</dd></div>
+            </dl>
+        </details>
+        <div className="console-side-actions">
+            <Button icon={Play} disabled={disabled} onClick={() => onRun(view === 'compare' ? 'compare' : workspace.mode)}>
+                {view === 'compare' ? 'Compare with input' : 'Run with input'}
+            </Button>
+            <Button className="ghost" disabled={!current || active} onClick={workspace.retireRun}>Clear console</Button>
+        </div>
     </section>;
 }
 
@@ -244,42 +251,33 @@ export function ExecutionView({ workspace, view, setView, onRun, choose, jump })
     const canRun = Boolean(workspace.build?.compilation.succeeded) && !active;
 
     return <div className="stack">
-        <PageHeading title="Execution" description="Run compiled TAC on the built-in VM or verify behavioral equivalence between original and optimized IR.">
+        <PageHeading title="Execution" description={view === 'compare' ? 'Runs original and optimized TAC with the same input and compares the results' : `Runs ${workspace.mode} TAC on the built-in virtual machine`}>
             <Segments label="Execution view" value={view} onChange={setView} options={[['run', 'Run', Play], ['compare', 'Compare', GitCompare]]} />
-            <Button primary icon={result ? RotateCcw : Play} onClick={() => onRun(view === 'compare' ? 'compare' : workspace.mode)}
-                disabled={!canRun}>
-                {result ? view === 'compare' ? 'Re-run comparison' : 'Re-run' : view === 'compare' ? 'Run comparison' : 'Run program'}
-            </Button>
+            {active ? <Button primary icon={Square} onClick={workspace.stop} disabled={!workspace.run?.id}>Stop</Button>
+                : <Button primary icon={result ? RotateCcw : Play} onClick={() => onRun(view === 'compare' ? 'compare' : workspace.mode)}
+                    disabled={!canRun}>
+                    {result ? view === 'compare' ? 'Re-run comparison' : 'Re-run' : view === 'compare' ? 'Run comparison' : 'Run program'}
+                </Button>}
         </PageHeading>
 
-        <div className="detail-strip">
-            <div className="inline">
-                <Terminal size={15} aria-hidden="true" />
-                <span>TAC virtual machine</span>
-            </div>
-            <div className="inline">
-                {view === 'run' && <Segments value={workspace.mode} label="TAC version"
-                    onChange={workspace.changeMode} options={[['optimized', 'Optimized'], ['original', 'Original']]} />}
-                <Button icon={Square} disabled={!active || !workspace.run.id} onClick={workspace.stop}>Stop</Button>
-                <Button disabled={!current || active} onClick={workspace.retireRun}>Clear console</Button>
+        <div className="console-layout">
+            <ConsoleSidebar workspace={workspace} view={view} onRun={onRun} disabled={!canRun} active={active} current={current} />
+            <div className="stack console-main">
+                {current?.error && <Notice>{current.error}</Notice>}
+                {!workspace.build?.compilation.succeeded ? <Panel><Empty>Compile a valid program to enable execution.</Empty></Panel> :
+                    view === 'compare' ? result ? <Comparison result={result} choose={choose} jump={jump} /> :
+                        <Panel><Empty pending={current?.running}>{current?.running ? 'Comparing both TAC versions…' : 'Run a comparison to see both outputs side by side.'}</Empty></Panel> :
+                        <>
+                            <TerminalOutput
+                                stdout={current?.stdout}
+                                running={current?.running}
+                                status={result?.status}
+                                returnValue={result?.return_value}
+                                inputConsumed={result?.input_consumed}
+                            />
+                            {result && <ExecutionDiagnostic result={result} source={workspace.source} jump={jump} />}
+                        </>}
             </div>
         </div>
-
-        <InlineStdinPanel workspace={workspace} view={view} onRun={onRun} disabled={!canRun} />
-
-        {current?.error && <Notice>{current.error}</Notice>}
-        {!workspace.build?.compilation.succeeded ? <Panel><Empty>Compile a valid program to enable execution.</Empty></Panel> :
-            view === 'compare' ? result ? <Comparison result={result} choose={choose} jump={jump} /> :
-                <Panel><Empty pending={current?.running}>{current?.running ? 'Comparing both TAC versions…' : 'Run a comparison to see both outputs.'}</Empty></Panel> :
-                <>
-                    <TerminalOutput
-                        stdout={current?.stdout}
-                        running={current?.running}
-                        status={result?.status}
-                        returnValue={result?.return_value}
-                        inputConsumed={result?.input_consumed}
-                    />
-                    {result && <ExecutionDiagnostic result={result} source={workspace.source} jump={jump} />}
-                </>}
     </div>;
 }

@@ -20,7 +20,12 @@ export function flattenAst(tree) {
 }
 
 export function astLabel(node) {
-    return node.name ?? node.operator ?? (node.value == null ? '' : JSON.stringify(node.value));
+    if (node.name != null) return String(node.name);
+    if (node.operator != null) return String(node.operator);
+    const value = node.value;
+    if (value == null) return '';
+    if (typeof value === 'object') return '';
+    return typeof value === 'string' ? JSON.stringify(value) : String(value);
 }
 
 export function astCategory(node) {

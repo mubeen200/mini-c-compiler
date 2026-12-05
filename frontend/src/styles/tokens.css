@@ -1,6 +1,11 @@
 /* ==========================================================================
-   Mini-C Compiler Workbench — Design System Tokens
-   Dual-Theme Parity: Light Studio & Precision Dark IDE
+   Mini-C Compiler: design tokens
+   "Textbook Plate": the workbench typeset like the compiler textbook it
+   puts into practice. Ivory paper, ink, hairline rules, one maroon accent.
+   Source Serif 4 for prose, headings and captions; Source Code Pro for
+   code, data and measurements. No gradients, no glass, no glow.
+   Legacy names (--blue*, --violet*) are kept so every view inherits the
+   system: --blue is the maroon accent, --violet the navy category hue.
    ========================================================================== */
 
 :root,
@@ -8,115 +13,136 @@
     color-scheme: light;
 
     /* Typography */
-    --body-font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --body-font: 'Source Serif 4 Variable', 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+    --mono: 'Source Code Pro Variable', 'Source Code Pro', ui-monospace, Consolas, monospace;
+    --text-2xs: 0.75rem;     /* 12px: the smallest text in the app */
+    --text-xs: 0.78125rem;   /* 12.5px */
+    --text-sm: 0.875rem;     /* 14px */
+    --text-md: 0.9375rem;    /* 15px body */
+    --text-lg: 1.0625rem;    /* 17px */
+    --text-xl: 1.5rem;       /* 24px page titles */
+    --code-size: 0.8125rem;  /* 13px code */
+    --code-line: 1.375rem;   /* 22px: one line height for every code listing */
 
-    /* Surface Hierarchy — Light Studio */
-    --canvas: #f3f5f8;
-    --surface: #ffffff;
-    --surface-elevated: #ffffff;
-    --surface-glass: rgb(255 255 255 / 86%);
-    --gutter: #f8fafc;
-    --muted: #eef2f6;
-    --row-hover: #f1f5f9;
-    --selection: #dbeafe;
+    /* Paper */
+    --chrome: #f6f2e8;                 /* title bar, sidebar, status bar */
+    --canvas: #fdfcf8;                 /* the page */
+    --surface: #fffefb;                /* editor, listings */
+    --surface-elevated: #fffefb;       /* popovers, dialogs */
+    --surface-glass: #fffefb;
+    --gutter: #fbf9f3;
+    --muted: #f2ede2;
+    --row-hover: #f5f0e5;
+    --selection: rgb(122 31 43 / 13%);
 
-    /* Borders & Rules */
-    --border: #e2e8f0;
-    --strong-border: #cbd5e1;
-    --field-rule: #94a3b8;
-    --specular: inset 0 1px 0 rgb(255 255 255 / 70%);
+    /* Rules */
+    --border: #e2dccd;
+    --strong-border: #cdc4b0;
+    --field-rule: #a39a86;
+    --specular: none;
 
-    /* Ink / Text */
-    --text: #0f172a;
-    --secondary: #475569;
-    --tertiary: #526071;
+    /* Ink */
+    --text: #1c1b19;
+    --secondary: #4f4a41;
+    --tertiary: #635d52;
+    --faint: #6e685c;
     --on-primary: #ffffff;
 
-    /* Brand & Semantic Accents */
-    --blue: #2563eb;
-    --blue-ink: #1d4ed8;
-    --blue-hover: #1d4ed8;
-    --blue-active: #1e40af;
-    --blue-well: #eff6ff;
-    --blue-rule: #bfdbfe;
+    /* Accent: maroon */
+    --blue: #7a1f2b;
+    --blue-ink: #7a1f2b;
+    --blue-hover: #671823;
+    --blue-active: #55131c;
+    --blue-well: #f6ebe9;
+    --blue-rule: #e3c4c4;
+    --accent-gradient: #7a1f2b;
 
-    --green: #047857;
-    --green-well: #ecfdf5;
-    --green-rule: #a7f3d0;
+    /* Semantic */
+    --green: #2c6a3a;
+    --green-well: #eef4ea;
+    --green-rule: #c4d8bf;
 
-    --red: #be123c;
-    --red-well: #fff1f2;
-    --red-rule: #fecdd3;
+    --red: #b02a22;
+    --red-well: #fbeeea;
+    --red-rule: #ecc4bb;
 
-    --amber: #b45309;
-    --amber-well: #fffbeb;
-    --amber-rule: #fde68a;
+    --amber: #85560a;
+    --amber-well: #f8f0de;
+    --amber-rule: #e6d2a6;
 
-    --violet: #6d28d9;
-    --violet-well: #f5f3ff;
-    --violet-rule: #ddd6fe;
+    --violet: #1f4e79;
+    --violet-well: #edf2f7;
+    --violet-rule: #c3d2e2;
 
-    /* Syntax Highlighting — Light */
-    --syn-keyword: #1d4ed8;
-    --syn-type: #0369a1;
-    --syn-builtin: #0f766e;
-    --syn-number: #7c3aed;
-    --syn-string: #047857;
-    --syn-operator: #4338ca;
-    --syn-comment: #64748b;
-    --syn-invalid: #be123c;
-    --syn-cursor: #2563eb;
-    --syn-active-line: rgb(37 99 235 / 4.5%);
+    /* Syntax */
+    --syn-keyword: #7a1f2b;
+    --syn-type: #1f4e79;
+    --syn-builtin: #2c6a3a;
+    --syn-number: #8a4a08;
+    --syn-string: #4c6a14;
+    --syn-operator: #4f4a41;
+    --syn-comment: #6e685c;
+    --syn-invalid: #b02a22;
+    --syn-cursor: #7a1f2b;
+    --syn-active-line: rgb(122 31 43 / 4%);
 
-    /* AST & CFG Graph Palette — Light */
-    --graph-grid: #cbd5e1;
-    --graph-edge: #94a3b8;
-    --graph-statement: #b45309;
-    --graph-expression: #047857;
+    /* Graph */
+    --graph-grid: #e6e0d2;
+    --graph-edge: #a99f8a;
+    --graph-statement: #85560a;
+    --graph-expression: #2c6a3a;
 
-    /* Studio Execution Terminal (Dark obsidian in both themes for visual contrast) */
-    --terminal: #0d1117;
-    --terminal-toolbar: #161b22;
-    --terminal-rule: #30363d;
-    --terminal-ink: #e6edf3;
-    --terminal-output: #7ee787;
-    --terminal-muted: #8b949e;
-    --terminal-error-ink: #ffa198;
-    --terminal-ok-rule: #3fb950;
-    --terminal-warn-rule: #d29922;
-    --terminal-error-rule: #f85149;
-    --terminal-active-rule: #58a6ff;
+    /* Console: follows the paper */
+    --terminal: #fffefb;
+    --terminal-toolbar: #fbf9f3;
+    --terminal-rule: #e2dccd;
+    --terminal-ink: #1c1b19;
+    --terminal-output: #1c1b19;
+    --terminal-muted: #635d52;
+    --terminal-error-ink: #a3241d;
+    --terminal-ok-rule: #2c6a3a;
+    --terminal-warn-rule: #85560a;
+    --terminal-error-rule: #b02a22;
+    --terminal-active-rule: #7a1f2b;
 
-    /* Overlays & Keyboard Hints */
-    --veil: rgb(15 23 42 / 42%);
-    --key-fill: rgb(255 255 255 / 20%);
-    --key-border: rgb(255 255 255 / 24%);
-    --focus-ring: 0 0 0 3px rgb(37 99 235 / 22%);
+    /* Overlays */
+    --veil: rgb(28 27 25 / 34%);
+    --key-fill: rgb(255 255 255 / 16%);
+    --key-border: rgb(255 255 255 / 30%);
+    --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--blue);
 
-    /* Elevation Shadows — Light */
-    --shadow-xs: 0 1px 2px rgb(15 23 42 / 5%);
-    --shadow-sm: 0 1px 3px rgb(15 23 42 / 6%), 0 1px 2px rgb(15 23 42 / 4%);
-    --shadow-md: 0 6px 16px -4px rgb(15 23 42 / 10%), 0 2px 6px -2px rgb(15 23 42 / 5%);
-    --shadow-lg: 0 20px 44px -12px rgb(15 23 42 / 22%), 0 8px 18px -6px rgb(15 23 42 / 10%);
+    /* Elevation: only for things that float */
+    --shadow-xs: none;
+    --shadow-sm: none;
+    --shadow-md: 0 6px 18px -6px rgb(40 30 20 / 18%), 0 1px 3px rgb(40 30 20 / 8%);
+    --shadow-lg: 0 20px 48px -14px rgb(40 30 20 / 26%), 0 4px 10px -4px rgb(40 30 20 / 10%);
+    --shadow-button: none;
+    --shadow-primary: none;
 
-    /* Radii Scale */
-    --radius-xs: 4px;
-    --radius-sm: 6px;
-    --radius: 8px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
+    /* Radii: printed, not pillowy */
+    --radius-xs: 2px;
+    --radius-sm: 3px;
+    --radius: 4px;
+    --radius-md: 5px;
+    --radius-lg: 6px;
     --radius-pill: 9999px;
 
-    /* Motion Tokens */
-    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    /* Motion */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     --duration-fast: 120ms;
     --duration-normal: 180ms;
 
-    /* Layout Sizing */
+    /* Shell metrics */
+    --titlebar-height: 48px;
+    --statusbar-height: 28px;
+    --sidebar-width: 236px;
+    --sidebar-collapsed: 56px;
+    --control-height: 30px;
     --source-height: clamp(23rem, 48svh, 33rem);
 
     font-family: var(--body-font);
+    font-optical-sizing: auto;
+    font-variant-numeric: lining-nums;
     color: var(--text);
     background: var(--canvas);
     font-synthesis: none;
@@ -127,94 +153,91 @@
 :root[data-theme='dark'] {
     color-scheme: dark;
 
-    /* Surface Hierarchy — Precision Dark IDE */
-    --canvas: #0b0f17;
-    --surface: #111622;
-    --surface-elevated: #171e2e;
-    --surface-glass: rgb(17 22 34 / 86%);
-    --gutter: #0e131e;
-    --muted: #182032;
-    --row-hover: #1b2438;
-    --selection: rgb(59 130 246 / 28%);
+    /* Paper at night: warm ink-dark, the same rules and accent family */
+    --chrome: #121110;
+    --canvas: #1a1917;
+    --surface: #1f1e1b;
+    --surface-elevated: #262420;
+    --surface-glass: #262420;
+    --gutter: #1d1c19;
+    --muted: #2a2824;
+    --row-hover: #26241f;
+    --selection: rgb(232 150 160 / 18%);
 
-    /* Borders & Rules */
-    --border: #202a3d;
-    --strong-border: #33415c;
-    --field-rule: #475569;
-    --specular: inset 0 1px 0 rgb(255 255 255 / 4.5%);
+    --border: #34312b;
+    --strong-border: #48443b;
+    --field-rule: #6d675b;
+    --specular: none;
 
-    /* Ink / Text */
-    --text: #eef2f7;
-    --secondary: #94a3b8;
-    --tertiary: #8b9bb4;
+    --text: #ede7da;
+    --secondary: #c4bcab;
+    --tertiary: #aaa292;
+    --faint: #9b9383;
     --on-primary: #ffffff;
 
-    /* Brand & Semantic Accents */
-    --blue: #3b82f6;
-    --blue-ink: #60a5fa;
-    --blue-hover: #2563eb;
-    --blue-active: #1d4ed8;
-    --blue-well: rgb(59 130 246 / 14%);
-    --blue-rule: rgb(96 165 250 / 34%);
+    --blue: #e3949e;
+    --blue-ink: #eba3ac;
+    --blue-hover: #eba3ac;
+    --blue-active: #f0b5bc;
+    --blue-well: #33201f;
+    --blue-rule: #5c3236;
+    --accent-gradient: #a3404d;
 
-    --green: #34d399;
-    --green-well: rgb(16 185 129 / 14%);
-    --green-rule: rgb(52 211 153 / 32%);
+    --green: #8cc495;
+    --green-well: #1d2a1f;
+    --green-rule: #34503a;
 
-    --red: #fb7185;
-    --red-well: rgb(244 63 94 / 14%);
-    --red-rule: rgb(251 113 133 / 34%);
+    --red: #f08f82;
+    --red-well: #331d1a;
+    --red-rule: #5e322c;
 
-    --amber: #fbbf24;
-    --amber-well: rgb(245 158 11 / 14%);
-    --amber-rule: rgb(251 191 36 / 32%);
+    --amber: #e2b866;
+    --amber-well: #302616;
+    --amber-rule: #5a4723;
 
-    --violet: #a78bfa;
-    --violet-well: rgb(139 92 246 / 15%);
-    --violet-rule: rgb(167 139 250 / 32%);
+    --violet: #92b6dc;
+    --violet-well: #1b2633;
+    --violet-rule: #33475e;
 
-    /* Syntax Highlighting — Dark */
-    --syn-keyword: #60a5fa;
-    --syn-type: #38bdf8;
-    --syn-builtin: #2dd4bf;
-    --syn-number: #c4b5fd;
-    --syn-string: #34d399;
-    --syn-operator: #93c5fd;
-    --syn-comment: #8595ad;
-    --syn-invalid: #fb7185;
-    --syn-cursor: #60a5fa;
-    --syn-active-line: rgb(59 130 246 / 8%);
+    --syn-keyword: #eba3ac;
+    --syn-type: #92b6dc;
+    --syn-builtin: #8cc495;
+    --syn-number: #e9b277;
+    --syn-string: #b9cf86;
+    --syn-operator: #c4bcab;
+    --syn-comment: #9b9383;
+    --syn-invalid: #f08f82;
+    --syn-cursor: #eba3ac;
+    --syn-active-line: rgb(237 231 218 / 4%);
 
-    /* AST & CFG Graph Palette — Dark */
-    --graph-grid: #243047;
-    --graph-edge: #4b5d7a;
-    --graph-statement: #fbbf24;
-    --graph-expression: #34d399;
+    --graph-grid: #2c2a25;
+    --graph-edge: #6d675b;
+    --graph-statement: #e2b866;
+    --graph-expression: #8cc495;
 
-    /* Studio Execution Terminal */
-    --terminal: #080b11;
-    --terminal-toolbar: #0f1420;
-    --terminal-rule: #232d42;
-    --terminal-ink: #e6edf3;
-    --terminal-output: #6ee7b7;
-    --terminal-muted: #7b8ba4;
-    --terminal-error-ink: #fda4af;
-    --terminal-ok-rule: #34d399;
-    --terminal-warn-rule: #fbbf24;
-    --terminal-error-rule: #fb7185;
-    --terminal-active-rule: #60a5fa;
+    --terminal: #1f1e1b;
+    --terminal-toolbar: #1d1c19;
+    --terminal-rule: #34312b;
+    --terminal-ink: #ede7da;
+    --terminal-output: #ede7da;
+    --terminal-muted: #aaa292;
+    --terminal-error-ink: #f08f82;
+    --terminal-ok-rule: #8cc495;
+    --terminal-warn-rule: #e2b866;
+    --terminal-error-rule: #f08f82;
+    --terminal-active-rule: #e3949e;
 
-    /* Overlays & Keyboard Hints */
-    --veil: rgb(2 6 14 / 68%);
+    --veil: rgb(0 0 0 / 55%);
     --key-fill: rgb(255 255 255 / 14%);
-    --key-border: rgb(255 255 255 / 18%);
-    --focus-ring: 0 0 0 3px rgb(96 165 250 / 28%);
+    --key-border: rgb(255 255 255 / 24%);
+    --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--blue);
 
-    /* Elevation Shadows — Dark */
-    --shadow-xs: 0 1px 2px rgb(0 0 0 / 32%);
-    --shadow-sm: 0 2px 6px rgb(0 0 0 / 36%), 0 1px 2px rgb(0 0 0 / 28%);
-    --shadow-md: 0 10px 24px -6px rgb(0 0 0 / 52%), 0 4px 10px -4px rgb(0 0 0 / 40%);
-    --shadow-lg: 0 24px 54px -12px rgb(0 0 0 / 70%), 0 10px 22px -8px rgb(0 0 0 / 50%);
+    --shadow-xs: none;
+    --shadow-sm: none;
+    --shadow-md: 0 8px 24px -6px rgb(0 0 0 / 60%), 0 0 0 1px rgb(255 255 255 / 4%);
+    --shadow-lg: 0 24px 60px -12px rgb(0 0 0 / 75%), 0 0 0 1px rgb(255 255 255 / 5%);
+    --shadow-button: none;
+    --shadow-primary: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

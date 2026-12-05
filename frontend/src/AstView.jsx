@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Braces, ChevronRight, Code2, FoldVertical, GitFork, Maximize, Minus, Plus, ScanLine, UnfoldVertical } from 'lucide-react';
 import { ArtifactLink, Button, CopyButton, Disclosure, DownloadButton, PageHeading, Panel, Pill, Search, Segments } from './ui.jsx';
 import { AstOutline, astCategory as category, astLabel as label, astTree, flattenAst as flatten } from './views/astOutline.jsx';
@@ -61,12 +61,18 @@ function Graph({ tree, depth, expanded, collapsed, onToggleNode, selection, onSe
         });
     }, [zoom]);
 
-    useEffect(() => {
-        if (viewport.current) {
-            viewport.current.scrollLeft = Math.max(0, (layout.width * zoom - viewport.current.clientWidth) / 2);
-            syncCamera();
-        }
-    }, [layout.width, syncCamera]);
+    useLayoutEffect(() => {
+        const el = viewport.current;
+        if (!el) return;
+        const fitted = Math.max(0.8, Math.min(1, el.clientWidth / layout.width, el.clientHeight / layout.height));
+        setZoom(fitted);
+        requestAnimationFrame(() => {
+            el.scrollLeft = Math.max(0, (layout.width * fitted - el.clientWidth) / 2);
+            el.scrollTop = 0;
+        });
+    }, [layout.width, layout.height]);
+
+    const overflowing = layout.width * zoom > camera.width * zoom + 1 || layout.height * zoom > camera.height * zoom + 1;
 
     useEffect(() => {
         syncCamera();
@@ -128,7 +134,40 @@ function Graph({ tree, depth, expanded, collapsed, onToggleNode, selection, onSe
         syncCamera();
     }
 
+    const controls = <div className="graph-toolbar">
+        <div className="graph-controls">
+            <Button icon={Minus} className="ghost icon-only" aria-label="Zoom out" onClick={() => setZoom(value => Math.max(0.25, Math.round((value - 0.15) * 100) / 100))} />
+            <button type="button" className="zoom-readout" title="Reset zoom to 100%" onClick={() => setZoom(1)}>
+                <code>{Math.round(zoom * 100)}%</code>
+            </button>
+            <Button icon={Plus} className="ghost icon-only" aria-label="Zoom in" onClick={() => setZoom(value => Math.min(2, Math.round((value + 0.15) * 100) / 100))} />
+            <Button icon={Maximize} className="ghost" onClick={fit}>Fit</Button>
+        </div>
+        {overflowing && <svg className="graph-minimap" width="112" height="56" viewBox={`0 0 ${layout.width} ${layout.height}`}
+            role="img" aria-label="AST minimap — click to pan"
+            onPointerDown={event => {
+                if (event.button !== 0) return;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                panFromMinimap(event);
+            }}
+            onPointerMove={event => {
+                if (event.buttons === 1) panFromMinimap(event);
+            }}>
+            {layout.edges.map(([parent, child]) => <line key={child.id} x1={parent.x} y1={parent.y + 30}
+                x2={child.x} y2={child.y + 30} stroke="var(--graph-edge)" strokeWidth="4" opacity="0.45" />)}
+            {layout.points.map(point => <circle key={point.id} cx={point.x} cy={point.y + 30}
+                r={selection?.id === point.id ? 20 : 12} className={category(point.node.node)} />)}
+            <rect className="minimap-viewport"
+                x={Math.max(0, camera.left)}
+                y={Math.max(0, camera.top)}
+                width={Math.min(layout.width, camera.width)}
+                height={Math.min(layout.height, camera.height)}
+                rx="12" />
+        </svg>}
+    </div>;
+
     return <div className="graph-wrap">
+        {controls}
         <div className="graph-viewport" ref={viewport}
             onScroll={syncCamera}
             onPointerDown={event => {
@@ -181,35 +220,6 @@ function Graph({ tree, depth, expanded, collapsed, onToggleNode, selection, onSe
                 </g>)}
             </svg>
         </div>
-        <div className="graph-controls">
-            <Button icon={Minus} aria-label="Zoom out" onClick={() => setZoom(value => Math.max(0.25, Math.round((value - 0.15) * 100) / 100))} />
-            <button type="button" className="zoom-readout" title="Reset zoom to 100%" onClick={() => setZoom(1)}>
-                <code>{Math.round(zoom * 100)}%</code>
-            </button>
-            <Button icon={Plus} aria-label="Zoom in" onClick={() => setZoom(value => Math.min(2, Math.round((value + 0.15) * 100) / 100))} />
-            <Button icon={Maximize} onClick={fit}>Fit</Button>
-        </div>
-        <svg className="graph-minimap" width="128" height="84" viewBox={`0 0 ${layout.width} ${layout.height}`}
-            role="img" aria-label="AST minimap — click to pan"
-            onPointerDown={event => {
-                if (event.button !== 0) return;
-                event.currentTarget.setPointerCapture(event.pointerId);
-                panFromMinimap(event);
-            }}
-            onPointerMove={event => {
-                if (event.buttons === 1) panFromMinimap(event);
-            }}>
-            {layout.edges.map(([parent, child]) => <line key={child.id} x1={parent.x} y1={parent.y + 30}
-                x2={child.x} y2={child.y + 30} stroke="var(--graph-edge)" strokeWidth="4" opacity="0.45" />)}
-            {layout.points.map(point => <circle key={point.id} cx={point.x} cy={point.y + 30}
-                r={selection?.id === point.id ? 20 : 12} className={category(point.node.node)} />)}
-            <rect className="minimap-viewport"
-                x={Math.max(0, camera.left)}
-                y={Math.max(0, camera.top)}
-                width={Math.min(layout.width, camera.width)}
-                height={Math.min(layout.height, camera.height)}
-                rx="12" />
-        </svg>
     </div>;
 }
 
@@ -283,17 +293,17 @@ export function SyntaxView({ ast, build, source, jump }) {
         : Math.max(1, String(label(node)).length || 1);
 
     return <div className="stack">
-        <PageHeading title="Syntax tree" description="Interactive AST graph with subtree expansion, minimap panning, and outline search.">
+        <PageHeading number="2" title="Syntax tree" description={`${nodes.length} nodes · depth ${deepest + 1}`}>
             <Search label="Search nodes" value={query} onChange={setQuery} />
             <Segments label="AST view" value={tab} onChange={setTab} options={[['graph', 'Graph', GitFork], ['code', 'Code', Braces]]} />
             {tab === 'graph' ? <DownloadButton name="ast.svg" data={graphSvg(tree, depth, expanded, collapsed)} mime="image/svg+xml">Export SVG</DownloadButton> :
                 <ArtifactLink build={build} name="ast.json">Export JSON</ArtifactLink>}
         </PageHeading>
         <div className="detail-strip">
-            <div className="inline"><Pill tone="blue">Declarations</Pill><Pill tone="amber">Statements</Pill>
-                <Pill tone="green">Expressions</Pill><Pill tone="violet">Leaves</Pill></div>
+            <div className="inline legend" aria-label="Node categories"><span className="legend-item declaration">Declarations</span><span className="legend-item statement">Statements</span>
+                <span className="legend-item expression">Expressions</span><span className="legend-item leaf">Leaves</span></div>
             <div className="inline">
-                <code>{nodes.length} nodes, depth {deepest}</code>
+
                 <label className="inline depth-control">Show depth <select value={Math.min(depth, deepest)} onChange={event => {
                     setDepth(Number(event.target.value));
                     setExpanded(new Set());
@@ -318,7 +328,7 @@ export function SyntaxView({ ast, build, source, jump }) {
             <Panel title={tab === 'graph' ? 'AST graph' : 'AST outline'} icon={tab === 'graph' ? GitFork : Code2}
                 actions={tab === 'code'
                     ? <ArtifactLink build={build} name="ast.txt">Download tree</ArtifactLink>
-                    : <small className="graph-hint">Ctrl+scroll to zoom · Double-click node to center</small>}>
+                    : <small className="graph-hint">Ctrl+scroll to zoom · double-click a node to center it</small>}>
                 {tab === 'graph'
                     ? <Graph tree={tree} depth={depth} expanded={expanded} collapsed={collapsed}
                         onToggleNode={toggleNode} matches={matches} selection={selectedNode} onSelect={select} />
@@ -354,7 +364,7 @@ export function SyntaxView({ ast, build, source, jump }) {
                         {node.return_type && <div><dt>Return type</dt><dd>{node.return_type}</dd></div>}
                     </dl>
                     <div className="inline">
-                        {node.span && <Button icon={Code2} onClick={() => jump(node.span.start.line)}>Focus in source</Button>}
+                        {node.span && <Button icon={Code2} onClick={() => jump(node.span.start.line)}>Go to source</Button>}
                         {tab === 'graph' && selectedNode.children.length > 0 && (
                             <Button icon={selectedExpanded ? FoldVertical : UnfoldVertical} onClick={() => toggleNode(selectedNode)}>
                                 {selectedExpanded ? 'Collapse' : 'Expand'}

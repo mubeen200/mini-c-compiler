@@ -52,6 +52,7 @@ export function useWorkspace() {
     const [filename, setFilename] = useState('program.c');
     const [example, setExample] = useState('');
     const [build, setBuild] = useState(null);
+    const [lastBuild, setLastBuild] = useState(null);
     const [compiling, setCompiling] = useState(false);
     const [mode, setMode] = useState('optimized');
     const [limits, setLimits] = useState({});
@@ -87,6 +88,7 @@ export function useWorkspace() {
             const result = await request('compile', { source: text });
             if (generation === compileGeneration.current) {
                 setBuild(result);
+                setLastBuild(result);
                 return result;
             }
         } catch (failure) {
@@ -96,8 +98,25 @@ export function useWorkspace() {
         }
     }
 
+    function snapshot() {
+        return { source, input, filename, example };
+    }
+
+    function restore(previous) {
+        activeUpload.current += 1;
+        invalidateBuild();
+        setLastBuild(null);
+        setError('');
+        setExample(previous.example);
+        setFilename(previous.filename);
+        setSource(previous.source);
+        setInput(previous.input);
+        return compile(previous.source);
+    }
+
     function loadExample(item) {
         activeUpload.current += 1;
+        setLastBuild(null);
         invalidateBuild();
         setError('');
         setExample(item.name);
@@ -150,6 +169,7 @@ export function useWorkspace() {
                 throw new Error('Choose a UTF-8 source file.');
             }
             if (generation !== activeUpload.current) return;
+            setLastBuild(null);
             setSource(text);
             setFilename(file.name);
             setExample('');
@@ -212,7 +232,10 @@ export function useWorkspace() {
     }
 
     return {
-        setup, source, input, filename, example, build, compiling, mode, limits, run, error, loading,
+        setup, source, input, filename, example, build, compiling,
+        staleBuild: build || compiling ? null : lastBuild,
+        isDirty: Boolean(setup) && setup.examples.find(item => item.name === example)?.source !== source,
+        snapshot, restore, mode, limits, run, error, loading,
         compile, loadExample, changeSource, upload, start, stop, retireRun, setError,
         changeInput: value => changeRuntime(setInput, value),
         changeMode: value => changeRuntime(setMode, value),

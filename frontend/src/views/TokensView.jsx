@@ -13,7 +13,7 @@ const categories = [
 ];
 const keywords = new Set(['INT', 'FLOAT', 'CHAR', 'BOOL', 'VOID', 'IF', 'ELSE', 'WHILE', 'FOR', 'RETURN']);
 const punctuation = new Set(['LEFT_PAREN', 'RIGHT_PAREN', 'LEFT_BRACE', 'RIGHT_BRACE', 'LEFT_BRACKET', 'RIGHT_BRACKET', 'SEMICOLON', 'COMMA']);
-const tokenClass = type => type === 'EOF' ? 'boundary' : type === 'IDENTIFIER' ? 'identifier' :
+export const tokenClass = type => type === 'EOF' ? 'boundary' : type === 'IDENTIFIER' ? 'identifier' :
     type.endsWith('_LITERAL') || ['TRUE', 'FALSE'].includes(type) ? 'literal' :
         keywords.has(type) ? 'keyword' : punctuation.has(type) ? 'punctuation' : 'operator';
 
@@ -115,8 +115,8 @@ export function TokensView({ tokens, build, source, jump }) {
     const visible = sorted.slice((page - 1) * 24, page * 24);
 
     return <div className="stack">
-        <PageHeading title="Tokens" description="Lexical stream with category distribution, source-line preview, and CSV export.">
-            <Search label="Filter tokens by name or type" value={filter} onChange={value => { setFilter(value); setPage(1); }} />
+        <PageHeading number="1" title="Tokens" description={`${tokens.length} tokens · ${new Set(tokens.map(token => token.line)).size} source lines · ${new Set(tokens.map(token => token.token_type)).size} token types`}>
+            <Search label="Filter tokens" value={filter} onChange={value => { setFilter(value); setPage(1); }} />
             <Segments value={mode} onChange={setMode} label="Token view" options={[['visual', 'Visual', Eye], ['table', 'Table', Table2]]} />
             <ArtifactLink build={build} name="tokens.csv">Export CSV</ArtifactLink>
         </PageHeading>
@@ -183,7 +183,7 @@ export function TokensView({ tokens, build, source, jump }) {
                         <div><dt>Literal value</dt><dd>{valueText(selectedToken.literal_value)}</dd></div>
                         <div><dt>UTF-8 length</dt><dd>{selectedToken.bytes} {selectedToken.bytes === 1 ? 'byte' : 'bytes'}</dd></div>
                     </dl>
-                    <Button icon={Code2} onClick={() => jump(selectedToken.line)}>Focus in source</Button>
+                    <Button icon={Code2} onClick={() => jump(selectedToken.line)}>Go to source</Button>
                 </div> : <Empty>Select any token chip to inspect its attributes and source span. Use ← / → keys to step.</Empty>}
             </Panel>
         </div> : <Panel>

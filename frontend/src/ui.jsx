@@ -23,9 +23,12 @@ export function Pill({ children, tone = 'neutral' }) {
     return <span className={`pill ${tone}`}>{children}</span>;
 }
 
-export function PageHeading({ title, description, children }) {
+export function PageHeading({ title, description, children, number }) {
     return <div className="page-heading">
-        <div><h1>{title}</h1>{description && <p>{description}</p>}</div>
+        <div className="page-heading-copy">
+            <h1>{number && <span className="heading-number" aria-hidden="true">{number}</span>}{title}</h1>
+            {description && <p className="page-facts">{description}</p>}
+        </div>
         {children && <div className="heading-actions">{children}</div>}
     </div>;
 }
@@ -111,7 +114,7 @@ export function Stat({ label, children, tone = '', detail }) {
     </div>;
 }
 
-export function CodeBlock({ text, selected, onLine, maxHeight, syntax, lineClass, selectedTone }) {
+export function CodeBlock({ text, selected, onLine, maxHeight, syntax, lineClass, selectedTone, lineNumbers = true }) {
     const current = useRef(null);
     const lines = text.replace(/\n$/, '').split(/\r\n|\r|\n/);
     const first = selected?.[0];
@@ -124,14 +127,14 @@ export function CodeBlock({ text, selected, onLine, maxHeight, syntax, lineClass
             container.scrollTop = row.offsetTop - container.clientHeight / 3;
         }
     }, [first]);
-    return <div className="code-block" style={{ maxHeight }} tabIndex={0} aria-label="Code listing">
+    return <div className={`code-block ${lineNumbers ? '' : 'no-line-numbers'}`} style={{ maxHeight }} tabIndex={0} aria-label="Code listing">
         {lines.map((line, index) => {
             const number = index + 1;
             const active = selected?.includes(number);
             const rowStyle = lineClass?.(line) ?? '';
             return <div key={number} ref={number === first ? current : undefined}
                 className={`code-line ${rowStyle} ${active ? 'selected ' + (selectedTone ?? '') : ''}`}>
-                {onLine ? <button type="button" className="line-number" onClick={() => onLine(number)}
+                {!lineNumbers ? null : onLine ? <button type="button" className="line-number" onClick={() => onLine(number)}
                     aria-label={`Select line ${number}`}>{number}</button> :
                     <span className="line-number" aria-hidden="true">{number}</span>}
                 <code>{syntax === 'mips' ? <AssemblyLine text={line} /> : line}</code>

@@ -4,8 +4,8 @@ import { AlertCircle, Check, Info, X } from 'lucide-react';
 let nextToastId = 1;
 const listeners = new Set();
 
-export function pushToast(message, tone = 'info') {
-    const toast = { id: nextToastId++, message, tone };
+export function pushToast(message, tone = 'info', action = null) {
+    const toast = { id: nextToastId++, message, tone, action };
     listeners.forEach(listener => listener(toast));
 }
 
@@ -19,7 +19,7 @@ export function ToastViewport() {
             const timer = setTimeout(() => {
                 setItems(prev => prev.filter(item => item.id !== toast.id));
                 timers.delete(toast.id);
-            }, 2800);
+            }, toast.action ? 7000 : 2800);
             timers.set(toast.id, timer);
         }
         listeners.add(onToast);
@@ -41,6 +41,10 @@ export function ToastViewport() {
             return <div key={item.id} className={`toast toast-${item.tone}`} role="status">
                 <Icon size={15} className="toast-icon" aria-hidden="true" />
                 <span className="toast-message">{item.message}</span>
+                {item.action && <button type="button" className="toast-action" onClick={() => {
+                    item.action.run();
+                    dismiss(item.id);
+                }}>{item.action.label}</button>}
                 <button type="button" className="toast-close" aria-label="Dismiss notification" onClick={() => dismiss(item.id)}>
                     <X size={13} aria-hidden="true" />
                 </button>

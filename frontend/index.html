@@ -3,9 +3,10 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="theme-color" content="#f3f5f8" />
+        <meta name="theme-color" content="#f6f2e8" />
         <meta name="description" content="Compile Mini-C, inspect all six compiler phases, and compare program execution." />
-        <title>Mini-C Compiler Workspace</title>
+        <title>Mini-C Compiler</title>
+        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27%3E%3Crect width=%2720%27 height=%2720%27 rx=%273%27 fill=%27%237a1f2b%27/%3E%3Cpath d=%27M12.4 6.4A4.4 4.4 0 1 0 12.4 13.6%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3Crect x=%2713.4%27 y=%278.9%27 width=%272.2%27 height=%272.2%27 rx=%27.5%27 fill=%27white%27/%3E%3C/svg%3E" />
         <script>
             (function () {
                 try {
@@ -16,7 +17,7 @@
                     document.documentElement.dataset.theme = theme;
                     document.documentElement.style.colorScheme = theme;
                     var meta = document.querySelector('meta[name="theme-color"]');
-                    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0f17' : '#f3f5f8');
+                    if (meta) meta.setAttribute('content', theme === 'dark' ? '#121110' : '#f6f2e8');
                 } catch (e) {}
             })();
         </script>
