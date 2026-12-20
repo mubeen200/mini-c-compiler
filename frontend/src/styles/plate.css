@@ -827,6 +827,7 @@ dialog::backdrop,
 .settings,
 .palette-shell,
 .artifact-popover,
+.file-menu-popover,
 .toast {
     border-radius: var(--radius-md);
 }

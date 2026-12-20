@@ -229,16 +229,13 @@ function IconTool({ icon: Icon, label, ...props }) {
     </button>;
 }
 
-function SourceEditor({ workspace, target, diagnostic, onCursor, commands, banner }) {
+function SourceEditor({ workspace, target, diagnostic, onCursor, commands, banner, wordWrap }) {
     const commandRef = useRef(commands);
     commandRef.current = commands;
     const view = useRef(null);
-    const file = useRef(null);
     const dragDepth = useRef(0);
     const [dragOver, setDragOver] = useState(false);
-    const [copied, setCopied] = useState(false);
     const [fontSize, setFontSize] = useState(() => readNumber(FONT_SIZE_KEY, 14, 12, 18));
-    const [wordWrap, setWordWrap] = useState(() => readBool(WRAP_KEY, false));
 
     const errorLine = diagnostic?.span?.start?.line;
     const errorSpan = diagnostic?.span;
@@ -248,12 +245,6 @@ function SourceEditor({ workspace, target, diagnostic, onCursor, commands, banne
         const next = Math.max(12, Math.min(18, fontSize + delta));
         setFontSize(next);
         writeStorage(FONT_SIZE_KEY, next);
-    };
-
-    const toggleWrap = () => {
-        const next = !wordWrap;
-        setWordWrap(next);
-        writeStorage(WRAP_KEY, next);
     };
 
     const extensions = useMemo(() => {
@@ -306,6 +297,7 @@ function SourceEditor({ workspace, target, diagnostic, onCursor, commands, banne
             { key: 'Mod-Enter', run: run('run') },
             { key: 'Mod-Shift-Enter', run: run('compare') },
             { key: 'Mod-b', run: run('compile') },
+            { key: 'Alt-z', run: run('toggleWrap') },
         ]));
 
         return [
@@ -328,22 +320,6 @@ function SourceEditor({ workspace, target, diagnostic, onCursor, commands, banne
         editor.focus();
     }, [target]);
 
-    function reset() {
-        const original = workspace.setup?.examples.find(item => item.name === workspace.example);
-        commands.loadExample(original ?? workspace.setup.examples[0], 'Reset to example');
-    }
-
-    async function copySource() {
-        try {
-            await navigator.clipboard.writeText(workspace.source);
-            setCopied(true);
-            pushToast('Source copied to clipboard', 'success');
-            setTimeout(() => setCopied(false), 1400);
-        } catch {
-            pushToast('Clipboard unavailable', 'error');
-        }
-    }
-
     function hasFiles(event) {
         return event.dataTransfer?.types?.includes('Files');
     }
@@ -363,16 +339,6 @@ function SourceEditor({ workspace, target, diagnostic, onCursor, commands, banne
                     <span className="font-stepper-value" aria-hidden="true">{fontSize}</span>
                     <IconTool icon={Plus} label="Increase font size" disabled={fontSize >= 18} onClick={() => adjustFont(1)} />
                 </div>
-                <span className="tool-divider" aria-hidden="true" />
-                <IconTool icon={WrapText} label="Toggle word wrap" aria-pressed={wordWrap} onClick={toggleWrap} />
-                <IconTool icon={copied ? Check : Copy} label="Copy source" onClick={copySource} />
-                <IconTool icon={FolderOpen} label="Open file" onClick={() => file.current?.click()} disabled={!workspace.setup} />
-                <IconTool icon={RotateCcw} label="Reset to example" onClick={reset} disabled={!workspace.setup} />
-                <input hidden ref={file} type="file" accept=".c,.mc,.txt,text/plain" aria-label="Load source file" onChange={event => {
-                    const source = event.target.files[0];
-                    if (source) workspace.upload(source);
-                    event.target.value = '';
-                }} />
             </div>
         </div>
         {banner}
@@ -526,68 +492,7 @@ function TerminalPanel({ workspace, choose, jump, open, onToggle }) {
     </section>;
 }
 
-function TokenList({ tokens, jump }) {
-    return <ol className="token-list" aria-label="Token stream">
-        {tokens.map((token, index) => <li key={index}>
-            <button type="button" onClick={() => jump(token.line)} title={`Go to line ${token.line}`}>
-                <span className="token-list-pos">{token.line}:{token.column}</span>
-                <span className={`token-list-lexeme ${tokenClass(token.token_type)}`}>{token.lexeme || 'EOF'}</span>
-                <span className="token-list-type">{token.token_type}</span>
-            </button>
-        </li>)}
-    </ol>;
-}
-
-const INSPECTOR_TABS = [
-    ['tokens', 'Tokens'],
-    ['symbols', 'Symbols'],
-    ['tac', 'TAC'],
-    ['optimized', 'Optimized'],
-    ['mips', 'MIPS'],
-];
-const INSPECTOR_TARGET = { tokens: 'tokens', symbols: 'semantics', tac: 'tac', optimized: 'optimize', mips: 'mips' };
-
-function WorkspaceInspector({ workspace, choose, jump }) {
-    const [tab, setTab] = useState('tokens');
-    const build = workspace.build ?? workspace.staleBuild;
-    const stale = !workspace.build && Boolean(workspace.staleBuild);
-    const phases = build?.compilation.phases ?? [];
-    const get = name => phases.find(phase => phase.phase === name)?.artifact;
-    const tokens = get('Lexical');
-    const semantic = get('Semantic');
-    const files = { tac: 'tac.txt', optimized: 'optimized_tac.txt', mips: 'program.asm' };
-    let contents = <Empty pending={workspace.compiling}>{workspace.compiling ? 'Compiling…' : 'Compile to inspect this phase.'}</Empty>;
-    if (tab === 'tokens' && tokens) {
-        contents = <div className="inspector-section">
-            <div className="inspector-section-head"><h3>Lexical token stream</h3><span>{tokens.length} tokens</span></div>
-            <TokenList tokens={tokens} jump={jump} />
-        </div>;
-    }
-    if (tab === 'symbols' && semantic) {
-        contents = <div className="inspector-section">
-            <div className="inspector-section-head"><h3>Symbol table</h3><span>{semantic.symbols.length} bindings</span></div>
-            <SymbolTable rows={semantic.symbols} jump={jump} />
-        </div>;
-    }
-    if (files[tab] && build?.artifacts.includes(files[tab])) {
-        contents = <ArtifactCode build={build} name={files[tab]} syntax={tab === 'mips' ? 'mips' : undefined} />;
-    }
-    return <section className="inspector" aria-label="Compiler inspector">
-        <div className="inspector-head">
-            <div className="panel-tabs" role="tablist" aria-label="Inspector phase">
-                {INSPECTOR_TABS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id}
-                    onClick={() => setTab(id)}>{label}</button>)}
-            </div>
-            <IconTool icon={ArrowUpRight} label="Open full view" onClick={() => choose(INSPECTOR_TARGET[tab])} />
-        </div>
-        <div className={`inspector-body ${stale ? 'is-stale' : ''}`}>
-            {stale && <p className="stale-note">Out of date · showing the last build</p>}
-            {contents}
-        </div>
-    </section>;
-}
-
-export function WorkspaceView({ workspace, target, choose, jump, onCursor, isMobile, commands }) {
+export function WorkspaceView({ workspace, target, choose, jump, onCursor, commands, wordWrap }) {
     const [panelOpen, setPanelOpen] = useState(true);
     const compilation = workspace.build?.compilation;
     const diagnostic = compilation?.phases.find(phase => !phase.succeeded)?.diagnostics[0];
@@ -600,22 +505,11 @@ export function WorkspaceView({ workspace, target, choose, jump, onCursor, isMob
     const banner = diagnostic && <div className="halted-banner">
         <Diagnostic diagnostic={diagnostic} title="Compilation halted" jump={jump} />
     </div>;
-    const editorColumn = <div className="ide-main">
-        <SourceEditor workspace={workspace} diagnostic={diagnostic} target={target} onCursor={onCursor} commands={commands} banner={banner} />
-        <TerminalPanel workspace={workspace} choose={choose} jump={jump} open={panelOpen} onToggle={() => setPanelOpen(value => !value)} />
+
+    return <div className="ide ide-stacked">
+        <div className="ide-main">
+            <SourceEditor workspace={workspace} diagnostic={diagnostic} target={target} onCursor={onCursor} commands={commands} banner={banner} wordWrap={wordWrap} />
+            <TerminalPanel workspace={workspace} choose={choose} jump={jump} open={panelOpen} onToggle={() => setPanelOpen(value => !value)} />
+        </div>
     </div>;
-
-    const inspector = <WorkspaceInspector workspace={workspace} choose={choose} jump={jump} />;
-
-    if (isMobile) return <div className="ide ide-stacked">{editorColumn}{inspector}</div>;
-
-    return <ResizableSplit
-        storageKey="mini-c-split-ide"
-        defaultLeft={63}
-        minLeft={40}
-        maxLeft={80}
-        className="ide"
-        left={editorColumn}
-        right={inspector}
-    />;
 }

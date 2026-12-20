@@ -4,6 +4,7 @@ import {
     BookOpen,
     Check,
     ChevronDown,
+    ChevronRight,
     Code2,
     Download,
     FileCode2,
@@ -11,6 +12,7 @@ import {
     FileSpreadsheet,
     FileText,
     FolderArchive,
+    FolderOpen,
     GitCompare,
     Hammer,
     Keyboard,
@@ -26,6 +28,7 @@ import {
     Sun,
     Terminal,
     TriangleAlert,
+    WrapText,
     X,
 } from 'lucide-react';
 import { CommandPalette, ShortcutsDialog } from './CommandPalette.jsx';
@@ -45,6 +48,7 @@ const ExecutionView = lazy(() => import('./ExecutionView.jsx').then(mod => ({ de
 
 export { MOD_KEY };
 const SIDEBAR_KEY = 'mini-c-sidebar-collapsed';
+const WRAP_KEY = 'mini-c-editor-wrap';
 
 const PHASE_SUBTITLES = {
     Lexical: 'Lexical analysis',
@@ -199,17 +203,22 @@ function Settings({ workspace, onClose }) {
     </dialog>;
 }
 
-function ArtifactMenu({ build }) {
+function FileMenu({ workspace, build, choose, onSettings, onShortcuts, theme, onToggleTheme, wordWrap, onToggleWrap }) {
     const [open, setOpen] = useState(false);
+    const [artifactsOpen, setArtifactsOpen] = useState(false);
     const containerRef = useRef(null);
     const triggerRef = useRef(null);
+    const fileInputRef = useRef(null);
 
     useEffect(() => {
-        setOpen(false);
+        setArtifactsOpen(false);
     }, [build?.id]);
 
     useEffect(() => {
-        if (!open) return;
+        if (!open) {
+            setArtifactsOpen(false);
+            return;
+        }
         function handlePointerDown(event) {
             if (containerRef.current && !containerRef.current.contains(event.target)) setOpen(false);
         }
@@ -251,59 +260,114 @@ function ArtifactMenu({ build }) {
 
     const zipUrl = hasZip ? artifactUrl(build, 'artifacts.zip') : null;
 
-    return <div className="artifact-menu" ref={containerRef}>
+    return <div className="file-menu" ref={containerRef}>
         <button
             ref={triggerRef}
             type="button"
-            className={`button ghost artifact-trigger ${open ? 'open' : ''}`}
-            aria-haspopup="true"
+            className={`button ghost file-menu-trigger ${open ? 'open' : ''}`}
+            aria-haspopup="menu"
             aria-expanded={open}
-            disabled={!build}
-            title="Download compiler artifacts"
             onClick={() => setOpen(value => !value)}
         >
-            <Download size={15} aria-hidden="true" />
-            <span className="artifact-trigger-label">Artifacts</span>
-            {build && <span className="artifact-count" aria-hidden="true">{fileCount}</span>}
+            <span>File</span>
+            <ChevronDown size={13} aria-hidden="true" />
         </button>
-        {open && build && <div className="artifact-popover" role="region" aria-label="Compilation artifacts">
-            <div className="artifact-popover-head">
-                <strong>Compiler artifacts</strong>
-                <span>{fileCount} files · build {String(build.id).slice(0, 7)}</span>
-            </div>
-            <div className="artifact-groups">
-                {groups.map(([groupLabel, items]) => <div className="artifact-group" key={groupLabel}>
-                    <div className="artifact-group-label">{groupLabel}</div>
-                    {items.map(name => {
-                        const Icon = artifactIcon(name);
-                        const url = artifactUrl(build, name);
-                        return url && <a key={name} href={url} download={name} className="artifact-item"
-                            onClick={() => {
-                                setOpen(false);
-                                pushToast(`Downloading ${name}`, 'info');
-                            }}>
-                            <Icon size={14} aria-hidden="true" />
-                            <span>{name}</span>
-                            <Download size={13} className="artifact-item-dl" aria-hidden="true" />
-                        </a>;
-                    })}
-                </div>)}
-            </div>
-            {zipUrl && <div className="artifact-footer">
-                <a href={zipUrl} download="artifacts.zip" className="button primary artifact-zip-cta"
+        <input hidden ref={fileInputRef} type="file" accept=".c,.mc,.txt,text/plain" aria-label="Load source file" onChange={event => {
+            const source = event.target.files[0];
+            if (source) {
+                choose('workspace');
+                workspace.upload(source);
+            }
+            event.target.value = '';
+        }} />
+        {open && <div className="file-menu-popover" role="menu" aria-label="File menu">
+            <button type="button" className="file-menu-item" role="menuitem" disabled={!workspace.setup} onClick={() => {
+                setOpen(false);
+                fileInputRef.current?.click();
+            }}>
+                <FolderOpen size={14} aria-hidden="true" />
+                <span className="file-menu-label">Open file…</span>
+            </button>
+
+            <button type="button" className="file-menu-item" role="menuitem" disabled={!build}
+                aria-expanded={artifactsOpen}
+                onClick={() => setArtifactsOpen(value => !value)}>
+                <Download size={14} aria-hidden="true" />
+                <span className="file-menu-label">Download artifacts</span>
+                {build ? <span className="artifact-count" aria-hidden="true">{fileCount}</span> : <span className="file-menu-hint">Compile first</span>}
+                {build && (artifactsOpen ? <ChevronDown size={13} className="file-menu-chevron" aria-hidden="true" /> : <ChevronRight size={13} className="file-menu-chevron" aria-hidden="true" />)}
+            </button>
+
+            {artifactsOpen && build && <div className="file-menu-artifacts" role="region" aria-label="Compilation artifacts">
+                {zipUrl && <a href={zipUrl} download="artifacts.zip" className="button primary artifact-zip-cta file-menu-zip"
                     onClick={() => {
                         setOpen(false);
                         pushToast('Downloading artifacts.zip', 'info');
                     }}>
-                    <FolderArchive size={15} aria-hidden="true" />
-                    <span>Download all</span>
-                </a>
+                    <FolderArchive size={14} aria-hidden="true" />
+                    <span>Download all (.zip)</span>
+                </a>}
+                <div className="artifact-groups file-menu-artifact-groups">
+                    {groups.map(([groupLabel, items]) => <div className="artifact-group" key={groupLabel}>
+                        <div className="artifact-group-label">{groupLabel}</div>
+                        {items.map(name => {
+                            const Icon = artifactIcon(name);
+                            const url = artifactUrl(build, name);
+                            return url && <a key={name} href={url} download={name} className="artifact-item"
+                                onClick={() => {
+                                    setOpen(false);
+                                    pushToast(`Downloading ${name}`, 'info');
+                                }}>
+                                <Icon size={13} aria-hidden="true" />
+                                <span>{name}</span>
+                                <Download size={12} className="artifact-item-dl" aria-hidden="true" />
+                            </a>;
+                        })}
+                    </div>)}
+                </div>
             </div>}
+
+            <button type="button" className="file-menu-item" role="menuitem" disabled={!workspace.setup} onClick={() => {
+                setOpen(false);
+                onSettings();
+            }}>
+                <Settings2 size={14} aria-hidden="true" />
+                <span className="file-menu-label">Execution limits…</span>
+            </button>
+
+            <div className="file-menu-divider" role="separator" />
+
+            <button type="button" className="file-menu-item" role="menuitemcheckbox" aria-checked={wordWrap} onClick={() => {
+                onToggleWrap();
+                setOpen(false);
+            }}>
+                <WrapText size={14} aria-hidden="true" />
+                <span className="file-menu-label">Word wrap</span>
+                <span className="file-menu-state">{wordWrap ? 'On' : 'Off'}</span>
+                <kbd>Alt Z</kbd>
+            </button>
+
+            <button type="button" className="file-menu-item" role="menuitem" onClick={() => {
+                onToggleTheme();
+                setOpen(false);
+            }}>
+                {theme === 'dark' ? <Sun size={14} aria-hidden="true" /> : <Moon size={14} aria-hidden="true" />}
+                <span className="file-menu-label">{theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}</span>
+            </button>
+
+            <button type="button" className="file-menu-item" role="menuitem" onClick={() => {
+                setOpen(false);
+                onShortcuts();
+            }}>
+                <Keyboard size={14} aria-hidden="true" />
+                <span className="file-menu-label">Keyboard shortcuts</span>
+                <kbd>?</kbd>
+            </button>
         </div>}
     </div>;
 }
 
-function TitleBar({ workspace, page, choose, onCompile, onRun, onLoadExample, onSettings, onPalette, theme, onToggleTheme, isMobile, mobileMenu, onMobileMenu, mobileTriggerRef }) {
+function TitleBar({ workspace, page, choose, onCompile, onRun, onLoadExample, onSettings, onShortcuts, onPalette, theme, onToggleTheme, wordWrap, onToggleWrap, isMobile, mobileMenu, onMobileMenu, mobileTriggerRef }) {
     const isRunning = Boolean(workspace.run?.running);
     const canRun = Boolean(workspace.build?.compilation.succeeded) && !isRunning;
     const isModified = !workspace.build && !workspace.compiling && !workspace.loading;
@@ -318,6 +382,17 @@ function TitleBar({ workspace, page, choose, onCompile, onRun, onLoadExample, on
                 <LogoMark />
                 <span className="brand-name">Mini-C <em>Compiler</em></span>
             </button>
+            <FileMenu
+                workspace={workspace}
+                build={workspace.build}
+                choose={choose}
+                onSettings={onSettings}
+                onShortcuts={onShortcuts}
+                theme={theme}
+                onToggleTheme={onToggleTheme}
+                wordWrap={wordWrap}
+                onToggleWrap={onToggleWrap}
+            />
             <span className="titlebar-slash" aria-hidden="true">/</span>
             <div className={`file-switcher ${isModified ? 'modified' : ''}`} title="Switch example program">
                 <select aria-label="Example program" value={workspace.example} disabled={!workspace.setup} onChange={event => {
@@ -344,14 +419,6 @@ function TitleBar({ workspace, page, choose, onCompile, onRun, onLoadExample, on
         </button>
 
         <div className="titlebar-right">
-            <ArtifactMenu build={workspace.build} />
-            <Button className="ghost icon-only theme-toggle" icon={theme === 'dark' ? Sun : Moon}
-                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-                onClick={onToggleTheme} />
-            <Button className="ghost icon-only settings-trigger" icon={Settings2} aria-label="Settings" title="Execution limits"
-                onClick={onSettings} disabled={!workspace.setup} />
-            <span className="titlebar-divider" aria-hidden="true" />
             <Button icon={workspace.compiling ? Loader2 : Hammer}
                 className={`compile-button ${workspace.compiling ? 'is-busy' : ''} ${isModified ? 'attention' : ''}`}
                 aria-label={workspace.compiling ? 'Compiling' : 'Compile'}
@@ -591,6 +658,14 @@ function readCollapsed() {
     }
 }
 
+function readWrap() {
+    try {
+        return window.localStorage.getItem(WRAP_KEY) === 'true';
+    } catch {
+        return false;
+    }
+}
+
 export function App() {
     const workspace = useWorkspace();
     const { theme, toggleTheme } = useTheme();
@@ -602,6 +677,7 @@ export function App() {
     const [target, setTarget] = useState(null);
     const [mobileMenu, setMobileMenu] = useState(false);
     const [collapsed, setCollapsed] = useState(readCollapsed);
+    const [wordWrap, setWordWrap] = useState(readWrap);
     const [cursor, setCursor] = useState([1, 1]);
     const isMobile = useMediaQuery('(max-width: 900px)');
     const mobileTriggerRef = useRef(null);
@@ -703,11 +779,21 @@ export function App() {
             { label: 'Undo', run: () => { choose('workspace'); workspace.restore(previous); } });
     }
 
+    function toggleWordWrap() {
+        setWordWrap(value => {
+            const next = !value;
+            try { window.localStorage.setItem(WRAP_KEY, String(next)); } catch { /* ignore */ }
+            pushToast(next ? 'Word wrap enabled' : 'Word wrap disabled', 'info');
+            return next;
+        });
+    }
+
     const editorCommands = {
         run: () => { if (workspace.build?.compilation.succeeded && !workspace.run?.running) run(workspace.mode); },
         compare: () => { if (workspace.build?.compilation.succeeded && !workspace.run?.running) run('compare'); },
         compile: handleCompile,
         loadExample,
+        toggleWrap: toggleWordWrap,
     };
 
     useEffect(() => {
@@ -715,6 +801,11 @@ export function App() {
             const mod = event.metaKey || event.ctrlKey;
             const key = event.key.toLowerCase();
 
+            if (event.altKey && !mod && !event.shiftKey && key === 'z') {
+                event.preventDefault();
+                toggleWordWrap();
+                return;
+            }
             if (mod && !event.altKey && !event.shiftKey && key === 'k') {
                 event.preventDefault();
                 setPaletteOpen(v => !v);
@@ -787,7 +878,7 @@ export function App() {
 
     function content() {
         if (page === 'workspace') return <WorkspaceView workspace={workspace} target={target} choose={choose}
-            onRun={run} jump={jump} onCursor={setCursor} isMobile={isMobile} commands={editorCommands} />;
+            onRun={run} jump={jump} onCursor={setCursor} isMobile={isMobile} commands={editorCommands} wordWrap={wordWrap} />;
         if (page === 'diagnostics') return <div className="stack">
             <PageHeading title="Problems" description={diagnosticCount ? `${diagnosticCount} ${diagnosticCount === 1 ? 'diagnostic' : 'diagnostics'}` : build ? 'No diagnostics' : 'Not compiled yet'} />
             <BuildStatus workspace={workspace} choose={choose} />
@@ -829,8 +920,8 @@ export function App() {
         }}>Skip to content</a>
         <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{liveAnnouncement}</div>
         <TitleBar workspace={workspace} page={page} choose={choose} onCompile={handleCompile} onRun={run} onLoadExample={loadExample}
-            onSettings={() => setSettings(true)} onPalette={() => setPaletteOpen(true)}
-            theme={theme} onToggleTheme={handleToggleTheme} isMobile={isMobile}
+            onSettings={() => setSettings(true)} onShortcuts={() => setShortcutsOpen(true)} onPalette={() => setPaletteOpen(true)}
+            theme={theme} onToggleTheme={handleToggleTheme} wordWrap={wordWrap} onToggleWrap={toggleWordWrap} isMobile={isMobile}
             mobileMenu={mobileMenu} onMobileMenu={() => setMobileMenu(true)} mobileTriggerRef={mobileTriggerRef} />
         <Sidebar workspace={workspace} page={page} choose={choose} collapsed={collapsed && !isMobile} onCollapse={toggleCollapsed}
             isMobile={isMobile} mobileMenu={mobileMenu} onCloseMobile={() => setMobileMenu(false)} drawerRef={mobileDrawerRef}

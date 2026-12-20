@@ -327,6 +327,7 @@ const SHORTCUT_GROUPS = [
         [`${MOD_KEY} ↵`, 'Run the program'],
         [`${MOD_KEY} ⇧ ↵`, 'Compare original and optimized TAC'],
         [`${MOD_KEY} \\`, 'Collapse or expand the sidebar'],
+        ['Alt Z', 'Toggle word wrap'],
         ['?', 'Show keyboard shortcuts'],
         ['Esc', 'Close a dialog or popover'],
     ]],

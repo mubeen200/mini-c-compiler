@@ -947,6 +947,134 @@ td code {
     text-align: right;
 }
 
+/* ---------- File menu ---------- */
+
+.file-menu {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.file-menu-trigger {
+    height: var(--control-height);
+    padding: 0 9px;
+    gap: 5px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--secondary);
+}
+
+.file-menu-trigger:hover,
+.file-menu-trigger.open {
+    background: var(--muted);
+    color: var(--text);
+}
+
+.file-menu-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 45;
+    width: 280px;
+    max-height: min(76vh, 600px);
+    display: flex;
+    flex-direction: column;
+    padding: 5px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-elevated);
+    box-shadow: var(--shadow-lg);
+    overflow-y: auto;
+    animation: popoverIn var(--duration-fast) var(--ease-out);
+    transform-origin: top left;
+}
+
+.file-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 32px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font-size: var(--text-sm);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.file-menu-item:hover:not(:disabled),
+.file-menu-item:focus-visible {
+    background: var(--muted);
+    outline: none;
+}
+
+.file-menu-item:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.file-menu-item > svg {
+    color: var(--tertiary);
+    flex-shrink: 0;
+}
+
+.file-menu-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-menu-hint,
+.file-menu-state {
+    color: var(--tertiary);
+    font-size: var(--text-2xs);
+    flex-shrink: 0;
+}
+
+.file-menu-chevron {
+    color: var(--tertiary);
+    margin-left: -2px;
+}
+
+.file-menu-item kbd {
+    font-size: var(--text-2xs);
+    color: var(--tertiary);
+}
+
+.file-menu-divider {
+    height: 1px;
+    margin: 5px 4px;
+    background: var(--border);
+}
+
+.file-menu-artifacts {
+    margin: 4px 4px 6px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.file-menu-zip {
+    width: 100%;
+    justify-content: center;
+    height: 30px;
+    font-size: var(--text-xs);
+}
+
+.file-menu-artifact-groups {
+    max-height: 220px;
+    padding: 0;
+}
+
 /* ---------- Artifact menu ---------- */
 
 .artifact-menu {
