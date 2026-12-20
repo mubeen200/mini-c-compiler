@@ -760,7 +760,8 @@ button.line-number:hover {
 .tokens-page .page-heading,
 .ast-page .page-heading,
 .semantics-page .page-heading,
-.tac-page .page-heading {
+.tac-page .page-heading,
+.mips-page .page-heading {
     align-items: center;
     padding-bottom: 12px;
 }
@@ -768,10 +769,18 @@ button.line-number:hover {
 .tokens-page .page-heading h1,
 .ast-page .page-heading h1,
 .semantics-page .page-heading h1,
-.tac-page .page-heading h1 {
+.tac-page .page-heading h1,
+.mips-page .page-heading h1 {
     font-size: 1.65rem;
     font-weight: 600;
     letter-spacing: -0.015em;
+}
+
+.mips-landmark-select {
+    min-width: 240px;
+    font-family: var(--mono);
+    font-size: var(--text-xs);
+    cursor: pointer;
 }
 
 .ast-panel .panel-heading {

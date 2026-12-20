@@ -143,8 +143,11 @@ export function MipsView({ artifact, build }) {
         setFocusLine(searchMatches[next]);
     }
 
-    return <div className="stack">
-        <PageHeading number="6" title="MIPS assembly" description={`${lines.length} lines of MIPS32 · runs in MARS 4.5 and SPIM`}>
+    const primaryLandmarks = landmarks.filter(item => item.kind !== 'runtime');
+    const selectedLandmark = landmarks.find(item => item.line === focusLine)?.line ?? '';
+
+    return <div className="stack mips-page">
+        <PageHeading title="MIPS assembly">
             <Search label="Find in assembly" value={query} onChange={setQuery} />
             <CopyButton text={artifact.assembly} label="Copy assembly" />
             <ArtifactLink build={build} name="program.asm">Download program.asm</ArtifactLink>
@@ -152,28 +155,38 @@ export function MipsView({ artifact, build }) {
 
         {(landmarks.length > 0 || activeRegister || searchMatches.length > 0) && (
             <div className="detail-strip mips-toolbar">
-                <div className="inline mips-landmarks" role="group" aria-label="Assembly sections and functions">
-                    {landmarks.filter(item => item.kind !== 'runtime').map(item => (
-                        <button
-                            type="button"
-                            key={`${item.label}-${item.line}`}
-                            className={`landmark-chip ${item.kind} ${focusLine === item.line ? 'active' : ''}`}
-                            onClick={() => setFocusLine(item.line)}
-                            title={`Jump to ${item.label} (line ${item.line})`}
+                <div className="inline mips-landmarks">
+                    {landmarks.length > 0 && (
+                        <select
+                            className="mips-landmark-select"
+                            aria-label="Jump to assembly section or function"
+                            value={selectedLandmark}
+                            onChange={event => {
+                                const line = Number(event.target.value);
+                                if (line) setFocusLine(line);
+                            }}
                         >
-                            <code>{item.label}</code>
-                        </button>
-                    ))}
-                    {runtimeLandmarks.length > 0 && <details className="runtime-landmarks">
-                        <summary>Runtime support ({runtimeLandmarks.length})</summary>
-                        <div className="runtime-landmarks-list">
-                            {runtimeLandmarks.map(item => <button type="button" key={`${item.label}-${item.line}`}
-                                className={`landmark-chip runtime ${focusLine === item.line ? 'active' : ''}`}
-                                onClick={() => setFocusLine(item.line)} title={`Jump to ${item.label} (line ${item.line})`}>
-                                <code>{item.label}</code>
-                            </button>)}
-                        </div>
-                    </details>}
+                            <option value="" disabled>Jump to section or function…</option>
+                            {primaryLandmarks.length > 0 && (
+                                <optgroup label="Sections & functions">
+                                    {primaryLandmarks.map(item => (
+                                        <option key={`${item.label}-${item.line}`} value={item.line}>
+                                            {item.label} (line {item.line})
+                                        </option>
+                                    ))}
+                                </optgroup>
+                            )}
+                            {runtimeLandmarks.length > 0 && (
+                                <optgroup label={`Runtime support (${runtimeLandmarks.length})`}>
+                                    {runtimeLandmarks.map(item => (
+                                        <option key={`${item.label}-${item.line}`} value={item.line}>
+                                            {item.label} (line {item.line})
+                                        </option>
+                                    ))}
+                                </optgroup>
+                            )}
+                        </select>
+                    )}
                 </div>
                 <div className="inline">
                     {searchMatches.length > 0 && (
@@ -196,8 +209,7 @@ export function MipsView({ artifact, build }) {
             </div>
         )}
 
-        <Panel title="Target assembly" icon={Cpu}
-            actions={<small className="graph-hint">Click a register to track it</small>}>
+        <Panel title="Target assembly" icon={Cpu}>
             <div className="code-block mips-code-block" ref={blockRef} style={{ maxHeight: '690px' }} tabIndex={0} aria-label="MIPS assembly listing">
                 {lines.map((line, idx) => {
                     const lineNum = idx + 1;

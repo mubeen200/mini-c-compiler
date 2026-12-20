@@ -504,7 +504,6 @@ function Sidebar({ workspace, page, choose, collapsed, onCollapse, isMobile, mob
                         <span className="stage-text">
                             <span className="stage-name"><span className="sr-only">{index + 1}. </span>{label}</span>
                         </span>
-                        <span className="stage-meta" aria-hidden="true">{stageMeta(workspace, name, status)}</span>
                     </button>;
                 })}
             </nav>
