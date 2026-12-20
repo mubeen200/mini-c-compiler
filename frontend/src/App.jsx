@@ -485,52 +485,27 @@ function Sidebar({ workspace, page, choose, collapsed, onCollapse, isMobile, mob
     return <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Sidebar">{body}</aside>;
 }
 
-function StatusBar({ workspace, page, cursor, choose }) {
+function StatusBar({ workspace, page, cursor }) {
     const build = workspace.build;
     const stages = build?.compilation.phases ?? [];
-    const diagnosticCount = stages.reduce((sum, item) => sum + item.diagnostics.length, 0);
     const failed = stages.find(item => !item.succeeded);
-    const run = workspace.run;
-    const result = run?.mode !== 'compare' ? run?.result : null;
-    const bytes = useMemo(() => new TextEncoder().encode(workspace.source).length, [workspace.source]);
 
     let tone = 'idle';
-    let label = 'Source modified';
-    let meta = workspace.staleBuild ? `· last build shown · ${MOD_KEY}+B to compile` : `· ${MOD_KEY}+B to compile`;
-    const runtimeDiagnostic = !run?.running && result?.status === 'runtime_error' ? result.diagnostics?.[0] : null;
-    if (workspace.loading) { label = 'Connecting'; meta = ''; }
-    else if (workspace.compiling) { tone = 'busy'; label = 'Compiling'; meta = ''; }
+    let label = '';
+    let meta = '';
+    if (workspace.compiling) { tone = 'busy'; label = 'Compiling'; }
     else if (build?.compilation.succeeded) { tone = 'ok'; label = 'Compilation complete'; meta = `${build.elapsed_ms} ms`; }
     else if (build) { tone = 'error'; label = 'Build failed'; meta = failed?.phase ?? ''; }
 
     return <footer className="statusbar">
         <div className="statusbar-group">
-            <span className={`status-build ${tone}`} aria-live="off">
-                <span className="status-dot" aria-hidden="true" />
+            {label && <span className={`status-build ${tone}`} aria-live="off">
                 <span>{label}</span>
                 {meta && <span className="status-meta">{meta}</span>}
-            </span>
-            {diagnosticCount > 0 && <button type="button" className="status-item status-link error" onClick={() => choose('diagnostics')}>
-                <TriangleAlert size={12} aria-hidden="true" />
-                <span>{diagnosticCount} {diagnosticCount === 1 ? 'problem' : 'problems'}</span>
-            </button>}
-            {runtimeDiagnostic && <button type="button" className="status-item status-link error"
-                onClick={() => choose('workspace', { line: runtimeDiagnostic.span.start.line })}>
-                <TriangleAlert size={12} aria-hidden="true" />
-                <span>Runtime error · Ln {runtimeDiagnostic.span.start.line}</span>
-            </button>}
-            {run?.running && <span className="status-item busy"><Loader2 size={12} className="spin" aria-hidden="true" />Running on TAC VM</span>}
-            {!run?.running && result?.return_value && <span className="status-item">
-                main() returned <code>{String(result.return_value.value)}</code>
             </span>}
         </div>
         <div className="statusbar-group statusbar-right">
             {page === 'workspace' && <span className="status-item">Ln {cursor[0]}, Col {cursor[1]}</span>}
-            <span className="status-item hide-sm">{bytes.toLocaleString()} B</span>
-            <span className="status-item hide-sm">UTF-8</span>
-            <span className="status-item">TAC · {workspace.mode === 'optimized' ? 'Optimized' : 'Original'}</span>
-            <span className="status-item hide-sm">MIPS32</span>
-            <span className="status-item status-credit hide-md">Mubeen &amp; Ashar · CC Lab</span>
         </div>
     </footer>;
 }
@@ -879,7 +854,7 @@ export function App() {
                 </ViewErrorBoundary>
             )}
         </main>
-        <StatusBar workspace={workspace} page={page} cursor={cursor} choose={choose} />
+        <StatusBar workspace={workspace} page={page} cursor={cursor} />
         {settings && workspace.setup && <Settings workspace={workspace} onClose={() => setSettings(false)} />}
         <CommandPalette
             open={paletteOpen}
