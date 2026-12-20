@@ -13,7 +13,7 @@
     color-scheme: light;
 
     /* Typography */
-    --body-font: 'Source Serif 4 Variable', 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+    --body-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --mono: 'Source Code Pro Variable', 'Source Code Pro', ui-monospace, Consolas, monospace;
     --text-2xs: 0.75rem;     /* 12px: the smallest text in the app */
     --text-xs: 0.78125rem;   /* 12.5px */
@@ -98,6 +98,15 @@
     --tok-boundary: #0f766e;
     --tok-boundary-bg: #ccfbf1;
     --tok-boundary-bar: #14b8a6;
+
+    /* Optimization diff palette (distinct blue vs red) */
+    --tac-rewritten: #0369a1;
+    --tac-rewritten-bg: #e0f2fe;
+    --tac-rewritten-rule: #7dd3fc;
+
+    --tac-removed: #dc2626;
+    --tac-removed-bg: #fee2e2;
+    --tac-removed-rule: #fca5a5;
 
     /* Syntax */
     --syn-keyword: #7a1f2b;
@@ -248,6 +257,15 @@
     --tok-boundary: #2dd4bf;
     --tok-boundary-bg: rgb(45 212 191 / 15%);
     --tok-boundary-bar: #2dd4bf;
+
+    /* Optimization diff palette (distinct blue vs red) */
+    --tac-rewritten: #38bdf8;
+    --tac-rewritten-bg: rgb(56 189 248 / 16%);
+    --tac-rewritten-rule: rgb(56 189 248 / 42%);
+
+    --tac-removed: #f87171;
+    --tac-removed-bg: rgb(248 113 113 / 16%);
+    --tac-removed-rule: rgb(248 113 113 / 42%);
 
     --syn-keyword: #eba3ac;
     --syn-type: #92b6dc;

@@ -119,6 +119,7 @@ kbd {
 }
 
 .brand-name em {
+    font-style: normal;
     font-weight: 400;
     color: var(--secondary);
 }
@@ -143,7 +144,6 @@ kbd {
     background: var(--canvas);
     border: 1px solid var(--border);
     box-shadow: none;
-    font-style: italic;
     color: var(--tertiary);
 }
 
@@ -246,9 +246,9 @@ kbd {
 /* ---------- Pipeline: the numbered rows of the book's contents ---------- */
 
 .sidebar-label {
-    font-style: italic;
-    text-transform: none;
-    letter-spacing: 0;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     font-size: var(--text-sm);
     color: var(--secondary);
     font-weight: 500;
@@ -444,9 +444,9 @@ kbd {
 
 .panel-heading h2 {
     font-size: var(--text-md);
-    font-style: italic;
-    font-weight: 500;
-    letter-spacing: 0;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--text);
 }
 
@@ -620,7 +620,6 @@ kbd {
 .stale-note {
     margin: 0;
     padding: 6px 12px;
-    font-style: italic;
     font-size: var(--text-sm);
     color: var(--amber);
     border-bottom: 1px solid var(--amber-rule);
@@ -636,7 +635,6 @@ kbd {
 }
 
 .empty {
-    font-style: italic;
     color: var(--secondary);
 }
 
@@ -669,28 +667,49 @@ kbd {
 }
 
 .change-rule {
-    font-style: italic;
-    color: var(--blue-ink);
+    font-weight: 600;
+    color: var(--tac-rewritten);
 }
 
 .change-rule.removed {
-    color: var(--red);
+    color: var(--tac-removed);
 }
 
 .change-inline {
     display: inline-flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.6ch;
     font-size: var(--code-size);
 }
 
 .change-arrow {
-    color: var(--tertiary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline: 6px;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--strong-border);
+    background: var(--muted);
+    color: var(--text);
+}
+
+.change-arrow.rewritten {
+    border-color: var(--tac-rewritten-rule);
+    background: var(--tac-rewritten-bg);
+    color: var(--tac-rewritten);
+}
+
+.change-arrow.removed {
+    border-color: var(--tac-removed-rule);
+    background: var(--tac-removed-bg);
+    color: var(--tac-removed);
 }
 
 .change-removed {
-    color: var(--red);
-    font-style: italic;
+    color: var(--tac-removed);
+    font-weight: 600;
     font-family: var(--body-font);
 }
 
@@ -751,7 +770,7 @@ kbd {
 
 .runtime-landmarks summary {
     cursor: pointer;
-    font-style: italic;
+    font-weight: 500;
     color: var(--secondary);
     font-size: var(--text-sm);
 }
@@ -794,12 +813,10 @@ kbd {
 .terminal-footer-bar.retained {
     background: transparent;
     color: var(--tertiary);
-    font-style: italic;
 }
 
 .terminal-muted {
     color: var(--terminal-muted);
-    font-style: italic;
     font-family: var(--body-font);
 }
 
@@ -848,9 +865,9 @@ dialog::backdrop,
 }
 
 .palette-group-label {
-    font-style: italic;
-    text-transform: none;
-    letter-spacing: 0;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
 .toast-action {
@@ -893,8 +910,7 @@ dialog::backdrop,
     caption-side: top;
     text-align: left;
     padding-bottom: 6px;
-    font-style: italic;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 /* ---------- Title bar at narrower widths (laptop at 1280, 1366) ---------- */

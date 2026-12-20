@@ -305,14 +305,18 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
                         <span className="diff-dot rewritten" /> rewritten
                         <span className="diff-dot removed" /> removed
                     </span>}
-                    <span className="metadata">{before.length} instr</span>
+                    <span className="tac-instr-badge">{before.length} {before.length === 1 ? 'instruction' : 'instructions'}</span>
                 </div>}>
                     <ArtifactCode build={build} name="tac.txt" lineNumbers={false} maxHeight="510px" focusInstruction={change?.original_index}
                         lineClass={mode === 'compare' ? line => originalMarks.get(instructionIndex(line)) : undefined} />
                 </Panel>
             </div>
             {mode === 'compare' && <div ref={optPanelRef}>
-                <Panel title="Optimized TAC" icon={Code2} actions={<span className="metadata">{after.length} instr</span>}>
+                <Panel title="Optimized TAC" icon={Code2} actions={
+                    <span className={`tac-instr-badge ${delta < 0 ? 'optimized' : ''}`}>
+                        {after.length} {after.length === 1 ? 'instruction' : 'instructions'}{delta < 0 ? ` (${delta})` : ''}
+                    </span>
+                }>
                     <ArtifactCode build={build} name="optimized_tac.txt" lineNumbers={false} maxHeight="510px" />
                 </Panel>
             </div>}
@@ -337,7 +341,9 @@ function Passes({ build, optimization, changes, rules, rule, setRule, visible, s
                     <span className={`change-rule ${item.after ? '' : 'removed'}`}>{item.rule.replaceAll('_', ' ')}</span>
                     <code className="change-inline">
                         <FormattedTacLine instr={item.before} names={names} />
-                        <span className="change-arrow" aria-hidden="true">→</span>
+                        <span className={`change-arrow ${item.after ? 'rewritten' : 'removed'}`} aria-hidden="true">
+                            <ArrowRight size={15} strokeWidth={2.5} />
+                        </span>
                         {item.after ? <FormattedTacLine instr={item.after} names={names} /> : <span className="change-removed">removed</span>}
                     </code>
                     <span className="change-where">#{item.original_index} · pass {item.pass_number}</span>

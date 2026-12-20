@@ -341,16 +341,20 @@ button.line-number:hover {
 }
 
 .code-line.rewritten:not(.selected) {
-    background: var(--blue-well);
+    background: var(--tac-rewritten-bg);
+}
+
+.code-line.rewritten:not(.selected) code {
+    color: var(--tac-rewritten);
 }
 
 .code-line.removed:not(.selected),
 .code-line.selected.error {
-    background: var(--red-well);
+    background: var(--tac-removed-bg);
 }
 
 .code-line.removed code {
-    color: var(--red);
+    color: var(--tac-removed);
     text-decoration: line-through;
 }
 
@@ -1148,12 +1152,32 @@ button.line-number:hover {
 }
 
 .diff-dot.rewritten {
-    background: var(--blue);
+    background: var(--tac-rewritten);
 }
 
 .diff-dot.removed {
-    background: var(--red);
+    background: var(--tac-removed);
     margin-left: 6px;
+}
+
+.tac-instr-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--strong-border);
+    background: var(--muted);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.tac-instr-badge.optimized {
+    border-color: var(--green-rule);
+    background: var(--green-well);
+    color: var(--green);
 }
 
 .tac-diff-grid {
@@ -1179,8 +1203,8 @@ button.line-number:hover {
 }
 
 .tac-diff-card.removed {
-    border-color: var(--red-rule);
-    background: var(--red-well);
+    border-color: var(--tac-removed-rule);
+    background: var(--tac-removed-bg);
 }
 
 .tac-diff-head {
@@ -1213,9 +1237,9 @@ button.line-number:hover {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: var(--red);
+    color: var(--tac-removed);
     font-size: 0.82rem;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .raw-json-disclosure {
