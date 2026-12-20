@@ -749,15 +749,35 @@ button.line-number:hover {
 }
 
 /* Phase 1 — Token Distribution Bar & Sortable Table */
-.tokens-page .page-heading {
+.tokens-page .page-heading,
+.ast-page .page-heading {
     align-items: center;
     padding-bottom: 12px;
 }
 
-.tokens-page .page-heading h1 {
-    font-size: var(--text-lg);
+.tokens-page .page-heading h1,
+.ast-page .page-heading h1 {
+    font-size: 1.65rem;
     font-weight: 600;
     letter-spacing: -0.015em;
+}
+
+.ast-panel .panel-heading {
+    justify-content: center;
+    position: relative;
+    padding: 12px 0 10px;
+}
+
+.ast-panel .panel-heading h2 {
+    font-size: 1.2rem;
+    font-style: normal;
+    font-weight: 600;
+    text-align: center;
+}
+
+.ast-panel .panel-heading > :not(h2) {
+    position: absolute;
+    right: 0;
 }
 
 .token-category-select {

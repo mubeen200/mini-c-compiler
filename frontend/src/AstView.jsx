@@ -292,8 +292,8 @@ export function SyntaxView({ ast, build, source, jump }) {
         ? Math.max(1, node.span.end.column - node.span.start.column)
         : Math.max(1, String(label(node)).length || 1);
 
-    return <div className="stack">
-        <PageHeading number="2" title="Syntax tree" description={`${nodes.length} nodes · depth ${deepest + 1}`}>
+    return <div className="stack ast-page">
+        <PageHeading title="Syntax Tree">
             <Search label="Search nodes" value={query} onChange={setQuery} />
             <Segments label="AST view" value={tab} onChange={setTab} options={[['graph', 'Graph', GitFork], ['code', 'Code', Braces]]} />
             {tab === 'graph' ? <DownloadButton name="ast.svg" data={graphSvg(tree, depth, expanded, collapsed)} mime="image/svg+xml">Export SVG</DownloadButton> :
@@ -325,16 +325,16 @@ export function SyntaxView({ ast, build, source, jump }) {
             })}
         </div>}
         <div className="split inspector-split">
-            <Panel title={tab === 'graph' ? 'AST graph' : 'AST outline'} icon={tab === 'graph' ? GitFork : Code2}
+            <Panel className="ast-panel" title={tab === 'graph' ? 'AST Graph' : 'AST outline'} icon={tab === 'graph' ? GitFork : Code2}
                 actions={tab === 'code'
                     ? <ArtifactLink build={build} name="ast.txt">Download tree</ArtifactLink>
-                    : <small className="graph-hint">Ctrl+scroll to zoom · double-click a node to center it</small>}>
+                    : null}>
                 {tab === 'graph'
                     ? <Graph tree={tree} depth={depth} expanded={expanded} collapsed={collapsed}
                         onToggleNode={toggleNode} matches={matches} selection={selectedNode} onSelect={select} />
                     : <AstOutline key={depth} tree={tree} depth={depth} query={query} selection={selectedNode} onSelect={select} />}
             </Panel>
-            <Panel title="Node inspector" icon={ScanLine}>
+            <Panel className="ast-panel" title="Node inspector" icon={ScanLine}>
                 <div className="panel-body stack">
                     <nav className="ast-breadcrumbs" aria-label="AST ancestor path">
                         {breadcrumbs.map((crumb, idx) => <span className="crumb-segment" key={crumb.id}>
