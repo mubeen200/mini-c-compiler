@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Code2, Eye, Layers, Table2 } from 'lucide-react';
-import { ArtifactLink, Button, CopyButton, Empty, PageHeading, Panel, Search, Segments, Table } from '../ui.jsx';
+import { ArtifactLink, Button, CopyButton, Empty, PageHeading, Panel, Segments, Table } from '../ui.jsx';
 import { SourceSnippet, valueText } from './shared.jsx';
 
 const categories = [
@@ -26,7 +26,6 @@ export function TokenChips({ tokens, labelled = false }) {
 
 export function TokensView({ tokens, build, source, jump }) {
     const [mode, setMode] = useState('visual');
-    const [filter, setFilter] = useState('');
     const [category, setCategory] = useState('all');
     const [page, setPage] = useState(1);
     const [selected, setSelected] = useState(null);
@@ -47,9 +46,7 @@ export function TokensView({ tokens, build, source, jump }) {
         return result;
     }, {}), [all]);
 
-    const query = filter.trim().toLowerCase();
-    const filtered = useMemo(() => all.filter(token => (category === 'all' || token.category === category) &&
-        `${token.token_type} ${token.lexeme}`.toLowerCase().includes(query)), [all, category, query]);
+    const filtered = useMemo(() => all.filter(token => category === 'all' || token.category === category), [all, category]);
 
     const sorted = useMemo(() => {
         const list = [...filtered];
@@ -114,16 +111,26 @@ export function TokensView({ tokens, build, source, jump }) {
     const pages = Math.ceil(sorted.length / 24);
     const visible = sorted.slice((page - 1) * 24, page * 24);
 
-    return <div className="stack">
-        <PageHeading number="1" title="Tokens" description={`${tokens.length} tokens · ${new Set(tokens.map(token => token.line)).size} source lines · ${new Set(tokens.map(token => token.token_type)).size} token types`}>
-            <Search label="Filter tokens" value={filter} onChange={value => { setFilter(value); setPage(1); }} />
+    return <div className="stack tokens-page">
+        <PageHeading title="Tokens">
+            <select
+                className="token-category-select"
+                aria-label="Filter by token category"
+                value={category}
+                onChange={event => { setCategory(event.target.value); setPage(1); }}
+            >
+                <option value="all">All tokens ({all.length})</option>
+                {categories.filter(([id]) => counts[id]).map(([id, label]) => (
+                    <option key={id} value={id}>{label} ({counts[id]})</option>
+                ))}
+            </select>
             <Segments value={mode} onChange={setMode} label="Token view" options={[['visual', 'Visual', Eye], ['table', 'Table', Table2]]} />
             <ArtifactLink build={build} name="tokens.csv">Export CSV</ArtifactLink>
         </PageHeading>
 
         <div className="token-distribution-card">
             <div className="distribution-bar" role="group" aria-label="Token category distribution">
-                {categories.filter(([id]) => counts[id]).map(([id, label, tone]) => {
+                {categories.filter(([id]) => counts[id]).map(([id, label]) => {
                     const pct = (counts[id] / all.length) * 100;
                     return <button
                         type="button"
@@ -135,18 +142,6 @@ export function TokensView({ tokens, build, source, jump }) {
                         onClick={() => { setCategory(category === id ? 'all' : id); setPage(1); }}
                     />;
                 })}
-            </div>
-            <div className="detail-strip distribution-controls">
-                <div className="inline token-categories" aria-label="Filter by token category">
-                    <Button aria-pressed={category === 'all'} onClick={() => { setCategory('all'); setPage(1); }}>All tokens</Button>
-                    {categories.filter(([id]) => counts[id]).map(([id, label, tone]) => (
-                        <button type="button" key={id} className={`category-button ${tone} ${category === id ? 'active' : ''}`}
-                            aria-pressed={category === id} onClick={() => { setCategory(category === id ? 'all' : id); setPage(1); }}>
-                            {label} <code>{counts[id]}</code>
-                        </button>
-                    ))}
-                </div>
-                <code>{filtered.length} of {all.length} tokens</code>
             </div>
         </div>
 

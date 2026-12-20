@@ -74,6 +74,31 @@
     --violet-well: #edf2f7;
     --violet-rule: #c3d2e2;
 
+    /* Token category palette (bright, high-contrast) */
+    --tok-keyword: #d81b60;
+    --tok-keyword-bg: #fce4ec;
+    --tok-keyword-bar: #e91e63;
+
+    --tok-identifier: #0f8a4b;
+    --tok-identifier-bg: #e6f9ef;
+    --tok-identifier-bar: #10b981;
+
+    --tok-literal: #b45309;
+    --tok-literal-bg: #fef3c7;
+    --tok-literal-bar: #f59e0b;
+
+    --tok-operator: #0369a1;
+    --tok-operator-bg: #e0f2fe;
+    --tok-operator-bar: #0ea5e9;
+
+    --tok-punctuation: #7e22ce;
+    --tok-punctuation-bg: #f3e8ff;
+    --tok-punctuation-bar: #a855f7;
+
+    --tok-boundary: #0f766e;
+    --tok-boundary-bg: #ccfbf1;
+    --tok-boundary-bar: #14b8a6;
+
     /* Syntax */
     --syn-keyword: #7a1f2b;
     --syn-type: #1f4e79;
@@ -198,6 +223,31 @@
     --violet: #92b6dc;
     --violet-well: #1b2633;
     --violet-rule: #33475e;
+
+    /* Token category palette (bright, high-contrast) */
+    --tok-keyword: #ff6b8b;
+    --tok-keyword-bg: rgb(255 107 139 / 16%);
+    --tok-keyword-bar: #ff6b8b;
+
+    --tok-identifier: #4ade80;
+    --tok-identifier-bg: rgb(74 222 128 / 15%);
+    --tok-identifier-bar: #4ade80;
+
+    --tok-literal: #fbbf24;
+    --tok-literal-bg: rgb(251 191 36 / 15%);
+    --tok-literal-bar: #fbbf24;
+
+    --tok-operator: #38bdf8;
+    --tok-operator-bg: rgb(56 189 248 / 15%);
+    --tok-operator-bar: #38bdf8;
+
+    --tok-punctuation: #c084fc;
+    --tok-punctuation-bg: rgb(192 132 252 / 15%);
+    --tok-punctuation-bar: #c084fc;
+
+    --tok-boundary: #2dd4bf;
+    --tok-boundary-bg: rgb(45 212 191 / 15%);
+    --tok-boundary-bar: #2dd4bf;
 
     --syn-keyword: #eba3ac;
     --syn-type: #92b6dc;

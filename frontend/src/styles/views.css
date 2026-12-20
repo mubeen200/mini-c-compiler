@@ -168,30 +168,35 @@
 }
 
 .token.keyword {
-    background: var(--blue-well);
-    color: var(--blue-ink);
+    background: var(--tok-keyword-bg);
+    color: var(--tok-keyword);
 }
 
 .token.identifier {
-    background: var(--green-well);
-    color: var(--green);
+    background: var(--tok-identifier-bg);
+    color: var(--tok-identifier);
 }
 
 .token.operator {
-    background: var(--violet-well);
-    color: var(--violet);
+    background: var(--tok-operator-bg);
+    color: var(--tok-operator);
 }
 
 .token.literal {
-    background: var(--amber-well);
-    color: var(--amber);
+    background: var(--tok-literal-bg);
+    color: var(--tok-literal);
+}
+
+.token.punctuation {
+    background: var(--tok-punctuation-bg);
+    color: var(--tok-punctuation);
 }
 
 .token.boundary {
-    color: var(--secondary);
+    background: var(--tok-boundary-bg);
+    color: var(--tok-boundary);
     border-style: dashed;
-    border-color: var(--strong-border);
-    background: var(--surface);
+    border-color: var(--tok-boundary);
 }
 
 .token[aria-pressed='true'],
@@ -744,6 +749,22 @@ button.line-number:hover {
 }
 
 /* Phase 1 — Token Distribution Bar & Sortable Table */
+.tokens-page .page-heading {
+    align-items: center;
+    padding-bottom: 12px;
+}
+
+.tokens-page .page-heading h1 {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.token-category-select {
+    min-width: 150px;
+    cursor: pointer;
+}
+
 .token-distribution-card {
     display: flex;
     flex-direction: column;
@@ -777,12 +798,12 @@ button.line-number:hover {
     opacity: 0.25;
 }
 
-.distribution-seg.keyword { background: var(--blue); }
-.distribution-seg.identifier { background: var(--green); }
-.distribution-seg.literal { background: var(--amber); }
-.distribution-seg.operator { background: var(--violet); }
-.distribution-seg.punctuation { background: var(--field-rule); }
-.distribution-seg.boundary { background: var(--strong-border); }
+.distribution-seg.keyword { background: var(--tok-keyword-bar); }
+.distribution-seg.identifier { background: var(--tok-identifier-bar); }
+.distribution-seg.literal { background: var(--tok-literal-bar); }
+.distribution-seg.operator { background: var(--tok-operator-bar); }
+.distribution-seg.punctuation { background: var(--tok-punctuation-bar); }
+.distribution-seg.boundary { background: var(--tok-boundary-bar); }
 
 .distribution-controls {
     border: 0;
