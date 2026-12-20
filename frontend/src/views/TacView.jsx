@@ -122,7 +122,6 @@ function ControlFlow({ rows, optimization, names }) {
     let leftLane = 0;
 
     return <Panel title="Control-flow graph" icon={GitBranch} actions={<div className="inline">
-        <span className="metadata">{optimization ? 'optimized TAC' : 'original TAC'}</span>
         <select aria-label="Control-flow section" value={section} onChange={event => { setSection(event.target.value); setSelected(0); }}>
             {sections.map(id => <option key={id} value={id}>{names.get(id) ?? id}</option>)}
         </select>
@@ -134,12 +133,6 @@ function ControlFlow({ rows, optimization, names }) {
                 <span className="cfg-key false">False branch</span>
                 <span className="cfg-key jump">Jump</span>
                 <span className="cfg-key loop">Loop back-edge</span>
-            </div>
-            <div className="inline">
-                <Button icon={Minus} aria-label="Zoom out CFG" onClick={() => setZoom(v => Math.max(0.6, Math.round((v - 0.15) * 100) / 100))} />
-                <code>{Math.round(zoom * 100)}%</code>
-                <Button icon={Plus} aria-label="Zoom in CFG" onClick={() => setZoom(v => Math.min(1.5, Math.round((v + 0.15) * 100) / 100))} />
-                <Button icon={Maximize} onClick={() => setZoom(1)}>Reset</Button>
             </div>
         </div>
         <div className="split equal flow-layout">
@@ -279,13 +272,8 @@ export function TacView({ build, intermediate, optimization, initial, jump }) {
     const passes = <Passes build={build} optimization={optimization} changes={changes} rules={rules} rule={rule} setRule={setRule}
         visible={visible} selected={selected} setSelected={setSelected} change={change} names={names} jump={jump} />;
 
-    return <div className="stack">
-        <PageHeading number={initial === 'compare' ? '5' : '4'} title={initial === 'compare' ? 'Optimization' : 'Three-address code'}
-            description={optimization
-                ? changes.length
-                    ? `${before.length} → ${after.length} instructions${delta < 0 ? ` (${pct}%)` : ''} · ${changes.length} ${changes.length === 1 ? 'rewrite' : 'rewrites'} by ${rules.length} ${rules.length === 1 ? 'rule' : 'rules'}`
-                    : `${before.length} instructions · no rewrite applied to this program`
-                : `${before.length} instructions`}>
+    return <div className="stack tac-page">
+        <PageHeading title={initial === 'compare' ? 'Optimization' : 'Three-address code'}>
             <Segments options={modes} value={mode} onChange={setMode} label="TAC view" />
             {mode === 'compare' && (
                 <Button icon={Link2} className="toggle-button" aria-pressed={syncScroll} onClick={() => setSyncScroll(v => !v)}>

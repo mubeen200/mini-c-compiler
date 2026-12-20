@@ -103,11 +103,10 @@ export function SemanticsView({ artifact, build, jump }) {
     const filtered = useMemo(() => artifact.symbols.filter(symbol => (scope === 'all' || symbol.scope_id === scope) &&
         `${symbol.identifier_name} ${symbol.data_type} ${symbol.category}`.toLowerCase().includes(query.trim().toLowerCase())),
         [artifact.symbols, scope, query]);
-    const functionCount = useMemo(() => artifact.symbols.filter(symbol => symbol.category === 'Func').length, [artifact.symbols]);
     const tree = useMemo(() => astTree(artifact.ast), [artifact.ast]);
 
-    return <div className="stack">
-        <PageHeading number="3" title="Semantic analysis" description={`${functionCount} ${functionCount === 1 ? 'function' : 'functions'} · ${artifact.symbols.length - functionCount} bindings · ${build.scopes.length} scopes · all types checked`}>
+    return <div className="stack semantics-page">
+        <PageHeading title="Semantic analysis">
             <Segments label="Semantic view" value={tab} onChange={setTab}
                 options={[['symbols', 'Symbol table', Table2], ['typed-ast', 'Typed AST', Code2]]} />
             <ArtifactLink build={build} name="symbols.json">Export symbols</ArtifactLink>
@@ -129,7 +128,7 @@ export function SemanticsView({ artifact, build, jump }) {
                 <SymbolTable rows={filtered} jump={jump} />
                 {!filtered.length && <Empty>No symbols match the filters.</Empty>}
             </Panel>
-            <Panel title="Lexical scopes" icon={GitBranch} actions={scope !== 'all' && <Button onClick={() => setScope('all')}>All scopes</Button>}>
+            <Panel title="Lexical scopes" icon={GitBranch}>
                 <div className="panel-body stack">
                     <Button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>All scopes</Button>
                     <ul className="scope-tree">

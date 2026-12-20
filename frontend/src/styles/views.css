@@ -440,6 +440,10 @@ button.line-number:hover {
     gap: 0;
 }
 
+.flow-layout > .panel-body {
+    padding: 16px 16px 16px 24px;
+}
+
 .flow-instructions {
     max-height: 340px;
     overflow: auto;
@@ -750,13 +754,17 @@ button.line-number:hover {
 
 /* Phase 1 — Token Distribution Bar & Sortable Table */
 .tokens-page .page-heading,
-.ast-page .page-heading {
+.ast-page .page-heading,
+.semantics-page .page-heading,
+.tac-page .page-heading {
     align-items: center;
     padding-bottom: 12px;
 }
 
 .tokens-page .page-heading h1,
-.ast-page .page-heading h1 {
+.ast-page .page-heading h1,
+.semantics-page .page-heading h1,
+.tac-page .page-heading h1 {
     font-size: 1.65rem;
     font-weight: 600;
     letter-spacing: -0.015em;
